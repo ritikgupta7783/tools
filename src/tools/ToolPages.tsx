@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowLeft, Copy, Check, RotateCcw, Play, Pause, SkipForward } from 'lucide-react'
 
-type ToolLayoutProps = { title: string; description: string; children: React.ReactNode }
+type ToolLayoutProps = { title: string; description: string; children: ReactNode }
 export function ToolLayout({ title, description, children }: ToolLayoutProps) {
   return <div className="tool-page-shell">
     <header className="topbar"><Link className="brand" to="/"><span className="brand-mark">k</span><span>keep<span>toolkit</span></span></Link><Link className="back-link" to="/"><ArrowLeft size={15} /> All tools</Link></header>
