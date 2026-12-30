@@ -162,3 +162,28 @@ test('UUID generator creates the requested number of valid v4 identifiers', asyn
   expect(uuids).toHaveLength(5)
   for (const uuid of uuids) expect(uuid).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i)
 })
+
+
+test('HTML formatter formats markup in the browser', async ({ page }) => {
+  await page.goto('/tools/html-formatter')
+  await expect(page.getByRole('heading', { level: 1, name: 'HTML Formatter' })).toBeVisible()
+  await page.getByLabel('INPUT HTML').fill('<main><h1>Hello</h1><p>World</p></main>')
+  await page.getByRole('button', { name: 'Format HTML' }).click()
+  await expect(page.locator('.code-tool-output')).toContainText('<main>')
+  await expect(page.locator('.code-tool-output')).toContainText('  <h1>Hello</h1>')
+})
+
+test('CSS and JavaScript minifiers process code in the browser', async ({ page }) => {
+  await page.goto('/tools/css-minifier')
+  await expect(page.getByRole('heading', { level: 1, name: 'CSS Minifier' })).toBeVisible()
+  await page.getByLabel('INPUT CSS').fill('body { color: red; margin: 0; }')
+  await page.getByRole('button', { name: 'Minify CSS' }).click()
+  await expect(page.locator('.code-tool-output')).toContainText('body{color:red;margin:0}')
+
+  await page.goto('/tools/javascript-minifier')
+  await expect(page.getByRole('heading', { level: 1, name: 'JavaScript Minifier' })).toBeVisible()
+  await page.getByLabel('INPUT JAVASCRIPT').fill('function greet(name) { return "Hello " + name; }')
+  await page.getByRole('button', { name: 'Minify JavaScript' }).click()
+  await expect(page.locator('.code-tool-output')).toContainText('function greet')
+  await expect(page.locator('.code-tool-output')).not.toContainText('return "Hello " + name;')
+})
