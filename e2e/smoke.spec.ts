@@ -158,7 +158,7 @@ test('UUID generator creates the requested number of valid v4 identifiers', asyn
   await page.getByRole('button', { name: 'Generate UUIDs' }).click()
   const output = page.locator('.uuid-output')
   await expect(output).toBeVisible()
-  const uuids = (await output.innerText()).split('\\n')
+  const uuids = (await output.innerText()).split('\n')
   expect(uuids).toHaveLength(5)
   for (const uuid of uuids) expect(uuid).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i)
 })
