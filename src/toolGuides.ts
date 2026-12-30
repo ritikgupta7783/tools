@@ -6,6 +6,27 @@ export type ToolGuide = {
 }
 
 export const toolGuides: Record<string, ToolGuide> = {
+  'image-cropper': {
+    intro: 'Crop JPG, PNG and WebP images online with a freeform selection or common aspect ratios, including square, portrait, landscape, widescreen and ID-photo proportions. The crop is rendered locally in your browser and can be downloaded in JPG, PNG or WebP format.',
+    steps: ['Choose a JPG, PNG or WebP image from your device.', 'Select Freeform or a common aspect ratio such as 1:1, 3:4, 4:3, 16:9 or 3.5:4.5.', 'Drag across the image to mark the area to keep. Review the crop selection.', 'Choose JPG, PNG or WebP and select Crop image, then download the result.'],
+    tips: ['The cropper exports the selected area at its source pixel resolution; it does not invent extra detail.', 'Use 3.5:4.5 for a common ID-photo shape, but check the exact dimensions and framing required by your application.', 'JPG does not preserve transparency. Choose PNG or WebP when transparent pixels need to remain transparent.'],
+    faqs: [
+      { question: 'Does the image cropper upload my photo?', answer: 'No. Image decoding, crop selection and export run locally in your browser.' },
+      { question: 'Can I crop to a passport photo ratio?', answer: 'The 3.5:4.5 aspect-ratio option provides a common ID-photo shape. It does not guarantee that a particular application accepts the resulting photo.' },
+      { question: 'Will cropping reduce image quality?', answer: 'The selected pixels are exported at their source resolution. JPG and WebP use lossy encoding, while PNG preserves lossless image data.' },
+    ],
+  },
+  'passport-photo-print-sheet': {
+    intro: 'Create a passport or ID photo print sheet from one image. Arrange repeated 35 × 45 mm or 2 × 2 inch photos on 4 × 6 inch photo paper or A4 paper, then download a JPEG with pixel dimensions calculated for 300-DPI-sized output.',
+    steps: ['Upload a clear, front-facing photo.', 'Choose 4 × 6 inch photo paper or A4, then select 35 × 45 mm or 2 × 2 inch photo size.', 'Choose the number of copies and spacing between photos.', 'Create the sheet, inspect the crop and download the JPEG. Print using the matching paper size at 100% / Actual size.'],
+    tips: ['The sheet centre-crops the source image to the selected photo ratio; check that the face and shoulders are framed correctly.', 'Choose the paper size that matches the physical paper loaded in your printer.', 'Disable Fit to page and print at Actual size. Printer drivers and print services can still scale output, so verify a physical measurement.'],
+    faqs: [
+      { question: 'Does the tool upload my photo?', answer: 'No. The photo sheet is generated locally in your browser.' },
+      { question: 'Which photo sizes are supported?', answer: 'The tool supports 35 × 45 mm and 2 × 2 inch photo cells on 4 × 6 inch or A4 sheets.' },
+      { question: 'Is the output guaranteed to meet a passport or visa photo specification?', answer: 'No. Photo background, head size, expression, recency and framing rules vary by country and application. Check the destination authority’s current requirements before printing.' },
+    ],
+  },
+
   'document-preparation': {
     intro: 'Prepare application photographs, signatures, thumb impressions and document images in one browser-based workspace. Select a named SSC or NTA exam-cycle preset, set exact pixel dimensions, clean a scanned signature background and export individual files or a ZIP archive.',
     steps: ['Choose a named exam-cycle preset or select Custom requirements, then add up to 10 JPG, PNG or WebP images.', 'Apply the selected preset to matching images, or enter the exact width, height and minimum/maximum file size from your official application notice.', 'For a scanned signature, optionally remove the light paper background and export a transparent PNG. Review the preview carefully.', 'Prepare one image or all images, then download files individually or together as a ZIP.'],
