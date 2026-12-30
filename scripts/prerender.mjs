@@ -47,6 +47,7 @@ try {
       : {
           '@context': 'https://schema.org',
           '@graph': [
+            { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: siteUrl ? siteUrl + '/' : undefined }, { '@type': 'ListItem', position: 2, name: page.title.replace(' Online — Free, Private Tool | KeepToolkit', ''), item: siteUrl ? siteUrl + page.path : undefined }] },
             { '@type': 'SoftwareApplication', name: page.title.replace(' Online — Free, Private Tool | KeepToolkit', ''), applicationCategory: 'UtilitiesApplication', operatingSystem: 'Web', description: page.description, offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' }, url: siteUrl ? siteUrl + page.path : undefined },
             ...(guide ? [{ '@type': 'FAQPage', mainEntity: guide.faqs.map(faq => ({ '@type': 'Question', name: faq.question, acceptedAnswer: { '@type': 'Answer', text: faq.answer } })) }] : []),
           ],
