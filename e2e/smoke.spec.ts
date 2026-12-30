@@ -121,5 +121,5 @@ test('QR code and password generators work in the browser', async ({ page }) => 
   await page.getByRole('button', { name: 'Generate password' }).click()
   const output = page.getByLabel('Generated password')
   await expect(output).toBeVisible()
-  await expect(output).toHaveText(/^[A-Za-z0-9!@#$%&*_-+=]{16}$/)
+  await expect(output).toHaveText(/^[A-Za-z0-9!@#$%&*_+=-]{16}$/)
 })
