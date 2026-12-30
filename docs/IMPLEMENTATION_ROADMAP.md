@@ -148,3 +148,6 @@ Assign calendar dates after the first environment sprint reveals actual pace. Av
 - [ ] Deploy the reviewed branch/merge and confirm requests reach the Vercel insights endpoint.
 - [ ] Verify privacy notice and ensure tool inputs/files are never sent as analytics properties.
 - [ ] Decide whether a supported route-aware pageview implementation is needed for React Router; the generic React component alone does not provide automatic SPA route support.
+
+
+- [x] Browser-based PDF compression prototype with quality presets, page-by-page progress, actual size comparison, and explicit rasterization trade-offs. Future improvement: investigate a structure-preserving compression engine before marketing this as general-purpose PDF compression.
