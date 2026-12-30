@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { degrees as pdfDegrees, PDFDocument } from 'pdf-lib'
+import { degrees as pdfDegrees, PDFDocument, rgb } from 'pdf-lib'
 import * as pdfjsLib from 'pdfjs-dist'
 import pdfWorker from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
 import { ArrowDownToLine, ArrowUp, FilePlus2, Files, Trash2 } from 'lucide-react'
@@ -388,7 +388,7 @@ export function AddPdfPageNumbers() {
         const label = String(firstNumber + index)
         const fontSize = 10
         const textWidth = font.widthOfTextAtSize(label, fontSize)
-        page.drawText(label, { x: (width - textWidth) / 2, y: 18, size: fontSize, font, color: { type: 'RGB', red: 0.25, green: 0.25, blue: 0.25 } as never })
+        page.drawText(label, { x: (width - textWidth) / 2, y: 18, size: fontSize, font, color: rgb(0.25, 0.25, 0.25) })
       })
       const bytes = await document.save()
       downloadBlob(new Blob([bytes as BlobPart], { type: 'application/pdf' }), `${safeFilename(item.file.name)}-numbered.pdf`)
