@@ -157,3 +157,7 @@ Assign calendar dates after the first environment sprint reveals actual pace. Av
 
 
 - [x] Signature & Thumb Impression Studio: multi-file custom resizing, size targets, optional transparent signature cleanup, individual/ZIP downloads, and browser E2E coverage.
+
+
+- [x] Image OCR MVP: browser-based English, Hindi and combined recognition, editable output, copy/TXT export, lazy-loaded OCR dependency, and route/language-selector E2E coverage.
+- [ ] PDF OCR: render scanned PDF pages locally, run OCR page-by-page, and export searchable text or a new searchable PDF after validating page order and resource limits.
