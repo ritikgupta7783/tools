@@ -122,7 +122,7 @@ export const catalogue: ToolCategory[] = [
   {
     name: 'Video & Captions', description: 'Work with media you own or are authorized to use.', icon: 'Clapperboard',
     tools: [
-      planned('Video Compressor', 'Compress a video file you provide.', 'video-compressor'),
+      {name:'Video Compressor',description:'Re-encode supported browser video as WebM with a selectable target bitrate.',slug:'video-compressor',aliases:['compress mp4','reduce video size','video size reducer'],status:'available'},
       planned('Video to MP3', 'Extract audio from an authorized video file.', 'video-to-mp3'),
       {name:'Video Metadata Viewer',description:'Inspect video duration, dimensions, file size and media type in your browser.',slug:'video-metadata-viewer',aliases:['video properties viewer'],status:'available'},
       restricted('YouTube Video Downloader', 'Unavailable while a compliant, approved method is not established.', 'youtube-downloader'),
