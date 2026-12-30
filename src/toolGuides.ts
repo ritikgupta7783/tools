@@ -6,6 +6,16 @@ export type ToolGuide = {
 }
 
 export const toolGuides: Record<string, ToolGuide> = {
+  'pdf-visual-compare': {
+    intro: 'Render two PDFs in the browser and compare each corresponding page pixel by pixel. A difference map highlights changed appearance, including text layout, images, signatures and other visual content.',
+    steps: ['Choose the original PDF and the updated PDF.', 'Select Compare page appearance and wait for both documents to render.', 'Review the summary of pages with and without detected visual differences.', 'Expand a page to inspect its difference map; pink pixels indicate changes.'],
+    tips: ['Use the text comparison tool as a companion when you need to inspect added and removed words.', 'Minor font rendering or anti-aliasing differences can be highlighted even when content is equivalent.', 'The current limits are 20 pages per file and 24 million combined rendered pixels.'],
+    faqs: [
+      { question: 'Does visual comparison detect image and layout changes?', answer: 'Yes. It compares rendered page pixels, so visible text, image, signature and layout differences can be highlighted.' },
+      { question: 'Does it explain what changed?', answer: 'No. It highlights pixels that differ but does not interpret the meaning or identify the exact text change.' },
+      { question: 'Are PDFs uploaded?', answer: 'No. Both PDFs are rendered and compared locally in your browser.' },
+    ],
+  },
   'pdf-compare': {
     intro: 'Compare the extractable text in an original and updated PDF, page by page. Review which pages changed and inspect added or removed text reported by exact text matching.',
     steps: ['Choose the original PDF and the updated PDF.', 'Select Compare PDFs to extract and compare text locally.', 'Review the changed and unchanged page summary.', 'Expand a page to inspect detected additions and removals, then download the text report.'],
