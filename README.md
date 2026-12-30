@@ -1,11 +1,11 @@
-# Tools — Product & Engineering Blueprint
+# KeepToolkit — Product & Engineering
 
-A minimalist, privacy-conscious online utility platform. The homepage is the dashboard: visitors see categories and tools immediately, search instantly, open a tool directly and finish the task with as few steps as possible.
+KeepToolkit is a minimalist, privacy-conscious online utility platform. The homepage is the dashboard: visitors see categories and tools immediately, search instantly, open a tool directly and finish the task with as few steps as possible.
 
 **Product promise:** Open → Find → Use → Download.
 
 ## Project status
-Planning/foundation stage. The repository was empty at the start of this work. This blueprint is the source of truth for product scope, architecture, research, compliance, SEO and implementation. It does not claim that application code or tools are already implemented.
+Foundation implementation started. The repository now contains a React + TypeScript + Vite application shell and searchable tool catalogue. Individual tool processors and production deployment are not yet implemented.
 
 ## Read first
 1. [Product specification](docs/PRODUCT_SPEC.md) — users, positioning, homepage, full catalogue and MVP.
@@ -32,4 +32,4 @@ Planning/foundation stage. The repository was empty at the start of this work. T
 React 19 + TypeScript + Vite, React Router with a prerendering-capable strategy, Tailwind CSS 4, Lucide icons, browser APIs and Web Workers. Start as a static frontend. Add a backend only for a specific approved feature that cannot reasonably run in the browser.
 
 ## Current status
-This repository contains the planning blueprint. Application code, tool implementations, hosting and final brand/domain selection are subsequent roadmap work.
+The KeepToolkit dashboard and catalogue are implemented as the first application slice. Catalogue entries are visibly marked Coming soon or Restricted until their actual interfaces and processing logic are implemented and tested. The final domain and trademark clearance remain outstanding.
