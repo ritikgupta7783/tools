@@ -61,3 +61,7 @@ The PDF compressor creates an image-based PDF by rasterizing pages and re-encodi
 
 ### Passport Photo Studio
 The Passport Photo Studio creates locally processed multi-copy photo sheets using 35 × 45 mm, 2 × 2 inch or 30 × 40 mm presets, with selectable copy count and JPG/PNG output. It center-crops to the selected aspect ratio and uses pixel dimensions calculated for 300-DPI-sized output. It does not embed guaranteed DPI metadata or validate authority-specific biometric/photo rules; users must check current official requirements and print at actual size.
+
+
+### Signature & Thumb Impression Studio
+The studio prepares signature and thumb-impression images locally in the browser. It supports multiple files, custom pixel dimensions, minimum/maximum KB targets, JPG/PNG output, ZIP export and optional light-paper background cleanup to transparent PNG for signatures. Inspect cleaned strokes carefully; faint ink and paper shadows can affect the result. File-size targets are best-effort and official application instructions take precedence.
