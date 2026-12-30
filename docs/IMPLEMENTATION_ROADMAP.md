@@ -50,7 +50,19 @@ Image to PDF; merge; split; rotate/reorder/extract pages; PDF to JPG after memor
 Acceptance per tool: happy path; invalid/unsupported input; output type/bytes verified; download works; reset/retry; mobile test; accurate privacy disclosure; no object URL/resource leaks.
 
 ## Phase 5 — Advanced tools/workflows
-Evaluate PDF compression; build document-preparation workflow after constituent tools are stable; validate passport/signature presets against official sources; add SRT/VTT conversions for user-provided captions; add regex/JWT decoder with caveat; implement live fiat currency conversion after selecting a provider based on coverage, freshness, terms, attribution, CORS, quotas and cost; evaluate background removal/summarization providers after privacy/cost review; isolate video experiments until browser support/memory limits known.
+- Build the Document Preparation Workspace: verified application presets, photo/signature/thumb preparation, dimension and KB constraints, preview, validation and ZIP export.
+- Add passport-photo print sheets (4x6/A4), bulk image processing and ordered image-to-PDF.
+- Evaluate PDF compression; validate passport/signature presets against official sources and show last-verified dates.
+- Prototype OCR/searchable PDF and text extraction; benchmark English and Hindi on representative scanned and digital PDFs before claiming language support.
+- Add secure PDF redaction only when underlying content is removed and automated copy/search/reopen tests prove it; add metadata viewer/remover.
+- Prototype PDF text and visual comparison as separate modes.
+- Add SRT/VTT conversions for user-provided captions; add regex/JWT decoder with caveat.
+- Implement live fiat currency conversion after selecting a provider based on coverage, freshness, terms, attribution, CORS, quotas and cost.
+- Add India CTC-to-in-hand and offer comparison with documented financial-year rules and explicit assumptions.
+- Expand QR generation to Wi-Fi, vCard, event, WhatsApp and CSV batch exports.
+- Evaluate background removal/summarization providers after privacy/cost review; isolate video experiments until browser support/memory limits known.
+
+Use [User Demand Research](USER_DEMAND_RESEARCH.md) for source links and feature priority. The research is qualitative and must be validated with users and post-launch analytics.
 
 Currency converter acceptance: supported fiat currencies are searchable by name/code; source and target can be swapped; rate and converted amount are correct within documented rounding; source and update timestamp are visible; stale/offline/quota/unsupported states are explicit; provider terms and attribution are satisfied; no secret is shipped to the browser; tests cover representative currencies and failure states.
 
