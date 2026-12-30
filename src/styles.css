@@ -444,3 +444,10 @@ kbd { display: flex; align-items: center; gap: 3px; padding: 4px 6px; border: 1p
 
 .pdf-visual-page{border-bottom:1px solid var(--line,#e5e5e5)}
 .pdf-visual-page>img{display:block;width:100%;max-width:900px;max-height:720px;object-fit:contain;margin:0 auto 16px;border:1px solid var(--line,#e5e5e5);border-radius:8px;background:#fff}
+
+/* Keyboard access and readable catalogue text */
+.skip-link { position: absolute; z-index: 1000; top: 8px; left: 8px; transform: translateY(-160%); padding: 10px 14px; border: 2px solid #191919; border-radius: 6px; color: #fff; background: #191919; font-size: 14px; font-weight: 600; }
+.skip-link:focus { transform: translateY(0); outline: 3px solid #555; outline-offset: 3px; }
+.tool-description { font-size: 11px; }
+.category-heading p, .status { font-size: 11px; }
+.search-meta { font-size: 12px; }
