@@ -147,3 +147,35 @@ kbd { display: flex; align-items: center; gap: 3px; padding: 4px 6px; border: 1p
   .tool-textarea { min-height: 190px; }
   .tool-page-footer { flex-direction: column; }
 }
+
+
+/* PDF tools */
+.pdf-dropzone { min-height: 154px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 20px; border: 1px dashed #ccc; border-radius: 8px; color: #555; background: #fcfcfc; cursor: pointer; text-align: center; }
+.pdf-dropzone:hover { border-color: #888; background: #fafafa; }
+.pdf-dropzone.is-busy { opacity: .6; cursor: progress; }
+.pdf-dropzone strong { color: #292929; font-size: 12px; }
+.pdf-dropzone span { color: #999; font-size: 10px; }
+.pdf-dropzone input { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; }
+.pdf-list-heading { display: flex; align-items: center; justify-content: space-between; margin: 18px 0 9px; color: #444; font-size: 11px; }
+.pdf-file-list { display: flex; flex-direction: column; gap: 6px; }
+.pdf-file-row, .pdf-selected-file { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 10px; border: 1px solid #eee; border-radius: 7px; }
+.pdf-file-icon { display: grid; place-items: center; width: 32px; height: 32px; flex: 0 0 auto; border-radius: 6px; color: #555; background: #f5f5f5; }
+.pdf-file-info, .pdf-selected-file > div { display: flex; flex: 1; flex-direction: column; gap: 4px; min-width: 0; }
+.pdf-file-info strong, .pdf-selected-file strong { overflow: hidden; color: #333; font-size: 11px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.pdf-file-info span, .pdf-selected-file span { color: #999; font-size: 10px; }
+.pdf-order { display: flex; flex-direction: column; gap: 1px; }
+.pdf-order button, .pdf-remove { display: grid; place-items: center; width: 27px; height: 25px; padding: 0; border: 0; border-radius: 4px; color: #777; background: transparent; }
+.pdf-order button:hover:not(:disabled), .pdf-remove:hover { color: #222; background: #f2f2f2; }
+.pdf-order button:disabled { opacity: .25; cursor: not-allowed; }
+.arrow-down { transform: rotate(180deg); }
+.pdf-submit { width: 100%; margin-top: 17px; }
+.pdf-submit:disabled { opacity: .4; cursor: not-allowed; }
+.tool-success { margin: 12px 0 0; padding: 10px; border: 1px solid #dce9df; border-radius: 6px; color: #356744; background: #fbfefb; font-size: 11px; }
+.page-range-field { display: flex; flex-direction: column; gap: 7px; margin-top: 18px; }
+.page-range-field label { color: #444; font-size: 11px; font-weight: 650; }
+.page-range-field input { width: 100%; min-height: 40px; padding: 0 11px; border: 1px solid #e5e5e5; border-radius: 6px; outline: 0; color: #222; background: #fff; font-size: 12px; }
+.page-range-field input:focus { border-color: #999; }
+.page-range-field > span { color: #999; font-size: 10px; }
+.page-range-field .page-range-count { color: #555; }
+.pdf-selected-file { margin-top: 14px; }
+@media (max-width: 600px) { .pdf-dropzone { min-height: 138px; } }
