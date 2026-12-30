@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { Link, useLocation } from 'react-router'
 import { toolGuides } from '../toolGuides'
 import { ArrowLeft, Copy, RotateCcw, Play, Pause, SkipForward } from 'lucide-react'
 
