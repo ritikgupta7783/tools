@@ -6,25 +6,26 @@ Build durable organic visibility around useful tools and workflows, not mass-gen
 ## 2. URL strategy
 Use short, stable routes such as:
 - /
-- /image-compressor
-- /image-resizer
-- /compress-image-to-50kb
-- /merge-pdf
-- /split-pdf
-- /pomodoro-timer
-- /json-formatter
+- /tools/image-compressor
+- /tools/image-resizer
+- /tools/compress-image-50kb
+- /tools/merge-pdf
+- /tools/split-pdf
+- /tools/pomodoro-timer
+- /tools/json-formatter
+- /tools/document-preparation
 - /youtube-transcript only if compliant and genuinely supported.
 
-Avoid duplicate URLs, keyword-stuffed slugs, query-string canonical pages, planned/restricted pages presented as functional, and near-identical pages that only swap a KB number without distinct value. Prefer one flexible target-KB compressor with presets unless evidence justifies separate routes.
+Avoid duplicate URLs, keyword-stuffed slugs, query-string canonical pages, planned/restricted pages presented as functional, and near-identical pages that only swap a KB number without distinct value. The current catalogue has distinct 20KB, 50KB and 100KB target routes because each has its own search intent and instructions; keep them meaningfully differentiated and honest about size limits.
 
 ## 3. Rendering and indexability
-- Prerender homepage and important public tool routes at build time, or use SSR.
+- **Implemented:** prerender homepage and all available public tool routes at build time using React server rendering; static HTML is hydrated in the browser.
 - Initial HTML includes title, description, H1, tool summary, visible instructions and internal links.
 - Keep tool interaction hydrated client-side.
 - Use crawlable anchors.
 - Do not hide catalogue behind client-only search.
-- Generate sitemap from same registry, including only canonical, indexable, available routes.
-- Include robots.txt and canonical URLs.
+- **Implemented when `SITE_URL` is configured:** generate sitemap from the same registry, including only available routes. The production domain is not selected yet, so the current build intentionally does not invent canonical URLs or a sitemap host.
+- **Implemented:** include robots.txt, per-route canonical tags when `SITE_URL` is set, and Open Graph/Twitter metadata.
 - Add Open Graph/social metadata.
 - Return correct 404 behavior where host supports it.
 - Avoid accidental noindex.
@@ -35,7 +36,7 @@ References:
 - https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics
 
 ## 4. Tool page content template
-Each page needs concise, unique and useful information:
+**Implemented on all current available routes:** unique page titles/descriptions, tool H1, tool UI, concise use-case introduction, step-by-step instructions, tips and FAQs. Continue improving limits, supported formats, troubleshooting and related links as each tool is tested. Each page needs concise, unique and useful information:
 1. What the tool does.
 2. Who/what it is useful for.
 3. Supported input/output formats.
@@ -78,7 +79,7 @@ Verify domain in Google Search Console; submit sitemap; inspect homepage and pri
 Do not forecast traffic from relative Google Trends values. Use Search Console and credible keyword research after real impressions exist.
 
 ## 10. Performance
-Keep homepage bundle small; lazy-load tool dependencies; use responsive layouts/stable dimensions; optimize fonts/assets; avoid intrusive popups; measure real-user Core Web Vitals; test mid-range Android and slower networks.
+**Implemented:** PDF and image processing tools are lazy-loaded; current homepage JS is about 314 KB minified (about 99 KB gzip) in the CI build. Continue to benchmark the full PDF workflow, worker downloads, responsive layouts, stable dimensions, fonts/assets and Core Web Vitals on mid-range Android and slower networks.
 
 ## 11. Growth sequence
 1. Launch a small reliable tool set.
@@ -102,3 +103,11 @@ Keep homepage bundle small; lazy-load tool dependencies; use responsive layouts/
 - [ ] Search Console verified and sitemap submitted.
 - [ ] Analytics payload reviewed for privacy.
 - [ ] Mobile usability/Core Web Vitals checked.
+
+
+## Current implementation snapshot
+- The build generates 17 static pages: the homepage plus 16 available tool pages.
+- Each tool page has a unique title and description, a visible working interface, unique how-to content, tips and FAQs. SoftwareApplication and FAQPage structured data are emitted where the matching visible content exists; do not assume this guarantees a rich result.
+- PDF and image processing code is split into lazy-loaded chunks so the homepage does not download those tools up front.
+- Run the production build with `SITE_URL=https://your-real-domain.example npm run build` after the final domain is selected. This generates absolute canonicals and `sitemap.xml`, and adds the sitemap reference to `robots.txt`.
+- First-place rankings cannot be promised. The technical foundation is only one part; rankings must be earned through useful tools, query satisfaction, quality, reputation, relevant links and real Search Console feedback.
