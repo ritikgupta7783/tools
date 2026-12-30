@@ -12,9 +12,10 @@ const dist = path.join(root, 'dist')
 const server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'error' })
 
 try {
-  const [{ default: App }, { catalogue }] = await Promise.all([
+  const [{ default: App }, { catalogue }, { toolGuides }] = await Promise.all([
     server.ssrLoadModule('/src/App.tsx'),
     server.ssrLoadModule('/src/catalogue.ts'),
+    server.ssrLoadModule('/src/toolGuides.ts'),
   ])
   const template = await readFile(path.join(dist, 'index.html'), 'utf8')
   const tools = catalogue.flatMap(category => category.tools.filter(tool => tool.status === 'available'))
@@ -31,9 +32,17 @@ try {
   for (const page of pages) {
     const markup = renderToString(React.createElement(StaticRouter, { location: page.path }, React.createElement(App)))
     const canonical = siteUrl ? `<link rel="canonical" href="${siteUrl}${page.path}" />` : ''
+    const slug = page.path.split('/').at(-1)
+    const guide = slug ? toolGuides[slug] : undefined
     const structuredData = page.path === '/'
       ? { '@context': 'https://schema.org', '@type': 'WebSite', name: 'KeepToolkit', description: page.description, url: siteUrl || undefined }
-      : { '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: page.title.replace(' Online — Free, Private Tool | KeepToolkit', ''), applicationCategory: 'UtilitiesApplication', operatingSystem: 'Web', description: page.description, offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' }, url: siteUrl ? `${siteUrl}${page.path}` : undefined }
+      : {
+          '@context': 'https://schema.org',
+          '@graph': [
+            { '@type': 'SoftwareApplication', name: page.title.replace(' Online — Free, Private Tool | KeepToolkit', ''), applicationCategory: 'UtilitiesApplication', operatingSystem: 'Web', description: page.description, offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' }, url: siteUrl ? siteUrl + page.path : undefined },
+            ...(guide ? [{ '@type': 'FAQPage', mainEntity: guide.faqs.map(faq => ({ '@type': 'Question', name: faq.question, acceptedAnswer: { '@type': 'Answer', text: faq.answer } })) }] : []),
+          ],
+        }
     const head = `<title>${escapeHtml(page.title)}</title><meta name="description" content="${escapeHtml(page.description)}" /><meta property="og:title" content="${escapeHtml(page.title)}" /><meta property="og:description" content="${escapeHtml(page.description)}" /><meta property="og:type" content="website" /><meta name="twitter:card" content="summary" />${canonical}<script type="application/ld+json">${JSON.stringify(structuredData)}</script>`
     let html = template.replace(/<title>.*?<\/title>/su, '').replace(/<meta name="description"[^>]*>/u, '')
     html = html.replace('</head>', `${head}</head>`).replace('<div id="root"></div>', `<div id="root">${markup}</div>`)
