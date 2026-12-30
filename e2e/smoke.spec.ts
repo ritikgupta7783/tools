@@ -521,7 +521,7 @@ test('QR generator validates and creates calendar event QR codes', async ({ page
 
 test('SEO metadata and keyboard navigation are present on homepage and tool pages', async ({ page }) => {
   await page.goto('/')
-  await expect(page.locator('title')).toHaveText('Free Online Tools for PDF, Images, Text & More | KeepToolkit')
+  await expect.poll(() => page.title()).toBe('Free Online Tools for PDF, Images, Text & More | KeepToolkit')
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://tools-theta-neon.vercel.app/')
   await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /Free online PDF/)
   await expect(page.getByRole('link', { name: 'Skip to main content' })).toHaveAttribute('href', '#main-content')
