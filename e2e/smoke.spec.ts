@@ -16,6 +16,8 @@ async function makePdf(label: string) {
 test('homepage renders a searchable tool catalogue', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByRole('heading', { name: 'Useful tools. Simply done.' })).toBeVisible()
+  await expect(page.getByText('69 available tools')).toBeVisible()
+  await expect(page.getByRole('navigation', { name: 'Popular tools' }).getByRole('link', { name: 'Bulk QR generator' })).toHaveAttribute('href', '/tools/qr-batch-generator')
   const search = page.getByRole('searchbox', { name: 'Search tools' })
   await search.fill('remove exif')
   await expect(page.getByRole('link', { name: /Image Metadata Remover/ })).toBeVisible()
