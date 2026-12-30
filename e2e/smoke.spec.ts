@@ -348,3 +348,18 @@ test('signature studio exports a cleaned transparent PNG', async ({ page }) => {
   const bytes = Buffer.concat(chunks)
   expect(bytes.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a')
 })
+
+
+test('image OCR exposes English and Hindi recognition controls', async ({ page }) => {
+  await page.goto('/tools/image-ocr')
+  await expect(page.getByRole('heading', { level: 1, name: 'Image to Text (OCR)' })).toBeVisible()
+  await page.locator('input[type="file"]').setInputFiles({ name: 'printed-text.png', mimeType: 'image/png', buffer: tinyPng })
+  await expect(page.getByText('printed-text.png')).toBeVisible()
+  const language = page.getByLabel('Recognition language')
+  await language.selectOption('hin')
+  await expect(language).toHaveValue('hin')
+  await language.selectOption('eng+hin')
+  await expect(language).toHaveValue('eng+hin')
+  await expect(page.getByRole('button', { name: 'Extract text' })).toBeEnabled()
+  await expect(page.locator('.privacy-note')).toContainText('not sent to an OCR service')
+})
