@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import { PDFDocument } from 'pdf-lib'
 import * as pdfjsLib from 'pdfjs-dist'
 import pdfWorker from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
@@ -18,7 +18,7 @@ function RedactionPage({file,pageNumber,rectangles,onAdd,onClear}:{file:File;pag
   const start=useRef<{x:number;y:number}|null>(null)
   const [draft,setDraft]=useState<Redaction|null>(null)
   useEffect(()=>{let cancelled=false;let task:ReturnType<typeof pdfjsLib.getDocument>|undefined;const render=async()=>{try{task=pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer())});const pdf=await task.promise;const page=await pdf.getPage(pageNumber);const viewport=page.getViewport({scale:0.8});if(Math.ceil(viewport.width)*Math.ceil(viewport.height)>MAX_PIXELS)throw new Error('Page preview exceeds the safe pixel limit.');const canvas=canvasRef.current;if(!canvas||cancelled)return;canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);const context=canvas.getContext('2d');if(!context)throw new Error('Canvas is unavailable.');await page.render({canvasContext:context,viewport,background:'#fff'}).promise;if(!cancelled)setError('');await pdf.destroy()}catch(e){if(!cancelled)setError(e instanceof Error?e.message:'Could not render this page.')}};void render();return()=>{cancelled=true;void task?.destroy()}},[file,pageNumber])
-  const point=(event:React.PointerEvent<HTMLCanvasElement>)=>{const rect=event.currentTarget.getBoundingClientRect();return{x:Math.max(0,Math.min(1,(event.clientX-rect.left)/rect.width)),y:Math.max(0,Math.min(1,(event.clientY-rect.top)/rect.height))}}
+  const point=(event:ReactPointerEvent<HTMLCanvasElement>)=>{const rect=event.currentTarget.getBoundingClientRect();return{x:Math.max(0,Math.min(1,(event.clientX-rect.left)/rect.width)),y:Math.max(0,Math.min(1,(event.clientY-rect.top)/rect.height))}}
   const pointerDown=(event:React.PointerEvent<HTMLCanvasElement>)=>{event.currentTarget.setPointerCapture(event.pointerId);start.current=point(event);setDraft({x:start.current.x,y:start.current.y,width:0,height:0})}
   const pointerMove=(event:React.PointerEvent<HTMLCanvasElement>)=>{if(!start.current)return;const p=point(event);const a=start.current;setDraft({x:Math.min(a.x,p.x),y:Math.min(a.y,p.y),width:Math.abs(p.x-a.x),height:Math.abs(p.y-a.y)})}
   const pointerUp=(event:React.PointerEvent<HTMLCanvasElement>)=>{if(!start.current)return;const p=point(event);const a=start.current;const next={x:Math.min(a.x,p.x),y:Math.min(a.y,p.y),width:Math.abs(p.x-a.x),height:Math.abs(p.y-a.y)};if(next.width>.005&&next.height>.005)onAdd(next);start.current=null;setDraft(null)}
