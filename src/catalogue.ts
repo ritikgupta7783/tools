@@ -29,7 +29,7 @@ export const catalogue: ToolCategory[] = [
       planned('Compress PDF', 'Reduce PDF file size for easier sharing.', 'compress-pdf', ['reduce pdf size']),
       {name: 'Image to PDF', description: 'Turn JPG, PNG or WebP images into a single PDF.', slug: 'image-to-pdf', aliases: ['jpg to pdf', 'png to pdf'], status: 'available'},
       planned('PDF to JPG', 'Convert PDF pages into images.', 'pdf-to-jpg'),
-      planned('Rotate PDF', 'Rotate pages and save an updated PDF.', 'rotate-pdf'),
+      {name: 'Rotate PDF', description: 'Rotate all pages and save an updated PDF.', slug: 'rotate-pdf', aliases: [], status: 'available'},
       planned('Reorder PDF Pages', 'Arrange PDF pages in the order you need.', 'reorder-pdf'),
       planned('Add Page Numbers', 'Add page numbers to a PDF.', 'add-pdf-page-numbers'),
       planned('PDF Metadata', 'Inspect or remove document metadata.', 'pdf-metadata'),
