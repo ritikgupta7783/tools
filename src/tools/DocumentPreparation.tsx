@@ -80,11 +80,13 @@ export function DocumentPreparation() {
     if (asset.resultUrl) { URL.revokeObjectURL(asset.resultUrl); urls.current.delete(asset.resultUrl) }
     return { result: undefined, resultUrl: undefined, reachedTarget: undefined, error: undefined }
   }
-  const updateAsset = (id: string, patch: Partial<Asset>) => setAssets(current => current.map(asset => {
-    if (asset.id !== id) return asset
-    const reset = clearResult(asset)
-    return { ...asset, ...reset, ...patch }
-  }))
+  const updateAsset = (id: string, patch: Partial<Asset>) => {
+    const existing = assets.find(asset => asset.id === id)
+    if (existing?.resultUrl) { URL.revokeObjectURL(existing.resultUrl); urls.current.delete(existing.resultUrl) }
+    setAssets(current => current.map(asset => asset.id === id
+      ? { ...asset, result: undefined, resultUrl: undefined, reachedTarget: undefined, error: undefined, ...patch }
+      : asset))
+  }
   const removeAsset = (asset: Asset) => {
     URL.revokeObjectURL(asset.previewUrl); urls.current.delete(asset.previewUrl)
     if (asset.resultUrl) { URL.revokeObjectURL(asset.resultUrl); urls.current.delete(asset.resultUrl) }
