@@ -39,21 +39,6 @@ function ImagePreview({ url, name }: { url: string; name: string }) {
 async function canvasBlob(canvas: HTMLCanvasElement, type: OutputFormat, quality: number) {
   return new Promise<Blob>((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Your browser could not encode this image format.')), type, quality))
 }
-async function loadCanvas(file: File, maxSide: number) {
-  const bitmap = await createImageBitmap(file)
-  if (bitmap.width > MAX_DIMENSION || bitmap.height > MAX_DIMENSION) { bitmap.close(); throw new Error('Image dimensions exceed the supported 12,000 pixel limit.') }
-  const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height))
-  const canvas = document.createElement('canvas')
-  canvas.width = Math.max(1, Math.round(bitmap.width * scale))
-  canvas.height = Math.max(1, Math.round(bitmap.height * scale))
-  const context = canvas.getContext('2d')
-  if (!context) { bitmap.close(); throw new Error('Canvas processing is unavailable in this browser.') }
-  if (context && (canvas.width !== bitmap.width || canvas.height !== bitmap.height)) {
-    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
-  } else context.drawImage(bitmap, 0, 0)
-  bitmap.close()
-  return canvas
-}
 function outputName(file: File, type: OutputFormat) {
   const extension = type === 'image/jpeg' ? 'jpg' : type === 'image/webp' ? 'webp' : 'png'
   return `${safeFilename(file.name)}-optimized.${extension}`
