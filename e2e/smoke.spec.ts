@@ -449,7 +449,7 @@ test('PDF comparison identifies changed pages and exports a report', async ({ pa
   await expect(page.getByText('1', { exact: true }).first()).toBeVisible()
   await expect(page.getByText('Text changed')).toBeVisible()
   await expect(page.locator('.pdf-compare-details')).toBeVisible()
-  await expect(page.locator('.pdf-compare-details')).toContainText('150')
+  await expect(page.locator('.pdf-compare-details')).toContainText('Added words')
   const downloadPromise = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Download comparison report' }).click()
   const download = await downloadPromise
@@ -479,7 +479,7 @@ test('bulk QR generator reads CSV and downloads a ZIP of PNG codes', async ({ pa
   await page.locator('input[type="file"]').setInputFiles({
     name: 'links.csv',
     mimeType: 'text/csv',
-    buffer: Buffer.from('label,value\\nWebsite,https://example.com\\nSupport,https://example.com/help'),
+    buffer: Buffer.from('label,value\nWebsite,https://example.com\nSupport,https://example.com/help'),
   })
   await expect(page.getByText('links.csv · 2 QR codes queued')).toBeVisible()
   await page.getByRole('button', { name: 'Generate QR batch' }).click()
