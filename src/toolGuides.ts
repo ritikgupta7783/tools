@@ -6,6 +6,33 @@ export type ToolGuide = {
 }
 
 export const toolGuides: Record<string, ToolGuide> = {
+  'base64': {
+    intro: 'Encode text into standard Base64 or decode Base64 back into UTF-8 text. The conversion happens locally in your browser.',
+    steps: ['Choose Encode or Decode.', 'Paste or type text in the input area.', 'Select the action and copy the result.'],
+    tips: ['Base64 is an encoding, not encryption; anyone can decode it.', 'This tool handles text encoded as UTF-8 and standard Base64, not arbitrary binary file uploads.'],
+    faqs: [
+      { question: 'Can Base64 encode Unicode text?', answer: 'Yes. Text is encoded as UTF-8 before conversion, so many languages and symbols are supported.' },
+      { question: 'Does Base64 protect sensitive data?', answer: 'No. Base64 is reversible encoding and provides no confidentiality or password protection.' },
+    ],
+  },
+  'url-encoder-decoder': {
+    intro: 'Encode or decode text used in URLs. Choose URL component mode for individual parameter values, or complete URI mode when URL separators should remain intact.',
+    steps: ['Choose URL component or Complete URI.', 'Choose Encode or Decode.', 'Enter the value and process it, then copy the result.'],
+    tips: ['Use component mode for query parameter values that may contain spaces, &, = or other reserved characters.', 'Use complete URI mode for an entire URL; it intentionally leaves URL syntax separators unescaped.'],
+    faqs: [
+      { question: 'What is the difference between encodeURI and encodeURIComponent?', answer: 'encodeURIComponent encodes reserved URL characters in an individual component. encodeURI preserves separators and syntax characters in a complete URI.' },
+      { question: 'Why did decoding fail?', answer: 'The input may contain an incomplete or malformed percent-encoding sequence. Check that each percent sign is followed by two hexadecimal digits.' },
+    ],
+  },
+  'uuid-generator': {
+    intro: 'Generate one or more random version 4 UUID identifiers using cryptographically secure browser randomness.',
+    steps: ['Choose how many UUIDs to generate.', 'Select Generate UUIDs.', 'Copy one identifier or copy the full list.'],
+    tips: ['UUID v4 values are useful for identifiers and test data.', 'UUIDs are not a substitute for secure authentication tokens or access credentials.'],
+    faqs: [
+      { question: 'What is a version 4 UUID?', answer: 'A version 4 UUID is a 128-bit identifier with version and variant bits set according to the UUID format; the remaining bits are random.' },
+      { question: 'Are UUIDs generated on a server?', answer: 'No. The browser generates them locally using cryptographically secure randomness.' },
+    ],
+  },
   'qr-code-generator': {
     intro: 'Create a downloadable QR code from a website URL or plain text. The QR image is generated locally in your browser.',
     steps: ['Enter a website link or text.', 'Choose an output size and error-correction level.', 'Select Generate QR code, scan the preview to verify its contents, then download the PNG.'],
