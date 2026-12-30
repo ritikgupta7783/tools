@@ -494,6 +494,16 @@ export const toolGuides: Record<string, ToolGuide> = {
     tips: ["Voice quality, languages and offline support depend on installed browser or operating-system voices.","Review the output before using it for important work."],
     faqs: [{ question: "Does KeepToolkit upload my text?", answer: "No, the browser speech engine handles the text." }, { question: "Can I download an MP3?", answer: "No, this tool plays speech through the device and does not create an audio file." }],
   },
+  'video-to-mp3': {
+    intro: 'Extract the audio track from supported video files and encode it as MP3 in the browser. The media conversion engine and MP3 encoder are loaded only when the user starts conversion.',
+    steps: ['Choose a supported video file up to 100 MB and 20 minutes.', 'Select Extract MP3 and wait for the media engine to load.', 'Review the output size and duration.', 'Download the MP3 audio file.'],
+    tips: ['The browser must be able to decode the source audio codec; unsupported formats or encrypted media may fail.', 'The first conversion downloads the lazy-loaded media and MP3 encoder modules.', 'Only process media you own or are authorized to use.'],
+    faqs: [
+      { question: 'Does this download audio from a YouTube URL?', answer: 'No. It only processes a video file that you select from your device.' },
+      { question: 'Are video files uploaded?', answer: 'No. The selected file is processed locally in your browser.' },
+      { question: 'Why might conversion fail?', answer: 'Input container and codec support varies by browser. Files without an audio track or with unsupported codecs cannot be converted.' },
+    ],
+  },
   'video-compressor': {
     intro: 'Re-encode a supported video in real time using the browser MediaRecorder API and export a WebM file with a selected target video bitrate.',
     steps: ['Choose a browser-decodable video up to 100 MB and 10 minutes.', 'Select a target bitrate based on your quality and size needs.', 'Select Compress to WebM and keep the tab active while the video plays through.', 'Compare the output size with the original and download the WebM file.'],
