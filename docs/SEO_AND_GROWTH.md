@@ -36,7 +36,7 @@ References:
 - https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics
 
 ## 4. Tool page content template
-**Implemented on all current available routes:** unique page titles/descriptions, tool H1, tool UI, concise use-case introduction, step-by-step instructions, tips and FAQs. Continue improving limits, supported formats, troubleshooting and related links as each tool is tested. Each page needs concise, unique and useful information:
+**Implemented on all 66 current available routes:** unique page titles/descriptions, tool H1, tool UI, concise use-case introduction, step-by-step instructions, tips and FAQs. The prerender script verifies that every available tool has a guide with FAQ content before writing its static HTML. Continue improving limits, supported formats, troubleshooting and related links as each tool is tested. Each page needs concise, unique and useful information:
 1. What the tool does.
 2. Who/what it is useful for.
 3. Supported input/output formats.
@@ -106,9 +106,9 @@ Do not forecast traffic from relative Google Trends values. Use Search Console a
 
 
 ## Current implementation snapshot
-- The build generates 19 static pages: the homepage plus 18 available tool pages.
+- The build generates 67 static pages: the homepage plus all 66 available tool pages. All catalogue entries previously marked Coming soon have been implemented and moved to available; only the three platform-restricted social downloader/transcript entries remain excluded from indexing.
 - Each tool page has a unique title and description, a visible working interface, unique how-to content, tips, FAQs and contextual HTML links to related working tools and the full catalogue. SoftwareApplication and FAQPage structured data are emitted where the matching visible content exists; do not assume this guarantees a rich result.
-- PDF and image processing code is split into lazy-loaded chunks so the homepage does not download those tools up front.
+- PDF, image, OCR, video and other heavy processing code is split into lazy-loaded chunks so the homepage does not download those tools up front. The MP3 conversion libraries are dynamically imported only after the user starts video-to-MP3 conversion.
 - Run the production build with `SITE_URL=https://your-real-domain.example npm run build` after the final domain is selected. This generates absolute canonicals and `sitemap.xml`, and adds the sitemap reference to `robots.txt`.
 - First-place rankings cannot be promised. The technical foundation is only one part; rankings must be earned through useful tools, query satisfaction, quality, reputation, relevant links and real Search Console feedback.
 
