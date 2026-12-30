@@ -488,3 +488,17 @@ test('bulk QR generator reads CSV and downloads a ZIP of PNG codes', async ({ pa
   const download = await downloadPromise
   expect(download.suggestedFilename()).toBe('keeptoolkit-qr-batch.zip')
 })
+
+
+test('visual PDF comparison highlights rendered page differences', async ({ page }) => {
+  await page.goto('/tools/pdf-visual-compare')
+  await expect(page.getByRole('heading', { level: 1, name: 'Visual PDF Comparison' })).toBeVisible()
+  const original = await makePdf('Original page visual content')
+  const updated = await makePdf('Updated page with different content')
+  const inputs = page.locator('input[type="file"]')
+  await inputs.nth(0).setInputFiles({ name: 'before.pdf', mimeType: 'application/pdf', buffer: original })
+  await inputs.nth(1).setInputFiles({ name: 'after.pdf', mimeType: 'application/pdf', buffer: updated })
+  await page.getByRole('button', { name: 'Compare page appearance' }).click()
+  await expect(page.getByText('Visual difference', { exact: true })).toBeVisible()
+  await expect(page.getByRole('img', { name: 'Visual difference map for page 1' })).toBeVisible()
+})
