@@ -6,6 +6,16 @@ export type ToolGuide = {
 }
 
 export const toolGuides: Record<string, ToolGuide> = {
+  'pdf-compare': {
+    intro: 'Compare the extractable text in an original and updated PDF, page by page. Review which pages changed and inspect added or removed text reported by exact text matching.',
+    steps: ['Choose the original PDF and the updated PDF.', 'Select Compare PDFs to extract and compare text locally.', 'Review the changed and unchanged page summary.', 'Expand a page to inspect detected additions and removals, then download the text report.'],
+    tips: ['This is a text comparison, not a visual pixel comparison; review PDFs side by side for layout, image or signature changes.', 'Scanned pages without a text layer may appear empty; run PDF OCR first if you need text extraction from scans.', 'Reflowed or reformatted text can be reported as changed even when the meaning is identical.'],
+    faqs: [
+      { question: 'Can it compare scanned PDFs?', answer: 'Only if the scanned PDF already contains an extractable text layer. Use PDF OCR first for image-only scans.' },
+      { question: 'Does it detect image or layout changes?', answer: 'No. The current version compares extractable text only and does not perform visual page-difference analysis.' },
+      { question: 'Are my PDFs uploaded?', answer: 'No. PDF text is extracted and compared in your browser.' },
+    ],
+  },
   'pdf-redaction': {
     intro: 'Draw opaque redaction rectangles over sensitive areas and export a new PDF in which the marks are burned into page pixels. Every page is rasterized so the covered source text and graphics are not retained as hidden selectable content.',
     steps: ['Upload a PDF up to 30 MB and 20 pages.', 'Drag over each sensitive area on the page preview to add a black redaction rectangle.', 'Review every marked page and clear any incorrect marks.', 'Export the redacted PDF and inspect the downloaded file before sharing.'],
