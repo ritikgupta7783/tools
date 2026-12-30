@@ -4,6 +4,38 @@ import { ArrowLeft, Copy, RotateCcw, Play, Pause, SkipForward } from 'lucide-rea
 
 type ToolLayoutProps = { title: string; description: string; children: ReactNode }
 export function ToolLayout({ title, description, children }: ToolLayoutProps) {
+  useEffect(() => {
+    const path = window.location.pathname
+    const canonicalUrl = `${window.location.origin}${path}`
+    document.title = `${title} Online — Free, Private Tool | KeepToolkit`
+    const setMeta = (selector: string, attribute: 'name' | 'property', key: string, value: string) => {
+      let element = document.head.querySelector<HTMLMetaElement>(selector)
+      if (!element) { element = document.createElement('meta'); element.setAttribute(attribute, key); document.head.appendChild(element) }
+      element.content = value
+    }
+    setMeta('meta[name="description"]', 'name', 'description', `${description} Use this free KeepToolkit tool in your browser. No sign-up required.`)
+    setMeta('meta[property="og:title"]', 'property', 'og:title', `${title} Online — KeepToolkit`)
+    setMeta('meta[property="og:description"]', 'property', 'og:description', description)
+    setMeta('meta[property="og:type"]', 'property', 'og:type', 'website')
+    setMeta('meta[property="og:url"]', 'property', 'og:url', canonicalUrl)
+    setMeta('meta[name="twitter:card"]', 'name', 'twitter:card', 'summary')
+    let canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]')
+    if (!canonical) { canonical = document.createElement('link'); canonical.rel = 'canonical'; document.head.appendChild(canonical) }
+    canonical.href = canonicalUrl
+    const structuredData = {
+      '@context': 'https://schema.org',
+      '@type': 'SoftwareApplication',
+      name: `${title} — KeepToolkit`,
+      applicationCategory: 'UtilitiesApplication',
+      operatingSystem: 'Web',
+      description,
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' },
+      url: canonicalUrl,
+    }
+    let schema = document.getElementById('tool-structured-data')
+    if (!schema) { schema = document.createElement('script'); schema.id = 'tool-structured-data'; schema.setAttribute('type', 'application/ld+json'); document.head.appendChild(schema) }
+    schema.textContent = JSON.stringify(structuredData)
+  }, [title, description])
   return <div className="tool-page-shell">
     <header className="topbar"><Link className="brand" to="/"><span className="brand-mark">k</span><span>keep<span>toolkit</span></span></Link><Link className="back-link" to="/"><ArrowLeft size={15} /> All tools</Link></header>
     <main className="tool-main"><div className="tool-page-heading"><p className="eyebrow">KEEPTOOLKIT TOOL</p><h1>{title}</h1><p>{description}</p></div>{children}</main>
