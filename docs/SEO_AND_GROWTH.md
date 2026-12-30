@@ -106,8 +106,8 @@ Do not forecast traffic from relative Google Trends values. Use Search Console a
 
 
 ## Current implementation snapshot
-- The build generates 17 static pages: the homepage plus 16 available tool pages.
-- Each tool page has a unique title and description, a visible working interface, unique how-to content, tips and FAQs. SoftwareApplication and FAQPage structured data are emitted where the matching visible content exists; do not assume this guarantees a rich result.
+- The build generates 19 static pages: the homepage plus 18 available tool pages.
+- Each tool page has a unique title and description, a visible working interface, unique how-to content, tips, FAQs and contextual HTML links to related working tools and the full catalogue. SoftwareApplication and FAQPage structured data are emitted where the matching visible content exists; do not assume this guarantees a rich result.
 - PDF and image processing code is split into lazy-loaded chunks so the homepage does not download those tools up front.
 - Run the production build with `SITE_URL=https://your-real-domain.example npm run build` after the final domain is selected. This generates absolute canonicals and `sitemap.xml`, and adds the sitemap reference to `robots.txt`.
 - First-place rankings cannot be promised. The technical foundation is only one part; rankings must be earned through useful tools, query satisfaction, quality, reputation, relevant links and real Search Console feedback.
