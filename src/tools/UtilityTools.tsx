@@ -4,6 +4,7 @@ import { ToolLayout } from './ToolPages'
 
 type QrMode='text'|'wifi'|'contact'|'whatsapp'
 const wifiEscape=(value:string)=>value.replace(/[\\\\;,:"]/gu,char=>'\\\\'+char)
+const vcardEscape=(value:string)=>value.replace(/\\/gu,'\\\\').replace(/;/gu,'\\;').replace(/,/gu,'\\,').replace(/[\r\n]/gu,' ')
 export function QrCodeGenerator() {
   const [mode,setMode]=useState<QrMode>('text')
   const [value,setValue]=useState('https://keeptoolkit.com')
