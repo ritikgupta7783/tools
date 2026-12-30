@@ -79,7 +79,7 @@ Verify domain in Google Search Console; submit sitemap; inspect homepage and pri
 Do not forecast traffic from relative Google Trends values. Use Search Console and credible keyword research after real impressions exist.
 
 ## 10. Performance
-**Implemented:** PDF and image processing tools are lazy-loaded; current homepage JS is about 314 KB minified (about 99 KB gzip) in the CI build. Continue to benchmark the full PDF workflow, worker downloads, responsive layouts, stable dimensions, fonts/assets and Core Web Vitals on mid-range Android and slower networks.
+**Implemented:** PDF and image processing tools are lazy-loaded; current homepage JS is about 319.26 KB minified (about 100.48 KB gzip) in the CI build; the new cropper/photo-sheet code is a separate lazy-loaded chunk of about 11.81 KB (4.39 KB gzip). Continue to benchmark the full PDF workflow, worker downloads, responsive layouts, stable dimensions, fonts/assets and Core Web Vitals on mid-range Android and slower networks.
 
 ## 11. Growth sequence
 1. Launch a small reliable tool set.
