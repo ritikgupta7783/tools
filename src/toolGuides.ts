@@ -494,6 +494,16 @@ export const toolGuides: Record<string, ToolGuide> = {
     tips: ["Voice quality, languages and offline support depend on installed browser or operating-system voices.","Review the output before using it for important work."],
     faqs: [{ question: "Does KeepToolkit upload my text?", answer: "No, the browser speech engine handles the text." }, { question: "Can I download an MP3?", answer: "No, this tool plays speech through the device and does not create an audio file." }],
   },
+  'video-compressor': {
+    intro: 'Re-encode a supported video in real time using the browser MediaRecorder API and export a WebM file with a selected target video bitrate.',
+    steps: ['Choose a browser-decodable video up to 100 MB and 10 minutes.', 'Select a target bitrate based on your quality and size needs.', 'Select Compress to WebM and keep the tab active while the video plays through.', 'Compare the output size with the original and download the WebM file.'],
+    tips: ['The source must be decodable by your browser and MediaRecorder must support WebM.', 'A lower bitrate can reduce quality; the output may still be larger than the source.', 'This records in real time, so a ten-minute clip can take about ten minutes to process.'],
+    faqs: [
+      { question: 'Does it export MP4?', answer: 'No. This browser-native version exports WebM only. Browser codec support varies.' },
+      { question: 'Will every video compress?', answer: 'No. The browser must decode the source codec and support WebM recording. Unsupported formats show an error.' },
+      { question: 'Is the video uploaded?', answer: 'No. The browser reads and records the video locally. Keep the tab active until processing completes.' },
+    ],
+  },
   'video-metadata-viewer': {
     intro: "Inspect basic video duration, frame dimensions, file size and MIME type using browser media metadata.",
     steps: ["Choose a video file from your device.","Wait for the browser to read the media metadata.","Review duration, dimensions, size and MIME type."],
