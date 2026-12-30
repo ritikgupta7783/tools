@@ -124,8 +124,8 @@ export const catalogue: ToolCategory[] = [
       planned('Video to MP3', 'Extract audio from an authorized video file.', 'video-to-mp3'),
       planned('Video Metadata Viewer', 'Inspect basic video file metadata.', 'video-metadata-viewer'),
       restricted('YouTube Video Downloader', 'Unavailable while a compliant, approved method is not established.', 'youtube-downloader'),
-      restricted('Instagram Downloader', 'Unavailable while a compliant, approved method is not established.', 'instagram-downloader'),
-      restricted('YouTube Transcript', 'Public-video transcript extraction is not offered without an authorized workflow.', 'youtube-transcript'),
+      restricted('Instagram Reels Downloader', 'Direct downloading of arbitrary Instagram Reels is unavailable without an approved, compliant platform workflow. Use only content you own or are authorized to download.', 'instagram-reels-downloader', ['instagram downloader', 'reels video downloader']),
+      restricted('YouTube Shorts Transcript', 'Shorts transcript extraction from platform URLs is unavailable without an authorized captions workflow. User-provided caption files can be supported separately.', 'youtube-shorts-transcript', ['youtube transcript', 'shorts captions', 'youtube shorts captions']),
     ],
   },
 ]
