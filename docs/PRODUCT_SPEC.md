@@ -112,7 +112,16 @@ Alarm reliability is limited by browser/device power, notification permissions a
 JSON formatter; JSON validator; HTML formatter; CSS minifier; JavaScript minifier; Base64 encoder/decoder; URL encoder/decoder; JWT decoder (decode locally; not signature verification); UUID generator; Regex tester.
 
 ### G. Everyday Utilities
-QR code generator; Password generator (Web Crypto); Age calculator; Percentage calculator; Unit converter; Image color picker; Timezone converter; GST calculator (rate/date source caveat); Text to speech; Speech to text (browser/provider support and privacy vary).
+QR code generator; Password generator (Web Crypto); Age calculator; Percentage calculator; **Live currency converter (worldwide supported fiat currencies)**; Unit converter; Image color picker; Timezone converter; GST calculator (rate/date source caveat); Text to speech; Speech to text (browser/provider support and privacy vary).
+
+#### Live currency converter requirements
+- Support conversion between all fiat currencies actually supplied by the selected rate provider; show a searchable currency picker with ISO 4217 code, currency name and symbol. Do not claim literally every currency if the provider excludes unsupported, obsolete, restricted or illiquid currencies.
+- Let users enter an amount, choose source/target currencies, swap them, and see the converted amount plus the quoted rate (1 source unit = target units).
+- Fetch current rates from a reputable provider; show the provider/source, last-updated timestamp, and whether the quote is delayed or indicative. Never label a cached or stale response as live.
+- Refresh on demand and at a modest documented interval while the page is active; cache responses briefly to respect provider limits. Handle offline, timeout, quota and unsupported-currency states without showing fabricated rates.
+- Explain that displayed mid-market/reference rates may differ from bank, card, remittance and cash-exchange rates because of spreads and fees. No financial transaction is performed.
+- Do not hardcode exchange rates. Keep provider credentials server-side if required; never expose private API keys in frontend variables. Select provider only after checking coverage, update frequency, attribution, CORS, terms, reliability and free-tier limits.
+- MVP scope is fiat currencies. Cryptocurrency prices are a separate product/data-source decision, not part of the fiat converter.
 
 ## 7. MVP priority
 Do not attempt the whole catalogue in one sprint.
