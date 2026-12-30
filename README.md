@@ -24,6 +24,7 @@ Planning/foundation stage. The repository was empty at the start of this work. T
 - No account, database or backend is required for the initial client-side tool set.
 - Use a restrained monochrome visual system: white/near-white surfaces, dark typography, subtle grey borders, limited decoration and clear focus states.
 - Every shipped tool needs a stable URL, useful instructions, error states and tests.
+- Include a live fiat currency converter with a visible rate source and last-updated timestamp; never present stale or indicative rates as guaranteed transaction quotes.
 - YouTube/Instagram download and transcript capabilities must not bypass platform controls or violate applicable terms, copyright or access restrictions.
 
 ## Proposed initial stack
