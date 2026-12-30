@@ -59,6 +59,7 @@ A Trends score is not search count. A percentage rise on a small baseline does n
 | Password generation | Web Crypto | Secure randomness required |
 | Timers | Browser APIs | Background throttling and closed-browser limitations |
 | Text/JSON/encoding | Local JavaScript | Malformed/large input |
+| Live currency converter | External rate provider + client-side conversion | Coverage, freshness, quotas, attribution, indicative-rate caveat and provider terms |
 | YouTube metadata | Official API where allowed | API key, quota and terms |
 | YouTube video download | Restricted | API policy requires prior written approval for enabling audiovisual downloads |
 | YouTube caption download | Authorized captions API workflow | Permission to edit caption track |
@@ -92,7 +93,13 @@ A Trends score is not search count. A percentage rise on a small baseline does n
 | SEO | Prerender public routes | Better initial HTML/crawlability |
 | Tool status | Explicit availability state | Prevent fake functionality |
 | Media downloaders | Restricted pending approval | Terms, rights and uncertainty |
+| Currency converter | Live fiat rates from a vetted provider | Never invent rates; show source and update time; clarify indicative rates |
 | First release | Small, tested tool set | Reliability over catalogue size |
+
+### Currency converter provider evaluation
+The product should support the broadest practical set of current fiat currencies offered by the chosen provider, not claim universal coverage. Compare candidate providers for ISO currency coverage, rate update cadence, timestamp semantics, historical-data needs, commercial use, attribution, caching/redistribution rights, CORS, uptime, rate limits, free-tier restrictions and pricing. Prefer a provider with a clear timestamp and documented commercial terms. A provider's free tier is not automatically suitable for a public monetized website. Keep provider selection open until these checks are completed.
+
+Rates displayed by the tool are reference/indicative rates, not guaranteed bank, card, remittance or cash-exchange quotes. The site does not initiate transactions. Crypto is excluded from the initial fiat converter scope.
 
 ## 8. Open questions
 Final brand/domain; hosting provider/budget; tested file-size limits; ad policy/placement; permitted transcript provider; whether a backend is justified; future language support.
