@@ -35,7 +35,7 @@ export const catalogue: ToolCategory[] = [
       {name: 'Add PDF Page Numbers', description: 'Add centered page numbers to every page of a PDF.', slug: 'add-pdf-page-numbers', aliases: ['number pdf pages', 'pdf page numbering'], status: 'available'},
       {name: 'PDF Metadata Viewer & Remover', description: 'Inspect common PDF information fields and clear them from a new copy.', slug: 'pdf-metadata', aliases: ['pdf metadata remover', 'pdf properties', 'remove pdf author', 'pdf document info'], status: 'available'},
       {name: 'Delete PDF Pages', description: 'Remove selected pages from a PDF and download a new document.', slug: 'delete-pdf-pages', aliases: ['remove pdf pages'], status: 'available'},
-      planned('PDF OCR', 'Make scanned PDF documents searchable.', 'pdf-ocr'),
+      {name: 'PDF OCR', description: 'Extract editable text from scanned PDF pages in English or Hindi.', slug: 'pdf-ocr', aliases: ['scanned pdf to text', 'pdf text extractor', 'hindi pdf ocr', 'english pdf ocr'], status: 'available'},
       {name: 'Image to Text (OCR)', description: 'Extract editable English or Hindi text from images locally in your browser.', slug: 'image-ocr', aliases: ['ocr', 'photo to text', 'jpg to text', 'image text extractor', 'hindi ocr', 'english ocr'], status: 'available'},
       planned('PDF Redaction', 'Permanently remove sensitive document content.', 'pdf-redaction'),
     ],
