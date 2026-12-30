@@ -130,7 +130,7 @@ test('Base64 encoder supports Unicode and reports invalid input', async ({ page 
   const input = page.getByLabel('Input')
   await input.fill('Hello, नमस्ते 🌊')
   await page.getByRole('button', { name: 'Encode to Base64' }).click()
-  await expect(page.locator('.json-output')).toHaveText('SGVsbG8sIOCQkNCc0LXRgNC40LrQsCDwn5q7')
+  await expect(page.locator('.json-output')).toHaveText('SGVsbG8sIOCkqOCkruCkuOCljeCkpOClhyDwn4yK')
   await page.getByRole('button', { name: 'Decode' }).click()
   await input.fill('SGVsbG8sIOCQkNCc0LXRgNC40LrQsCDwn5q7')
   await page.getByRole('button', { name: 'Decode Base64' }).click()
