@@ -363,3 +363,19 @@ test('image OCR exposes English and Hindi recognition controls', async ({ page }
   await expect(page.getByRole('button', { name: 'Extract text' })).toBeEnabled()
   await expect(page.locator('.privacy-note')).toContainText('not sent to an OCR service')
 })
+
+
+test('PDF OCR exposes English and Hindi recognition controls', async ({ page }) => {
+  await page.goto('/tools/pdf-ocr')
+  await expect(page.getByRole('heading', { level: 1, name: 'PDF OCR — Extract Text from Scanned PDF' })).toBeVisible()
+  const pdf = await makePdf('KeepToolkit OCR smoke test')
+  await page.locator('input[type="file"]').setInputFiles({ name: 'scanned-document.pdf', mimeType: 'application/pdf', buffer: pdf })
+  await expect(page.getByText('scanned-document.pdf')).toBeVisible()
+  const language = page.getByLabel('Recognition language')
+  await language.selectOption('hin')
+  await expect(language).toHaveValue('hin')
+  await language.selectOption('eng+hin')
+  await expect(language).toHaveValue('eng+hin')
+  await expect(page.getByRole('button', { name: 'Extract text from PDF' })).toBeEnabled()
+  await expect(page.locator('.privacy-note')).toContainText('does not create a searchable PDF')
+})
