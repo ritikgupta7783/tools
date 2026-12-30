@@ -380,3 +380,10 @@ kbd { display: flex; align-items: center; gap: 3px; padding: 4px 6px; border: 1p
 .category-section { scroll-margin-top: 18px; }
 @media (max-width: 1050px) { .catalogue-layout { grid-template-columns: 112px minmax(0,1fr) 112px; gap: 12px; } .category-rail a { font-size: 9px; padding: 6px; } }
 @media (max-width: 760px) { .catalogue-layout { display: block; } .category-rail { display: none; } }
+
+
+.pdf-metadata-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 18px; }
+.pdf-metadata-row { display: flex; flex-direction: column; gap: 5px; min-width: 0; padding: 11px 12px; border: 1px solid var(--line); border-radius: 7px; background: #fff; }
+.pdf-metadata-row span { color: #666; font-size: 11px; }
+.pdf-metadata-row strong { overflow-wrap: anywhere; color: #222; font-size: 12px; font-weight: 600; }
+@media (max-width: 560px) { .pdf-metadata-grid { grid-template-columns: 1fr; } }
