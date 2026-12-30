@@ -6,6 +6,16 @@ export type ToolGuide = {
 }
 
 export const toolGuides: Record<string, ToolGuide> = {
+  'compress-pdf': {
+    intro: 'Create an image-based PDF by rendering each page and encoding it as JPEG. Choose a quality preset and compare the original and output file sizes.',
+    steps: ['Choose a PDF file up to 50 MB and 100 pages.', 'Select Balanced, Smaller file or Higher quality.', 'Select Compress PDF and wait for each page to be processed.', 'Review the file-size comparison and download the new PDF.'],
+    tips: ['The Smaller file preset reduces resolution and JPEG quality, which can make small text softer.', 'The tool does not guarantee a smaller output; already optimized PDFs may become larger.', 'Keep the original if selectable text, links, forms, annotations or vector graphics are important.'],
+    faqs: [
+      { question: 'Will text remain selectable or searchable?', answer: 'No. This version rasterizes each page into an image. Text is no longer selectable or searchable, and interactive elements and vector content are not preserved.' },
+      { question: 'Does the tool upload my PDF?', answer: 'No. Rendering and re-encoding happen locally in your browser.' },
+      { question: 'Will every PDF become smaller?', answer: 'No. Output size depends on the original content and selected quality. The tool reports the actual size change and warns if the output is larger.' },
+    ],
+  },
   'pdf-metadata': {
     intro: 'Inspect common PDF document information fields and create a copy with standard fields cleared. Processing happens locally in your browser.',
     steps: ['Choose a PDF file.', 'Select View metadata to inspect title, author, subject, keywords, creator, producer and date fields.', 'Select Remove standard metadata to download a new PDF with those information dictionary entries removed.'],
