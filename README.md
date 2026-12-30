@@ -1,0 +1,33 @@
+# Tools — Product & Engineering Blueprint
+
+A minimalist, privacy-conscious online utility platform. The homepage is the dashboard: visitors see categories and tools immediately, search instantly, open a tool directly and finish the task with as few steps as possible.
+
+**Product promise:** Open → Find → Use → Download.
+
+## Project status
+Planning/foundation stage. The repository was empty at the start of this work. This blueprint is the source of truth for product scope, architecture, research, compliance, SEO and implementation. It does not claim that application code or tools are already implemented.
+
+## Read first
+1. [Product specification](docs/PRODUCT_SPEC.md) — users, positioning, homepage, full catalogue and MVP.
+2. [Technical architecture](docs/TECHNICAL_ARCHITECTURE.md) — stack, routing, processing, structure, tests and deployment.
+3. [Research and decisions](docs/RESEARCH_AND_DECISIONS.md) — competitor landscape, technical feasibility, platform constraints and primary sources.
+4. [Privacy, security and compliance](docs/PRIVACY_SECURITY_COMPLIANCE.md) — file handling, platform terms, analytics and launch safeguards.
+5. [SEO and growth](docs/SEO_AND_GROWTH.md) — indexation, prerendering, content quality and measurement.
+6. [Implementation roadmap](docs/IMPLEMENTATION_ROADMAP.md) — phases, dependencies, milestones and acceptance gates.
+
+## Non-negotiable principles
+- The homepage displays every category and tool link directly. Do not make category pages or a mega-menu the primary discovery method.
+- Search is immediate, keyboard-friendly and synonym-aware.
+- Clicking a tool opens its working interface, not a promotional landing page.
+- Only implemented tools are marked available. No fake buttons or simulated processing.
+- Prefer local browser processing for files and personal data.
+- No account, database or backend is required for the initial client-side tool set.
+- Use a restrained monochrome visual system: white/near-white surfaces, dark typography, subtle grey borders, limited decoration and clear focus states.
+- Every shipped tool needs a stable URL, useful instructions, error states and tests.
+- YouTube/Instagram download and transcript capabilities must not bypass platform controls or violate applicable terms, copyright or access restrictions.
+
+## Proposed initial stack
+React 19 + TypeScript + Vite, React Router with a prerendering-capable strategy, Tailwind CSS 4, Lucide icons, browser APIs and Web Workers. Start as a static frontend. Add a backend only for a specific approved feature that cannot reasonably run in the browser.
+
+## Current status
+This repository contains the planning blueprint. Application code, tool implementations, hosting and final brand/domain selection are subsequent roadmap work.
