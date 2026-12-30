@@ -44,6 +44,7 @@ const MoreTools = {
   TextToSpeech: lazy(() => import('./tools/MoreTools').then(m => ({ default: m.TextToSpeech }))),
   VideoMetadataViewer: lazy(() => import('./tools/MoreTools').then(m => ({ default: m.VideoMetadataViewer }))),
   VideoCompressor: lazy(() => import('./tools/MoreTools').then(m => ({ default: m.VideoCompressor }))),
+  VideoToMp3: lazy(() => import('./tools/MoreTools').then(m => ({ default: m.VideoToMp3 }))),
   CurrencyConverter: lazy(() => import('./tools/MoreTools').then(m => ({ default: m.CurrencyConverter }))),
   ImageFormatShortcut: lazy(() => import('./tools/MoreTools').then(m => ({ default: m.ImageFormatShortcut }))),
 }
@@ -151,6 +152,7 @@ export default function App() {
       <Route path="/tools/text-to-speech" element={<MoreTools.TextToSpeech />} />
       <Route path="/tools/video-metadata-viewer" element={<MoreTools.VideoMetadataViewer />} />
       <Route path="/tools/video-compressor" element={<MoreTools.VideoCompressor />} />
+      <Route path="/tools/video-to-mp3" element={<MoreTools.VideoToMp3 />} />
       <Route path="/tools/currency-converter" element={<MoreTools.CurrencyConverter />} />
       <Route path="/tools/jpg-to-png" element={<MoreTools.ImageFormatShortcut target="png" />} />
       <Route path="/tools/png-to-jpg" element={<MoreTools.ImageFormatShortcut target="jpeg" />} />
