@@ -207,4 +207,48 @@ export const toolGuides: Record<string, ToolGuide> = {
       { question: 'What does aspect-ratio lock do?', answer: 'It keeps the original width-to-height proportion when you change one dimension, helping prevent distortion.' },
     ],
   },
+
+  'gst-calculator': {
+    intro: 'Calculate GST on a taxable amount or extract the GST component from a GST-inclusive price. Choose a rate that matches the applicable goods or services classification.',
+    steps: ['Enter the amount.', 'Choose Add GST or Remove GST.', 'Select the applicable rate and review taxable value, tax and total.'],
+    tips: ['For intra-state supplies, GST is generally split into CGST and SGST; inter-state supplies generally use IGST.', 'The calculator does not identify the legally applicable GST rate.'],
+    faqs: [{ question: 'Which GST rates are available?', answer: 'The calculator includes 0%, 5%, 12%, 18% and 28%. Confirm the rate applicable to the specific supply.' }, { question: 'Does it split CGST and SGST?', answer: 'It shows the combined GST amount. For a typical intra-state supply, CGST and SGST are each half of the combined rate.' }],
+  },
+  'percentage-calculator': {
+    intro: 'Calculate a percentage of a number or the percentage increase or decrease between an original and a new value.',
+    steps: ['Choose Percentage of or Percentage change.', 'Enter the requested values.', 'Read the calculated result.'],
+    tips: ['Percentage change uses the absolute original value as its denominator.', 'An original value of zero has no defined percentage change.'],
+    faqs: [{ question: 'How do I calculate a percentage of a number?', answer: 'Enter the percentage and the number to calculate the corresponding amount.' }, { question: 'How is percentage change calculated?', answer: 'Subtract the original value from the new value, divide by the absolute original value and multiply by 100.' }],
+  },
+  'age-calculator': {
+    intro: 'Calculate age in completed years, months and days between a date of birth and a selected as-of date.',
+    steps: ['Enter the date of birth.', 'Choose the date on which to calculate age.', 'Review the age and total elapsed days.'],
+    tips: ['The default as-of date is today according to your device.', 'Check the date format carefully when entering historical dates.'],
+    faqs: [{ question: 'Can I calculate age on a past date?', answer: 'Yes. Choose any as-of date on or after the date of birth.' }, { question: 'Does it account for leap years?', answer: 'Yes. Calendar month and year boundaries are used for the age breakdown.' }],
+  },
+  'unit-converter': {
+    intro: 'Convert common length, weight, volume, area, speed, temperature and digital storage units without sending values to a server.',
+    steps: ['Choose a measurement category.', 'Enter a value and select the source and destination units.', 'Read the converted value or swap the units.'],
+    tips: ['KB, MB and GB use decimal multiples; KiB, MiB and GiB use binary multiples.', 'Temperature conversions use the Celsius, Fahrenheit and Kelvin scales.'],
+    faqs: [{ question: 'Does the converter work offline?', answer: 'Yes. Its conversion calculations run locally in your browser.' }, { question: 'Are KB and KiB the same?', answer: 'No. KB is shown as 1,000 bytes while KiB is 1,024 bytes.' }],
+  },
+  'salary-calculator': {
+    intro: 'Estimate monthly take-home from annual fixed pay after subtracting the annual tax estimate and monthly deductions you enter. CTC and fixed pay are shown separately.',
+    steps: ['Enter annual CTC and annual fixed pay.', 'Enter your own annual income-tax estimate.', 'Enter monthly deductions such as employee contributions and review the indicative result.'],
+    tips: ['Do not treat CTC as monthly take-home; it may include variable pay, employer contributions and benefits.', 'Use a current payroll or tax calculation for the applicable financial year and regime.'],
+    faqs: [{ question: 'Does this calculate income tax automatically?', answer: 'No. Enter your own annual tax estimate so the tool does not assume tax rules or a regime.' }, { question: 'Is the result guaranteed take-home pay?', answer: 'No. Actual payslips depend on salary structure, employer policies, deductions and tax treatment.' }],
+  },
+  'offer-comparison': {
+    intro: 'Compare two job offers by annual CTC, fixed pay, variable pay and monthly deductions you enter. The comparison keeps fixed and variable compensation visible.',
+    steps: ['Enter CTC, fixed pay, variable pay and monthly deductions for each offer.', 'Review the indicative fixed monthly amount after entered deductions.', 'Compare non-financial factors such as role, location and growth separately.'],
+    tips: ['Do not compare offers on CTC alone.', 'Add tax, bonuses, equity and benefits to your decision separately when they differ.'],
+    faqs: [{ question: 'Does this predict actual salary credited?', answer: 'No. It calculates fixed pay less the monthly deductions entered and does not infer tax or payroll rules.' }, { question: 'Can variable pay be guaranteed?', answer: 'The tool does not make that assumption. Check the offer letter for eligibility, targets and payout conditions.' }],
+  },
+  'meeting-time-calculator': {
+    intro: 'Convert a meeting date and time from one selected time zone to another using the time-zone data available in your browser.',
+    steps: ['Choose the meeting date and local time.', 'Select the source time zone.', 'Select the destination time zone and review the converted date and time.'],
+    tips: ['Choose the correct city-based time zone to account for daylight-saving rules.', 'During daylight-saving transitions, some local times may be ambiguous or nonexistent.'],
+    faqs: [{ question: 'Does it account for daylight saving?', answer: 'It uses the browser time-zone database for the selected date, including applicable daylight-saving offsets.' }, { question: 'Does it schedule or send invitations?', answer: 'No. It only converts the time; it does not connect to calendars or send invitations.' }],
+  },
+
 }
