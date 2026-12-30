@@ -6,6 +6,16 @@ export type ToolGuide = {
 }
 
 export const toolGuides: Record<string, ToolGuide> = {
+  'passport-photo-studio': {
+    intro: 'Create a print sheet containing standard ID photo crops. The tool uses fixed pixel dimensions calculated for 300-DPI-sized output and processes the image locally.',
+    steps: ['Upload a clear source photograph.', 'Choose 35 × 45 mm, 2 × 2 inch or 30 × 40 mm.', 'Choose the number of copies and JPG or PNG output.', 'Generate, inspect and download the print sheet.'],
+    tips: ['The tool center-crops the image to the selected aspect ratio; it does not detect or reposition faces.', 'Check background, head size and other rules in the current application instructions.', 'Print at actual size / 100% and disable fit-to-page scaling if exact physical dimensions are required.'],
+    faqs: [
+      { question: 'Does this guarantee acceptance by an exam portal?', answer: 'No. Different authorities can specify different dimensions, background, framing and file-size rules. Verify the current official instructions.' },
+      { question: 'Does the image contain embedded 300 DPI metadata?', answer: 'No. Pixel dimensions are calculated for 300-DPI-sized output, but the generated JPG/PNG does not necessarily embed print-DPI metadata.' },
+      { question: 'Is my photo uploaded?', answer: 'No. Photo cropping and sheet generation happen locally in your browser.' },
+    ],
+  },
   'compress-pdf': {
     intro: 'Create an image-based PDF by rendering each page and encoding it as JPEG. Choose a quality preset and compare the original and output file sizes.',
     steps: ['Choose a PDF file up to 50 MB and 100 pages.', 'Select Balanced, Smaller file or Higher quality.', 'Select Compress PDF and wait for each page to be processed.', 'Review the file-size comparison and download the new PDF.'],
