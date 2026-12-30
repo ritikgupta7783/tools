@@ -123,7 +123,7 @@ export const catalogue: ToolCategory[] = [
     name: 'Video & Captions', description: 'Work with media you own or are authorized to use.', icon: 'Clapperboard',
     tools: [
       {name:'Video Compressor',description:'Re-encode supported browser video as WebM with a selectable target bitrate.',slug:'video-compressor',aliases:['compress mp4','reduce video size','video size reducer'],status:'available'},
-      planned('Video to MP3', 'Extract audio from an authorized video file.', 'video-to-mp3'),
+      {name:'Video to MP3',description:'Extract the audio track from a video and export MP3 locally in your browser.',slug:'video-to-mp3',aliases:['extract audio from video','mp4 to mp3','video audio extractor'],status:'available'},
       {name:'Video Metadata Viewer',description:'Inspect video duration, dimensions, file size and media type in your browser.',slug:'video-metadata-viewer',aliases:['video properties viewer'],status:'available'},
       restricted('YouTube Video Downloader', 'Unavailable while a compliant, approved method is not established.', 'youtube-downloader'),
       restricted('Instagram Reels Downloader', 'Direct downloading of arbitrary Instagram Reels is unavailable without an approved, compliant platform workflow. Use only content you own or are authorized to download.', 'instagram-reels-downloader', ['instagram downloader', 'reels video downloader']),
