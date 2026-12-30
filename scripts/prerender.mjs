@@ -19,10 +19,10 @@ try {
   if (!template.includes('<div id="root"></div>')) throw new Error('The production HTML template is missing the expected React root.')
   const tools = catalogue.flatMap(category => category.tools.filter(tool => tool.status === 'available'))
   const pages = [
-    { path: '/', title: 'Free Online Tools for PDF, Images, Text & More | KeepToolkit', description: 'Use free online PDF, image, text and developer tools. Merge PDFs, resize and compress images, format JSON and more. Private browser-based processing with no sign-up.' },
+    { path: '/', title: 'Free Online Tools for PDF, Images, Text & More | KeepToolkit', description: 'Free online PDF, image, text and developer tools. Merge PDFs, compress images, format JSON and more. No sign-up required.' },
     ...tools.map(tool => {
-      const rawDescription = `${tool.description} Free browser tool. No sign-up required.`.replace(/\\s+/gu, ' ').trim()
-      const description = rawDescription.length <= 155 ? rawDescription : `${rawDescription.slice(0, 152).replace(/\\s+\\S*$/u, '')}…`
+      const rawDescription = `${tool.description} Free browser tool. No sign-up required.`.replace(/\s+/gu, ' ').trim()
+      const description = rawDescription.length <= 155 ? rawDescription : `${rawDescription.slice(0, 152).replace(/\s+\S*$/u, '')}…`
       return { path: `/tools/${tool.slug}`, title: `${tool.name} | KeepToolkit`, description }
     }),
   ]
