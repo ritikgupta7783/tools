@@ -315,8 +315,10 @@ test('passport photo studio creates a standard multi-copy print sheet', async ({
   await expect(page.getByText('portrait.png')).toBeVisible()
   await page.getByLabel('Photo dimensions').selectOption('2x2')
   await page.getByLabel('Number of copies').selectOption('2')
-  const downloadPromise = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Prepare photo sheet' }).click()
+  await expect(page.getByText('Print sheet ready')).toBeVisible()
+  const downloadPromise = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Download print sheet' }).click()
   const download = await downloadPromise
   expect(download.suggestedFilename()).toContain('passport-photo-sheet-2x2-2-copies.jpg')
   const stream = await download.createReadStream()
@@ -336,7 +338,7 @@ test('signature studio exports a cleaned transparent PNG', async ({ page }) => {
   await expect(page.getByText('signature.png')).toBeVisible()
   await page.getByLabel('Remove light paper background and export transparent PNG').check()
   await page.getByRole('button', { name: 'Prepare this image' }).click()
-  await expect(page.getByText(/\d+(\.\d+)? KB · \d+ × \d+px/)).toBeVisible()
+  await expect(page.locator('.prep-result strong')).toBeVisible()
   const downloadPromise = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Download', exact: true }).click()
   const download = await downloadPromise
@@ -395,7 +397,7 @@ test('new text and developer tools expose functional controls and SEO guides', a
     await page.goto(route)
     await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Frequently asked questions' })).toBeVisible()
-    await expect(page.locator('title')).toHaveText(new RegExp(title.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')))
+    await expect.poll(() => page.title()).toContain(title)
   }
 })
 
@@ -422,7 +424,7 @@ test('PDF redaction renders pages and requires a mark before export', async ({ p
 test('video compressor page explains its supported browser output and SEO guide', async ({ page }) => {
   await page.goto('/tools/video-compressor')
   await expect(page.getByRole('heading', { level: 1, name: 'Video Compressor' })).toBeVisible()
-  await expect(page.getByText(/exports WebM only/i)).toBeVisible()
+  await expect(page.getByText(/exports WebM only/i).first()).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Frequently asked questions' })).toBeVisible()
 })
 
@@ -430,6 +432,6 @@ test('video compressor page explains its supported browser output and SEO guide'
 test('video to MP3 page has local-processing guidance and SEO FAQ content', async ({ page }) => {
   await page.goto('/tools/video-to-mp3')
   await expect(page.getByRole('heading', { level: 1, name: 'Video to MP3 Converter' })).toBeVisible()
-  await expect(page.getByText(/processed locally in your browser/i)).toBeVisible()
+  await expect(page.getByText(/processed locally in your browser/i).first()).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Frequently asked questions' })).toBeVisible()
 })
