@@ -6,7 +6,7 @@ import { ArrowLeft, Copy, RotateCcw, Play, Pause, SkipForward } from 'lucide-rea
 
 type ToolLayoutProps = { title: string; description: string; children: ReactNode }
 const buildMetaDescription = (value: string) => {
-  const normalized = value.replace(/\\s+/gu, ' ').trim()
+  const normalized = value.replace(/\s+/gu, ' ').trim()
   if (normalized.length <= 155) return normalized
   const shortened = normalized.slice(0, 152)
   return `${shortened.slice(0, shortened.lastIndexOf(' '))}…`
