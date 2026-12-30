@@ -127,3 +127,6 @@ Maintain dependencies; run vulnerability/secret checks; protect GitHub/deploymen
 
 ## Website traffic analytics
 KeepToolkit integrates Vercel Web Analytics through `@vercel/analytics/react` for basic website traffic measurement. Enable collection in the Vercel project dashboard before expecting data. Do not attach user-entered text, filenames, document contents, generated passwords, or other tool inputs to analytics events. Review Vercel's current analytics privacy and data-processing documentation and publish an appropriate privacy notice before public launch. The generic React component does not provide automatic React Router SPA route attribution; do not represent route-level pageview reporting as implemented until a supported route-aware solution is added and tested.
+
+
+PDF metadata removal clears common document information dictionary entries only. It does not guarantee removal of attachments, annotations, embedded files, custom metadata streams, revision history or every identifying trace. The interface must communicate this limitation clearly.
