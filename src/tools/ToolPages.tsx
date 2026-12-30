@@ -5,6 +5,12 @@ import { catalogue } from '../catalogue'
 import { ArrowLeft, Copy, RotateCcw, Play, Pause, SkipForward } from 'lucide-react'
 
 type ToolLayoutProps = { title: string; description: string; children: ReactNode }
+const buildMetaDescription = (value: string) => {
+  const normalized = value.replace(/\\s+/gu, ' ').trim()
+  if (normalized.length <= 155) return normalized
+  const shortened = normalized.slice(0, 152)
+  return `${shortened.slice(0, shortened.lastIndexOf(' '))}…`
+}
 export function ToolLayout({ title, description, children }: ToolLayoutProps) {
   const location = useLocation()
   const slug = location.pathname.split('/').filter(Boolean).at(-1) ?? ''
@@ -36,14 +42,16 @@ export function ToolLayout({ title, description, children }: ToolLayoutProps) {
   }, [location.pathname])
   useEffect(() => {
     const path = window.location.pathname
-    document.title = `${title} Online — Free, Private Tool | KeepToolkit`
+    const pageTitle = `${title} | KeepToolkit`
+    const pageDescription = buildMetaDescription(`${description} Free browser tool. No sign-up required.`)
+    document.title = pageTitle
     const setMeta = (selector: string, attribute: 'name' | 'property', key: string, value: string) => {
       let element = document.head.querySelector<HTMLMetaElement>(selector)
       if (!element) { element = document.createElement('meta'); element.setAttribute(attribute, key); document.head.appendChild(element) }
       element.content = value
     }
-    setMeta('meta[name="description"]', 'name', 'description', `${description} Use this free KeepToolkit tool in your browser. No sign-up required.`)
-    setMeta('meta[property="og:title"]', 'property', 'og:title', `${title} Online — Free, Private Tool | KeepToolkit`)
+    setMeta('meta[name="description"]', 'name', 'description', pageDescription)
+    setMeta('meta[property="og:title"]', 'property', 'og:title', pageTitle)
     setMeta('meta[property="og:description"]', 'property', 'og:description', `${description} Use this free KeepToolkit tool in your browser. No sign-up required.`)
     setMeta('meta[property="og:type"]', 'property', 'og:type', 'website')
     setMeta('meta[name="twitter:card"]', 'name', 'twitter:card', 'summary')
@@ -64,7 +72,7 @@ export function ToolLayout({ title, description, children }: ToolLayoutProps) {
         ] },
         {
           '@type': 'SoftwareApplication',
-          name: `${title} — KeepToolkit`,
+          name: title,
           applicationCategory: 'UtilitiesApplication',
           operatingSystem: 'Web',
           description,
