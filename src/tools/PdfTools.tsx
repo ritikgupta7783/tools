@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { PDFDocument } from 'pdf-lib'
 import { ArrowDownToLine, ArrowUp, FilePlus2, Files, Trash2 } from 'lucide-react'
 import { ToolLayout } from './ToolPages'
-import { downloadBlob, MAX_PDF_BYTES, MAX_PDF_FILES, readPdfPageCount, safeFilename, validatePdf } from './pdfUtils'
+import { downloadBlob, MAX_PDF_FILES, readPdfPageCount, safeFilename, validatePdf } from './pdfUtils'
 
 type PdfItem = { id: string; file: File; pages: number; previewUrl: string }
 const formatBytes = (bytes: number) => bytes < 1024 * 1024 ? `${(bytes / 1024).toFixed(0)} KB` : `${(bytes / (1024 * 1024)).toFixed(1)} MB`
