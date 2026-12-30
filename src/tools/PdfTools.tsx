@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { PDFDocument } from 'pdf-lib'
+import { degrees, PDFDocument } from 'pdf-lib'
 import * as pdfjsLib from 'pdfjs-dist'
 import pdfWorker from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
 import { ArrowDownToLine, ArrowUp, FilePlus2, Files, Trash2 } from 'lucide-react'
@@ -206,7 +206,7 @@ export function RotatePdf() {
     try {
       const pdf = await PDFDocument.load(await item.file.arrayBuffer())
       const angle = Number(degrees)
-      pdf.getPages().forEach(page => page.setRotation({ type: 'degrees', angle }))
+      pdf.getPages().forEach(page => page.setRotation(degrees(angle)))
       const bytes = await pdf.save()
       downloadBlob(new Blob([bytes as BlobPart], { type: 'application/pdf' }), `${safeFilename(item.file.name)}-rotated.pdf`)
       setSuccess(`Rotated all ${item.pages} pages by ${angle} degrees.`)
