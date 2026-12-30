@@ -454,3 +454,19 @@ test('PDF comparison identifies changed pages and exports a report', async ({ pa
   const download = await downloadPromise
   expect(download.suggestedFilename()).toContain('comparison.txt')
 })
+
+
+test('QR generator creates Wi-Fi and contact QR codes', async ({ page }) => {
+  await page.goto('/tools/qr-code-generator')
+  await expect(page.getByRole('heading', { level: 1, name: 'QR Code Generator' })).toBeVisible()
+  await page.getByLabel('QR code type').selectOption('wifi')
+  await page.getByLabel('Network name (SSID)').fill('Study Room')
+  await page.getByLabel('Wi-Fi password').fill('sample-password')
+  await page.getByRole('button', { name: 'Generate QR code' }).click()
+  await expect(page.getByRole('img', { name: 'Generated QR code' })).toBeVisible()
+  await page.getByLabel('QR code type').selectOption('contact')
+  await page.getByLabel('Full name').fill('Sample Student')
+  await page.getByLabel('Email address').fill('student@example.com')
+  await page.getByRole('button', { name: 'Generate QR code' }).click()
+  await expect(page.getByRole('img', { name: 'Generated QR code' })).toBeVisible()
+})
