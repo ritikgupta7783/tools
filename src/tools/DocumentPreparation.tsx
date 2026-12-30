@@ -76,10 +76,7 @@ export function DocumentPreparation() {
     } finally { setBusy(false) }
   }
 
-  const clearResult = (asset: Asset) => {
-    if (asset.resultUrl) { URL.revokeObjectURL(asset.resultUrl); urls.current.delete(asset.resultUrl) }
-    return { result: undefined, resultUrl: undefined, reachedTarget: undefined, error: undefined }
-  }
+
   const updateAsset = (id: string, patch: Partial<Asset>) => {
     const existing = assets.find(asset => asset.id === id)
     if (existing?.resultUrl) { URL.revokeObjectURL(existing.resultUrl); urls.current.delete(existing.resultUrl) }
