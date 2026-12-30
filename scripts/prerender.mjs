@@ -1,20 +1,16 @@
 import { createServer } from 'vite'
-import React from 'react'
-import { renderToString } from 'react-dom/server'
-import routerDom from 'react-router-dom'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import process from 'node:process'
 import console from 'node:console'
 
-const { MemoryRouter } = routerDom
 const root = process.cwd()
 const dist = path.join(root, 'dist')
 const server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'error', optimizeDeps: { noDiscovery: true, include: [] }, ssr: { noExternal: ['react-router-dom', 'react-router'] } })
 
 try {
-  const [{ default: App }, { catalogue }, { toolGuides }] = await Promise.all([
-    server.ssrLoadModule('/src/App.tsx'),
+  const [{ renderPath }, { catalogue }, { toolGuides }] = await Promise.all([
+    server.ssrLoadModule('/src/prerender.tsx'),
     server.ssrLoadModule('/src/catalogue.ts'),
     server.ssrLoadModule('/src/toolGuides.ts'),
   ])
@@ -31,7 +27,7 @@ try {
   const siteUrl = process.env.SITE_URL?.replace(/\/$/u, '')
   const escapeHtml = value => String(value).replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
   for (const page of pages) {
-    const markup = renderToString(React.createElement(MemoryRouter, { initialEntries: [page.path] }, React.createElement(App)))
+    const markup = renderPath(page.path)
     const canonical = siteUrl ? `<link rel="canonical" href="${siteUrl}${page.path}" />` : ''
     const slug = page.path.split('/').at(-1)
     const guide = slug ? toolGuides[slug] : undefined
