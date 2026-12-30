@@ -304,3 +304,22 @@ kbd { display: flex; align-items: center; gap: 3px; padding: 4px 6px; border: 1p
 .related-tools span { color: #888; font-size: 9px; line-height: 1.5; }
 .related-tools .all-tools-link { display: inline-block; margin-top: 12px; color: #555; font-size: 10px; text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 560px) { .sheet-controls { grid-template-columns: 1fr; } .related-tools { width: calc(100% - 32px); } }
+
+
+/* Bulk image processing */
+.batch-toolbar { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:14px 0 9px; color:#444; font-size:11px; }
+.batch-toolbar .secondary-button { min-height:31px; font-size:10px; }
+.batch-file-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(105px,1fr)); gap:8px; }
+.batch-file { position:relative; display:flex; min-width:0; flex-direction:column; gap:5px; padding:7px; border:1px solid #eee; border-radius:6px; }
+.batch-file img { width:100%; height:75px; object-fit:contain; border-radius:4px; background:#fafafa; }
+.batch-file span { overflow:hidden; color:#444; font-size:9px; text-overflow:ellipsis; white-space:nowrap; }
+.batch-file small { color:#999; font-size:9px; }
+.batch-file > button { position:absolute; top:5px; right:5px; display:grid; place-items:center; width:23px; height:23px; border:1px solid #e5e5e5; border-radius:50%; color:#555; background:#fff; }
+.batch-file > button:disabled { opacity:.45; }
+.batch-results { display:flex; flex-direction:column; gap:7px; margin-top:10px; }
+.batch-result { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:9px; border:1px solid #eee; border-radius:6px; }
+.batch-result > div { display:flex; flex:1; flex-direction:column; gap:4px; min-width:0; }
+.batch-result strong { overflow-wrap:anywhere; color:#333; font-size:10px; }
+.batch-result span { color:#999; font-size:9px; }
+.batch-result .secondary-button { min-height:30px; flex:0 0 auto; font-size:9px; }
+@media (max-width:520px) { .batch-toolbar { align-items:flex-start; flex-direction:column; } }
