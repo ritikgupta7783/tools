@@ -534,7 +534,7 @@ test('SEO metadata and keyboard navigation are present on homepage and tool page
   await expect(page.locator('#' + labelledBy)).toHaveCount(1)
   await page.goto('/tools/merge-pdf')
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://tools-theta-neon.vercel.app/tools/merge-pdf')
-  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', 'Merge PDF Online — Free, Private Tool | KeepToolkit')
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', 'Merge PDF | KeepToolkit')
   await expect(page.locator('meta[name="twitter:description"]')).toHaveAttribute('content', /Combine multiple PDF files/)
   await expect(page.locator('script#tool-structured-data')).toHaveCount(1)
   await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toContainText('Home')
