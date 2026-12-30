@@ -61,7 +61,7 @@ export function ImageCompressor({ targetKb }: { targetKb?: number }) {
       if (bitmap.width > MAX_DIMENSION || bitmap.height > MAX_DIMENSION) { bitmap.close(); throw new Error('Image dimensions exceed the supported 12,000 pixel limit.') }
       let scale = Math.min(1, 5000 / Math.max(bitmap.width, bitmap.height))
       let currentQuality = quality / 100
-      let canvas = document.createElement('canvas')
+      const canvas = document.createElement('canvas')
       let blob: Blob
       const draw = () => {
         canvas.width = Math.max(1, Math.round(bitmap.width * scale))
