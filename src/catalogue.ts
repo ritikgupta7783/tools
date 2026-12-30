@@ -40,11 +40,11 @@ export const catalogue: ToolCategory[] = [
   {
     name: 'Image Tools', description: 'Resize, compress and convert images.', icon: 'Image',
     tools: [
-      planned('Image Compressor', 'Make image files smaller while balancing quality.', 'image-compressor', ['compress photo']),
-      planned('Image Resizer', 'Resize images to custom dimensions.', 'image-resizer'),
-      planned('Compress to 20KB', 'Prepare an image for a maximum 20KB target.', 'compress-image-20kb'),
-      planned('Compress to 50KB', 'Prepare an image for a maximum 50KB target.', 'compress-image-50kb'),
-      planned('Compress to 100KB', 'Prepare an image for a maximum 100KB target.', 'compress-image-100kb'),
+      {name: 'Image Compressor', description: 'Make image files smaller while balancing quality.', slug: 'image-compressor', aliases: ['compress photo'], status: 'available'},
+      {name: 'Image Resizer', description: 'Resize images to custom dimensions.', slug: 'image-resizer', aliases: [], status: 'available'},
+      {name: 'Compress to 20KB', description: 'Try to prepare an image within a 20 KB target.', slug: 'compress-image-20kb', aliases: [], status: 'available'},
+      {name: 'Compress to 50KB', description: 'Try to prepare an image within a 50 KB target.', slug: 'compress-image-50kb', aliases: [], status: 'available'},
+      {name: 'Compress to 100KB', description: 'Try to prepare an image within a 100 KB target.', slug: 'compress-image-100kb', aliases: [], status: 'available'},
       planned('Passport Photo Resizer', 'Prepare a passport-style photo to chosen dimensions.', 'passport-photo-resizer'),
       planned('Signature Resizer', 'Resize a scanned signature for online forms.', 'signature-resizer'),
       planned('Signature Background Cleaner', 'Clean a signature image background.', 'signature-background-cleaner'),
