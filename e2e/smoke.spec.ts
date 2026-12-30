@@ -425,3 +425,11 @@ test('video compressor page explains its supported browser output and SEO guide'
   await expect(page.getByText(/exports WebM only/i)).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Frequently asked questions' })).toBeVisible()
 })
+
+
+test('video to MP3 page has local-processing guidance and SEO FAQ content', async ({ page }) => {
+  await page.goto('/tools/video-to-mp3')
+  await expect(page.getByRole('heading', { level: 1, name: 'Video to MP3 Converter' })).toBeVisible()
+  await expect(page.getByText(/processed locally in your browser/i)).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Frequently asked questions' })).toBeVisible()
+})
