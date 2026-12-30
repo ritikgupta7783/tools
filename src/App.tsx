@@ -32,14 +32,23 @@ function HomePage() {
   const visibleCount = visibleCategories.reduce((total, item) => total + item.tools.length, 0)
   const totalCount = catalogue.reduce((total, category) => total + category.tools.length, 0)
   useEffect(() => {
-    document.title = 'Free Online Tools for PDF, Images, Text & More | KeepToolkit'
+    const title = 'Free Online Tools for PDF, Images, Text & More | KeepToolkit'
     const description = 'Use free online PDF, image, text and developer tools. Merge PDFs, resize and compress images, format JSON and more. Private browser-based processing with no sign-up.'
-    let meta = document.head.querySelector<HTMLMetaElement>('meta[name="description"]')
-    if (!meta) { meta = document.createElement('meta'); meta.name = 'description'; document.head.appendChild(meta) }
-    meta.content = description
+    document.title = title
+    const setMeta = (selector: string, attribute: 'name' | 'property', key: string, value: string) => {
+      let element = document.head.querySelector<HTMLMetaElement>(selector)
+      if (!element) { element = document.createElement('meta'); element.setAttribute(attribute, key); document.head.appendChild(element) }
+      element.content = value
+    }
+    setMeta('meta[name="description"]', 'name', 'description', description)
+    setMeta('meta[property="og:title"]', 'property', 'og:title', title)
+    setMeta('meta[property="og:description"]', 'property', 'og:description', description)
+    setMeta('meta[name="twitter:card"]', 'name', 'twitter:card', 'summary')
     let canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]')
     if (!canonical) { canonical = document.createElement('link'); canonical.rel = 'canonical'; document.head.appendChild(canonical) }
-    canonical.href = window.location.origin + '/'
+    const canonicalOrigin = canonical.href ? new URL(canonical.href).origin : window.location.origin
+    canonical.href = canonicalOrigin + '/'
+    setMeta('meta[property="og:url"]', 'property', 'og:url', canonical.href)
   }, [])
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
