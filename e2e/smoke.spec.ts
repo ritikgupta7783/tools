@@ -405,3 +405,15 @@ test('currency converter requires a sourced rate and exposes its reference sourc
   await expect(page.getByText(/Frankfurter/).first()).toBeVisible()
   await expect(page.getByRole('button', { name: 'Convert' })).toBeEnabled()
 })
+
+
+test('PDF redaction renders pages and requires a mark before export', async ({ page }) => {
+  await page.goto('/tools/pdf-redaction')
+  await expect(page.getByRole('heading', { level: 1, name: 'PDF Redaction Tool' })).toBeVisible()
+  const pdf = await makePdf('Private sample text')
+  await page.locator('input[type="file"]').setInputFiles({ name: 'sample.pdf', mimeType: 'application/pdf', buffer: pdf })
+  await expect(page.getByText('1 pages')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Export redacted PDF' })).toBeEnabled()
+  await page.getByRole('button', { name: 'Export redacted PDF' }).click()
+  await expect(page.getByRole('alert')).toContainText('Draw at least one redaction area')
+})
