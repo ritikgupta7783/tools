@@ -33,7 +33,7 @@ export const catalogue: ToolCategory[] = [
       {name: 'Rotate PDF', description: 'Rotate all pages and save an updated PDF.', slug: 'rotate-pdf', aliases: [], status: 'available'},
       {name: 'Reorder PDF Pages', description: 'Change the order of pages in a PDF and download the result.', slug: 'reorder-pdf', aliases: ['organize pdf pages', 'sort pdf pages'], status: 'available'},
       {name: 'Add PDF Page Numbers', description: 'Add centered page numbers to every page of a PDF.', slug: 'add-pdf-page-numbers', aliases: ['number pdf pages', 'pdf page numbering'], status: 'available'},
-      planned('PDF Metadata', 'Inspect or remove document metadata.', 'pdf-metadata'),
+      {name: 'PDF Metadata Viewer & Remover', description: 'Inspect common PDF information fields and clear them from a new copy.', slug: 'pdf-metadata', aliases: ['pdf metadata remover', 'pdf properties', 'remove pdf author', 'pdf document info'], status: 'available'},
       {name: 'Delete PDF Pages', description: 'Remove selected pages from a PDF and download a new document.', slug: 'delete-pdf-pages', aliases: ['remove pdf pages'], status: 'available'},
       planned('PDF OCR', 'Make scanned documents searchable.', 'pdf-ocr'),
       planned('PDF Redaction', 'Permanently remove sensitive document content.', 'pdf-redaction'),
