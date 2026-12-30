@@ -33,7 +33,7 @@ function CodeTool({ kind }: { kind: 'html' | 'css' | 'javascript' }) {
         setOutput(result)
       } else {
         await ensureEsbuild()
-        const result = await esbuild.transform(input, { loader: kind, minify: true, target: kind === 'css' ? 'es2018' : 'es2020' })
+        const result = await esbuild.transform(input, { loader: kind === 'javascript' ? 'js' : 'css', minify: true, target: kind === 'css' ? 'es2018' : 'es2020' })
         setOutput(result.code)
         if (result.warnings.length) setError(result.warnings.map(warning => warning.text).join('\n'))
       }
