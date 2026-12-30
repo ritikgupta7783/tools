@@ -28,13 +28,25 @@ export function ToolLayout({ title, description, children }: ToolLayoutProps) {
     canonical.href = canonicalUrl
     const structuredData = {
       '@context': 'https://schema.org',
-      '@type': 'SoftwareApplication',
-      name: `${title} — KeepToolkit`,
-      applicationCategory: 'UtilitiesApplication',
-      operatingSystem: 'Web',
-      description,
-      offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' },
-      url: canonicalUrl,
+      '@graph': [
+        {
+          '@type': 'SoftwareApplication',
+          name: `${title} — KeepToolkit`,
+          applicationCategory: 'UtilitiesApplication',
+          operatingSystem: 'Web',
+          description,
+          offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' },
+          url: canonicalUrl,
+        },
+        ...(guide ? [{
+          '@type': 'FAQPage',
+          mainEntity: guide.faqs.map(faq => ({
+            '@type': 'Question',
+            name: faq.question,
+            acceptedAnswer: { '@type': 'Answer', text: faq.answer },
+          })),
+        }] : []),
+      ],
     }
     let schema = document.getElementById('tool-structured-data')
     if (!schema) { schema = document.createElement('script'); schema.id = 'tool-structured-data'; schema.setAttribute('type', 'application/ld+json'); document.head.appendChild(schema) }
