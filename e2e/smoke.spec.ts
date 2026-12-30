@@ -448,7 +448,8 @@ test('PDF comparison identifies changed pages and exports a report', async ({ pa
   await page.getByRole('button', { name: 'Compare PDFs' }).click()
   await expect(page.getByText('1', { exact: true }).first()).toBeVisible()
   await expect(page.getByText('Text changed')).toBeVisible()
-  await expect(page.getByText(/150/)).toBeVisible()
+  await expect(page.locator('.pdf-compare-details')).toBeVisible()
+  await expect(page.locator('.pdf-compare-details')).toContainText('150')
   const downloadPromise = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Download comparison report' }).click()
   const download = await downloadPromise
