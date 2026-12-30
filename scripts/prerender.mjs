@@ -19,14 +19,14 @@ try {
   if (!template.includes('<div id="root"></div>')) throw new Error('The production HTML template is missing the expected React root.')
   const tools = catalogue.flatMap(category => category.tools.filter(tool => tool.status === 'available'))
   const pages = [
-    { path: '/', title: 'Free Online Tools for PDF, Images, Text & More | KeepToolkit', description: 'Use free online PDF, image, text and developer tools. Merge PDFs, resize and compress images, format JSON and more. Private browser-based processing with no sign-up.' },
-    ...tools.map(tool => ({
-      path: `/tools/${tool.slug}`,
-      title: `${tool.name} Online — Free, Private Tool | KeepToolkit`,
-      description: `${tool.description} Use this free KeepToolkit tool in your browser. No sign-up required.`,
-    })),
+    { path: '/', title: 'Free Online Tools for PDF, Images, Text & More | KeepToolkit', description: 'Free online PDF, image, text and developer tools. Merge PDFs, compress images, format JSON and more. No sign-up required.' },
+    ...tools.map(tool => {
+      const rawDescription = `${tool.description} Free browser tool. No sign-up required.`.replace(/\s+/gu, ' ').trim()
+      const description = rawDescription.length <= 155 ? rawDescription : `${rawDescription.slice(0, 152).replace(/\s+\S*$/u, '')}…`
+      return { path: `/tools/${tool.slug}`, title: `${tool.name} | KeepToolkit`, description }
+    }),
   ]
-  const configuredSiteUrl = process.env.SITE_URL?.replace(/\/$/u, '')
+  const configuredSiteUrl = (process.env.SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : 'https://tools-theta-neon.vercel.app')).replace(/\/$/u, '')
   if (configuredSiteUrl) {
     const parsedSiteUrl = new URL(configuredSiteUrl)
     if (parsedSiteUrl.protocol !== 'https:' || parsedSiteUrl.pathname !== '/' || parsedSiteUrl.search || parsedSiteUrl.hash) {
@@ -47,12 +47,13 @@ try {
       : {
           '@context': 'https://schema.org',
           '@graph': [
-            { '@type': 'SoftwareApplication', name: page.title.replace(' Online — Free, Private Tool | KeepToolkit', ''), applicationCategory: 'UtilitiesApplication', operatingSystem: 'Web', description: page.description, offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' }, url: siteUrl ? siteUrl + page.path : undefined },
+            { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: siteUrl ? siteUrl + '/' : undefined }, { '@type': 'ListItem', position: 2, name: page.title.replace(' | KeepToolkit', ''), item: siteUrl ? siteUrl + page.path : undefined }] },
+            { '@type': 'SoftwareApplication', name: page.title.replace(' | KeepToolkit', ''), applicationCategory: 'UtilitiesApplication', operatingSystem: 'Web', description: page.description, offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' }, url: siteUrl ? siteUrl + page.path : undefined },
             ...(guide ? [{ '@type': 'FAQPage', mainEntity: guide.faqs.map(faq => ({ '@type': 'Question', name: faq.question, acceptedAnswer: { '@type': 'Answer', text: faq.answer } })) }] : []),
           ],
         }
     const schemaId = page.path === '/' ? 'site-structured-data' : 'tool-structured-data'
-    const head = `<title>${escapeHtml(page.title)}</title><meta name="description" content="${escapeHtml(page.description)}" /><meta property="og:title" content="${escapeHtml(page.title)}" /><meta property="og:description" content="${escapeHtml(page.description)}" /><meta property="og:type" content="website" /><meta name="twitter:card" content="summary" />${canonical}<script id="${schemaId}" type="application/ld+json">${JSON.stringify(structuredData)}</script>`
+    const head = `<title>${escapeHtml(page.title)}</title><meta name="description" content="${escapeHtml(page.description)}" /><meta property="og:title" content="${escapeHtml(page.title)}" /><meta property="og:description" content="${escapeHtml(page.description)}" /><meta property="og:type" content="website" /><meta name="twitter:card" content="summary" /><meta name="twitter:title" content="${escapeHtml(page.title)}" /><meta name="twitter:description" content="${escapeHtml(page.description)}" /><meta property="og:url" content="${escapeHtml(siteUrl + page.path)}" />${canonical}<script id="${schemaId}" type="application/ld+json">${JSON.stringify(structuredData)}</script>`
     let html = template.replace(/<title>.*?<\/title>/su, '').replace(/<meta name="description"[^>]*>/u, '')
     html = html.replace('</head>', `${head}</head>`).replace('<div id="root"></div>', `<div id="root">${markup}</div>`)
     const output = page.path === '/' ? path.join(dist, 'index.html') : path.join(dist, page.path.slice(1), 'index.html')
