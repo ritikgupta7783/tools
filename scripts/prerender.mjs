@@ -4,6 +4,8 @@ import { renderToString } from 'react-dom/server'
 import { StaticRouter } from 'react-router-dom/server'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
+import process from 'node:process'
+import console from 'node:console'
 
 const root = process.cwd()
 const dist = path.join(root, 'dist')
