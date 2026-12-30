@@ -105,3 +105,129 @@ export function PasswordGenerator() {
     <p className="privacy-note">Passwords are generated locally with the Web Crypto API. Keep them in a trusted password manager; do not reuse passwords.</p>
   </ToolLayout>
 }
+
+
+function bytesToBase64(bytes: Uint8Array): string {
+  let binary = ''
+  const chunkSize = 0x8000
+  for (let offset = 0; offset < bytes.length; offset += chunkSize) {
+    binary += String.fromCharCode(...bytes.subarray(offset, offset + chunkSize))
+  }
+  return btoa(binary)
+}
+
+function base64ToBytes(value: string): Uint8Array {
+  const normalized = value.replace(/\\s/gu, '')
+  if (!normalized || !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/u.test(normalized)) {
+    throw new Error('Enter valid standard Base64 text.')
+  }
+  const binary = atob(normalized)
+  return Uint8Array.from(binary, character => character.charCodeAt(0))
+}
+
+export function Base64Tool() {
+  const [mode, setMode] = useState<'encode' | 'decode'>('encode')
+  const [input, setInput] = useState('')
+  const [output, setOutput] = useState('')
+  const [error, setError] = useState('')
+  const [copied, setCopied] = useState(false)
+  const process = () => {
+    try {
+      if (mode === 'encode') {
+        setOutput(bytesToBase64(new TextEncoder().encode(input)))
+      } else {
+        const bytes = base64ToBytes(input)
+        setOutput(new TextDecoder('utf-8', { fatal: true }).decode(bytes))
+      }
+      setError('')
+      setCopied(false)
+    } catch (cause) {
+      setOutput('')
+      setError(cause instanceof Error ? cause.message : 'Could not process this input.')
+    }
+  }
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(output); setCopied(true) } catch { setCopied(false) }
+  }
+  return <ToolLayout title="Base64 Encoder / Decoder" description="Encode text to Base64 or decode Base64 back to UTF-8 text locally in your browser.">
+    <section className="tool-panel calc-panel">
+      <div className="calc-toggle" role="group" aria-label="Base64 mode">
+        <button type="button" className={mode === 'encode' ? 'active' : ''} aria-pressed={mode === 'encode'} onClick={() => { setMode('encode'); setOutput(''); setError('') }}>Encode</button>
+        <button type="button" className={mode === 'decode' ? 'active' : ''} aria-pressed={mode === 'decode'} onClick={() => { setMode('decode'); setOutput(''); setError('') }}>Decode</button>
+      </div>
+      <label className="calc-field">Input<textarea className="tool-textarea code-textarea" rows={7} value={input} onChange={event => { setInput(event.target.value); setOutput(''); setError('') }} placeholder={mode === 'encode' ? 'Enter text to encode…' : 'Paste Base64 text…'} spellCheck={false} /></label>
+      <div className="tool-actions"><button className="primary-button" type="button" onClick={process} disabled={!input}> {mode === 'encode' ? 'Encode to Base64' : 'Decode Base64'} </button><button className="secondary-button" type="button" onClick={() => { setInput(''); setOutput(''); setError('') }}>Clear</button></div>
+      {error && <p className="tool-error" role="alert">{error}</p>}
+      {output && <div className="output-section"><div className="panel-toolbar"><span>OUTPUT</span><button className="text-button" type="button" onClick={copy}>{copied ? 'Copied' : 'Copy output'}</button></div><pre className="json-output">{output}</pre></div>}
+    </section>
+    <p className="privacy-note">Base64 is an encoding format, not encryption. Do not use it to protect passwords or confidential information.</p>
+  </ToolLayout>
+}
+
+export function UrlEncoderDecoder() {
+  const [mode, setMode] = useState<'component' | 'uri'>('component')
+  const [direction, setDirection] = useState<'encode' | 'decode'>('encode')
+  const [input, setInput] = useState('')
+  const [output, setOutput] = useState('')
+  const [error, setError] = useState('')
+  const [copied, setCopied] = useState(false)
+  const process = () => {
+    try {
+      const result = direction === 'encode'
+        ? mode === 'component' ? encodeURIComponent(input) : encodeURI(input)
+        : mode === 'component' ? decodeURIComponent(input) : decodeURI(input)
+      setOutput(result)
+      setError('')
+      setCopied(false)
+    } catch {
+      setOutput('')
+      setError('The input contains an invalid or incomplete percent-encoding sequence.')
+    }
+  }
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(output); setCopied(true) } catch { setCopied(false) }
+  }
+  return <ToolLayout title="URL Encoder / Decoder" description="Encode or decode URL components and complete URI strings with built-in browser functions.">
+    <section className="tool-panel calc-panel">
+      <div className="calc-grid">
+        <label className="calc-field">Encoding type<select value={mode} onChange={event => { setMode(event.target.value as typeof mode); setOutput(''); setError('') }}><option value="component">URL component (recommended for query values)</option><option value="uri">Complete URI (preserve URL separators)</option></select></label>
+        <label className="calc-field">Action<select value={direction} onChange={event => { setDirection(event.target.value as typeof direction); setOutput(''); setError('') }}><option value="encode">Encode</option><option value="decode">Decode</option></select></label>
+      </div>
+      <label className="calc-field">Input<textarea className="tool-textarea code-textarea" rows={6} value={input} onChange={event => { setInput(event.target.value); setOutput(''); setError('') }} placeholder="Enter URL text…" spellCheck={false} /></label>
+      <div className="tool-actions"><button className="primary-button" type="button" onClick={process} disabled={!input}>{direction === 'encode' ? 'Encode URL' : 'Decode URL'}</button><button className="secondary-button" type="button" onClick={() => { setInput(''); setOutput(''); setError('') }}>Clear</button></div>
+      {error && <p className="tool-error" role="alert">{error}</p>}
+      {output && <div className="output-section"><div className="panel-toolbar"><span>OUTPUT</span><button className="text-button" type="button" onClick={copy}>{copied ? 'Copied' : 'Copy output'}</button></div><pre className="json-output">{output}</pre></div>}
+    </section>
+    <p className="privacy-note">Processing is local. Use URL component mode for individual query parameters; URI mode preserves URL separators such as /, ? and &amp;.</p>
+  </ToolLayout>
+}
+
+function makeUuid(): string {
+  if (typeof crypto.randomUUID === 'function') return crypto.randomUUID()
+  const bytes = crypto.getRandomValues(new Uint8Array(16))
+  bytes[6] = (bytes[6] & 0x0f) | 0x40
+  bytes[8] = (bytes[8] & 0x3f) | 0x80
+  const hex = Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('')
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`
+}
+
+export function UuidGenerator() {
+  const [count, setCount] = useState(5)
+  const [uuids, setUuids] = useState<string[]>([])
+  const [copied, setCopied] = useState(false)
+  const generate = () => {
+    setUuids(Array.from({ length: count }, () => makeUuid()))
+    setCopied(false)
+  }
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(uuids.join('\\n')); setCopied(true) } catch { setCopied(false) }
+  }
+  return <ToolLayout title="UUID Generator" description="Generate random version 4 UUID identifiers in your browser.">
+    <section className="tool-panel calc-panel">
+      <label className="calc-field">Number of UUIDs: {count}<input type="range" min="1" max="100" value={count} onChange={event => setCount(Number(event.target.value))} /></label>
+      <button className="primary-button" type="button" onClick={generate}>Generate UUIDs</button>
+      {uuids.length > 0 && <div className="output-section"><div className="panel-toolbar"><span>{uuids.length} UUID{uuids.length === 1 ? '' : 's'}</span><button className="text-button" type="button" onClick={copy}>{copied ? 'Copied' : 'Copy all'}</button></div><pre className="json-output uuid-output">{uuids.join('\\n')}</pre></div>}
+    </section>
+    <p className="privacy-note">UUIDs use cryptographically secure browser randomness. Version 4 UUIDs are identifiers, not authentication secrets.</p>
+  </ToolLayout>
+}
