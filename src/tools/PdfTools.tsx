@@ -193,3 +193,35 @@ export function SplitPdf() {
     <p className="privacy-note">Each selected page is downloaded as its own PDF. Processing happens locally in your browser.</p>
   </ToolLayout>
 }
+
+export function RotatePdf() {
+  const { items, error, setError, busy, addFiles, remove, clear } = usePdfFiles()
+  const [degrees, setDegrees] = useState('90')
+  const [processing, setProcessing] = useState(false)
+  const [success, setSuccess] = useState('')
+  const item = items[0]
+  const rotate = async () => {
+    if (!item) return
+    setProcessing(true); setError(''); setSuccess('')
+    try {
+      const pdf = await PDFDocument.load(await item.file.arrayBuffer())
+      const angle = Number(degrees)
+      pdf.getPages().forEach(page => page.setRotation({ type: 'degrees', angle }))
+      const bytes = await pdf.save()
+      downloadBlob(new Blob([bytes as BlobPart], { type: 'application/pdf' }), `${safeFilename(item.file.name)}-rotated.pdf`)
+      setSuccess(`Rotated all ${item.pages} pages by ${angle} degrees.`)
+    } catch (err) { setError(err instanceof Error ? err.message : 'Could not rotate this PDF.') }
+    finally { setProcessing(false) }
+  }
+  return <ToolLayout title="Rotate PDF" description="Rotate every page in a PDF and download the updated document.">
+    <section className="tool-panel pdf-panel">
+      <FilePicker multiple={false} onFiles={files => { clear(); void addFiles(files); setSuccess('') }} busy={busy}/>
+      {item && <div className="pdf-selected-file"><PdfThumbnail file={item.file} label={`Preview of ${item.file.name}`}/><div><strong>{item.file.name}</strong><span>{item.pages} pages · {formatBytes(item.file.size)}</span></div><button className="pdf-remove" type="button" onClick={() => remove(item.id)} aria-label="Remove PDF"><Trash2 size={15}/></button></div>}
+      {item && <label className="format-select">Rotation angle<select value={degrees} onChange={event => setDegrees(event.target.value)}><option value="90">90° clockwise</option><option value="180">180°</option><option value="270">270° clockwise</option></select></label>}
+      {error && <p className="tool-error" role="alert">{error}</p>}
+      {success && <p className="tool-success" role="status">{success}</p>}
+      <button className="primary-button pdf-submit" type="button" disabled={!item || busy || processing} onClick={() => void rotate()}>{processing ? 'Rotating…' : 'Rotate PDF'} <ArrowDownToLine size={15}/></button>
+    </section>
+    <p className="privacy-note">All pages are rotated equally. Processing happens locally in your browser.</p>
+  </ToolLayout>
+}
