@@ -111,3 +111,7 @@ Do not forecast traffic from relative Google Trends values. Use Search Console a
 - PDF and image processing code is split into lazy-loaded chunks so the homepage does not download those tools up front.
 - Run the production build with `SITE_URL=https://your-real-domain.example npm run build` after the final domain is selected. This generates absolute canonicals and `sitemap.xml`, and adds the sitemap reference to `robots.txt`.
 - First-place rankings cannot be promised. The technical foundation is only one part; rankings must be earned through useful tools, query satisfaction, quality, reputation, relevant links and real Search Console feedback.
+
+
+## Traffic measurement
+Vercel Web Analytics is integrated using `@vercel/analytics/react`. Enable Web Analytics in the Vercel project dashboard and deploy the integration to begin collecting traffic. The generic React integration does not automatically track React Router client-side route transitions as distinct page views; use route-aware instrumentation only after validating the supported Vercel API and dashboard semantics. Never include tool input, file names, uploaded file content or sensitive values in analytics events.
