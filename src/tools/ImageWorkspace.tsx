@@ -72,7 +72,8 @@ export function ImageCropper() {
     let width = Math.abs(dx)
     let height = Math.abs(dy)
     if (ratio !== 'free') {
-      const target = ratios[ratio]
+      const rect = stageRef.current?.getBoundingClientRect()
+      const target = ratios[ratio] * ((rect?.height ?? 1) / (rect?.width ?? 1))
       if (width / Math.max(height, 0.001) > target) width = height * target
       else height = width / target
       width = Math.min(width, dx >= 0 ? 100 - anchor.x : anchor.x)
@@ -89,8 +90,8 @@ export function ImageCropper() {
       const bitmap = await createImageBitmap(file)
       const sx = Math.round(selection.x / 100 * bitmap.width)
       const sy = Math.round(selection.y / 100 * bitmap.height)
-      const sw = Math.max(1, Math.round(selection.width / 100 * bitmap.width))
-      const sh = Math.max(1, Math.round(selection.height / 100 * bitmap.height))
+      const sw = Math.max(1, Math.min(bitmap.width - sx, Math.round(selection.width / 100 * bitmap.width)))
+      const sh = Math.max(1, Math.min(bitmap.height - sy, Math.round(selection.height / 100 * bitmap.height)))
       if (sw * sh > MAX_PIXELS) throw new Error('The selected crop exceeds the supported pixel limit.')
       const canvas = document.createElement('canvas'); canvas.width = sw; canvas.height = sh
       const context = canvas.getContext('2d')
@@ -100,6 +101,7 @@ export function ImageCropper() {
       bitmap.close()
       const blob = await encode(canvas, format)
       setResult(blob); setResultUrl(URL.createObjectURL(blob))
+      if (count < copies) setError(`This layout fits ${count} copies on the selected sheet; the requested ${copies} will not all fit.`)
     } catch (err) { setError(err instanceof Error ? err.message : 'Could not crop this image.') }
     finally { setBusy(false) }
   }
@@ -119,7 +121,7 @@ export function ImageCropper() {
         <button className="primary-button pdf-submit" type="button" disabled={busy || selection.width < 1 || selection.height < 1} onClick={() => void crop()}>{busy ? 'Cropping…' : 'Crop image'} <Crop size={15}/></button>
       </>}
       {error && <p className="tool-error" role="alert">{error}</p>}
-      {result && resultUrl && <div className="image-result"><div className="image-result-heading"><strong>Cropped image</strong><span>{result.width} bytes · {fmt(result.size)}</span></div><img className="crop-result-preview" src={resultUrl} alt="Cropped image preview"/><button className="secondary-button" type="button" onClick={() => downloadBlob(result, file ? safeFilename(file.name) + '-cropped.' + (format === 'image/jpeg' ? 'jpg' : format === 'image/webp' ? 'webp' : 'png') : 'cropped-image.jpg')}><ArrowDownToLine size={15}/> Download cropped image</button></div>}
+      {result && resultUrl && <div className="image-result"><div className="image-result-heading"><strong>Cropped image</strong><span>{fmt(result.size)}</span></div><img className="crop-result-preview" src={resultUrl} alt="Cropped image preview"/><button className="secondary-button" type="button" onClick={() => downloadBlob(result, file ? safeFilename(file.name) + '-cropped.' + (format === 'image/jpeg' ? 'jpg' : format === 'image/webp' ? 'webp' : 'png') : 'cropped-image.jpg')}><ArrowDownToLine size={15}/> Download cropped image</button></div>}
     </section>
     <p className="privacy-note">Cropping runs locally in your browser. The source image is not uploaded or modified. The selection is a rectangular crop; inspect the result before using it in an application.</p>
   </ToolLayout>
@@ -177,7 +179,7 @@ export function PassportPhotoSheet() {
     } catch (err) { setError(err instanceof Error ? err.message : 'Could not create the photo sheet.') }
     finally { bitmap?.close(); setBusy(false) }
   }
-  return <ToolLayout title="Passport Photo Print Sheet" description="Arrange multiple passport or ID photos on a 4×6 inch or A4 print sheet. Choose photo dimensions and download a 300 DPI JPEG for printing.">
+  return <ToolLayout title="Passport Photo Print Sheet" description="Arrange multiple passport or ID photos on a 4×6 inch or A4 print sheet. Choose photo dimensions and download a JPEG with pixel dimensions calculated for 300-DPI-sized output.">
     <section className="tool-panel image-tool-panel">
       {uploadLabel(next => { choose(next); if (resultUrl) URL.revokeObjectURL(resultUrl); setResult(null); setResultUrl('') })}
       {file && <>
@@ -191,8 +193,8 @@ export function PassportPhotoSheet() {
         <button className="primary-button pdf-submit" type="button" disabled={busy} onClick={() => void makeSheet()}>{busy ? 'Creating sheet…' : 'Create print sheet'} <Printer size={15}/></button>
       </>}
       {error && <p className="tool-error" role="alert">{error}</p>}
-      {result && resultUrl && <div className="image-result"><div className="image-result-heading"><strong>Print sheet</strong><span>{fmt(result.size)} · JPEG at 300 DPI</span></div><img className="sheet-result-preview" src={resultUrl} alt="Passport photo print sheet preview"/><p>When printing, select the matching paper size and choose 100% / Actual size. Disable “Fit to page” to preserve dimensions.</p><button className="secondary-button" type="button" onClick={() => downloadBlob(result, 'keeptoolkit-passport-photo-sheet-' + paper + '.jpg')}><ArrowDownToLine size={15}/> Download print sheet</button></div>}
+      {result && resultUrl && <div className="image-result"><div className="image-result-heading"><strong>Print sheet</strong><span>{fmt(result.size)} · JPEG · 300-DPI-sized pixels (DPI metadata not embedded)</span></div><img className="sheet-result-preview" src={resultUrl} alt="Passport photo print sheet preview"/><p>When printing, select the matching paper size and choose 100% / Actual size. Disable “Fit to page” to preserve dimensions.</p><button className="secondary-button" type="button" onClick={() => downloadBlob(result, 'keeptoolkit-passport-photo-sheet-' + paper + '.jpg')}><ArrowDownToLine size={15}/> Download print sheet</button></div>}
     </section>
-    <p className="privacy-note">The sheet is generated locally in your browser. The selected photo is centre-cropped to the chosen print ratio; check the framing and your application’s exact photo requirements before printing or submitting. Printer scaling and physical output can vary by device.</p>
+    <p className="privacy-note">The sheet is generated locally in your browser. Its pixel dimensions are calculated for 300 DPI, but the JPEG does not embed DPI metadata. The selected photo is centre-cropped to the chosen print ratio; check the framing and your application’s exact photo requirements before printing or submitting. Printer scaling and physical output can vary by device.</p>
   </ToolLayout>
 }
