@@ -306,3 +306,24 @@ test('document preparation resizes an uploaded application image and reports tar
   await expect(page.getByText(/120 × 160px/)).toBeVisible()
   await expect(page.getByText('File-size range met')).toBeVisible()
 })
+
+
+test('passport photo studio creates a standard multi-copy print sheet', async ({ page }) => {
+  await page.goto('/tools/passport-photo-studio')
+  await expect(page.getByRole('heading', { level: 1, name: 'Passport Photo Studio' })).toBeVisible()
+  await page.locator('input[type="file"]').setInputFiles({ name: 'portrait.png', mimeType: 'image/png', buffer: tinyPng })
+  await expect(page.getByText('portrait.png')).toBeVisible()
+  await page.getByLabel('Photo dimensions').selectOption('2x2')
+  await page.getByLabel('Number of copies').selectOption('2')
+  const downloadPromise = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Prepare photo sheet' }).click()
+  const download = await downloadPromise
+  expect(download.suggestedFilename()).toContain('passport-photo-sheet-2x2-2-copies.jpg')
+  const stream = await download.createReadStream()
+  if (!stream) throw new Error('Browser did not provide the photo sheet download stream.')
+  const chunks: Buffer[] = []
+  for await (const chunk of stream) chunks.push(Buffer.from(chunk))
+  const bytes = Buffer.concat(chunks)
+  expect(bytes.subarray(0, 3).toString('hex')).toBe('ffd8ff')
+  await expect(page.getByText(/individual photo 600 × 600 px/)).toBeVisible()
+})
