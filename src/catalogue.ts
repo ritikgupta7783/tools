@@ -1,4 +1,4 @@
-export type ToolStatus = 'planned' | 'restricted'
+export type ToolStatus = 'available' | 'planned' | 'restricted'
 export type Tool = {
   name: string
   description: string
@@ -60,9 +60,9 @@ export const catalogue: ToolCategory[] = [
   {
     name: 'Text & Writing', description: 'Small text utilities for everyday work.', icon: 'Type',
     tools: [
-      planned('Word Counter', 'Count words, characters and paragraphs.', 'word-counter'),
+      {name: 'Word Counter', description: 'Count words, characters and paragraphs.', slug: 'word-counter', aliases: [], status: 'available'},
       planned('Character Counter', 'Count characters with and without spaces.', 'character-counter'),
-      planned('Text Case Converter', 'Change text to upper, lower or title case.', 'text-case-converter'),
+      {name: 'Text Case Converter', description: 'Change text to upper, lower or title case.', slug: 'text-case-converter', aliases: [], status: 'available'},
       planned('Duplicate Line Remover', 'Remove repeated lines from text.', 'duplicate-line-remover'),
       planned('Text Sorter', 'Sort lines alphabetically or numerically.', 'text-sorter'),
       planned('SRT to TXT', 'Extract readable text from subtitle files.', 'srt-to-txt'),
@@ -72,7 +72,7 @@ export const catalogue: ToolCategory[] = [
   {
     name: 'Developer Tools', description: 'Format, inspect and encode data locally.', icon: 'Code2',
     tools: [
-      planned('JSON Formatter', 'Format and validate JSON data.', 'json-formatter', ['json beautifier', 'json validator']),
+      {name: 'JSON Formatter', description: 'Format and validate JSON data.', slug: 'json-formatter', aliases: ['json beautifier', 'json validator'], status: 'available'},
       planned('HTML Formatter', 'Format HTML markup for readability.', 'html-formatter'),
       planned('CSS Minifier', 'Minify CSS code.', 'css-minifier'),
       planned('JavaScript Minifier', 'Minify JavaScript code.', 'javascript-minifier', ['js minifier']),
@@ -99,7 +99,7 @@ export const catalogue: ToolCategory[] = [
   {
     name: 'Productivity', description: 'Simple tools to help plan and focus.', icon: 'Clock3',
     tools: [
-      planned('Pomodoro Timer', 'Work in focused intervals with breaks.', 'pomodoro-timer', ['focus timer']),
+      {name: 'Pomodoro Timer', description: 'Work in focused intervals with breaks.', slug: 'pomodoro-timer', aliases: ['focus timer'], status: 'available'},
       planned('Countdown Timer', 'Start a simple countdown.', 'countdown-timer'),
       planned('Stopwatch', 'Measure elapsed time.', 'stopwatch'),
       planned('Daily Planner', 'Organize tasks for the day.', 'daily-planner'),
