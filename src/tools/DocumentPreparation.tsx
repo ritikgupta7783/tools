@@ -113,7 +113,7 @@ export function DocumentPreparation() {
     const existing = assets.find(asset => asset.id === id)
     if (existing?.resultUrl) { URL.revokeObjectURL(existing.resultUrl); urls.current.delete(existing.resultUrl) }
     setAssets(current => current.map(asset => asset.id === id
-      ? { ...asset, result: undefined, resultUrl: undefined, reachedTarget: undefined, error: undefined, ...patch }
+      ? { ...asset, presetId: undefined, result: undefined, resultUrl: undefined, reachedTarget: undefined, error: undefined, ...patch }
       : asset))
   }
   const applyPreset = () => {
@@ -122,7 +122,7 @@ export function DocumentPreparation() {
     setAssets(current => current.map(asset => {
       if (asset.kind !== selectedPreset.kind) return asset
       if (asset.resultUrl) { URL.revokeObjectURL(asset.resultUrl); urls.current.delete(asset.resultUrl) }
-      return { ...asset, minKb: selectedPreset.minKb, maxKb: selectedPreset.maxKb, width: selectedPreset.width ?? asset.width, height: selectedPreset.height ?? asset.height, format: selectedPreset.format, presetId: selectedPreset.id, result: undefined, resultUrl: undefined, reachedTarget: undefined, error: undefined }
+      return { ...asset, minKb: selectedPreset.minKb, maxKb: selectedPreset.maxKb, width: selectedPreset.width ?? asset.width, height: selectedPreset.height ?? asset.height, format: selectedPreset.format, cleanBackground: false, presetId: selectedPreset.id, result: undefined, resultUrl: undefined, reachedTarget: undefined, error: undefined }
     }))
     setMessage(`Applied ${selectedPreset.name} to all ${kindLabels[selectedPreset.kind].toLowerCase()} images in the workspace.`)
     setError('')
@@ -145,7 +145,7 @@ export function DocumentPreparation() {
       return false
     }
     if (!Number.isInteger(asset.minKb) || asset.minKb < 0 || asset.minKb > 25000 || !Number.isInteger(asset.maxKb) || asset.maxKb < 0 || asset.maxKb > 25000 || (asset.maxKb > 0 && asset.minKb > asset.maxKb)) {
-      updateAsset(asset.id, { error: 'Maximum file size must be 0 (no limit) or a whole number up to 25,000 KB.' })
+      updateAsset(asset.id, { error: 'Enter valid whole-number size limits (0 maximum means no upper limit), with minimum no greater than maximum.' })
       return false
     }
     let bitmap: ImageBitmap | undefined
@@ -239,7 +239,7 @@ export function DocumentPreparation() {
       </label>
       {assets.length > 0 && <div className="prep-toolbar"><strong>{assets.length} image(s) in workspace</strong><div><button className="text-button" type="button" disabled={busy} onClick={() => { assets.forEach(removeAsset); setMessage(''); setError('') }}>Clear all</button><button className="primary-button" type="button" disabled={busy} onClick={() => void prepareAll()}>{busy ? 'Preparing…' : 'Prepare all images'}</button></div></div>}
       <div className="prep-grid">{assets.map(asset => <article className="prep-card" key={asset.id}>
-        <div className="prep-card-heading"><span>{kindLabels[asset.kind]}</span><button type="button" className="pdf-remove" aria-label={`Remove ${asset.file.name}`} onClick={() => removeAsset(asset)}><Trash2 size={15}/></button></div>
+        <div className="prep-card-heading"><span>{kindLabels[asset.kind]}{asset.presetId ? ' · preset applied' : ' · custom settings'}</span><button type="button" className="pdf-remove" aria-label={`Remove ${asset.file.name}`} onClick={() => removeAsset(asset)}><Trash2 size={15}/></button></div>
         <div className="prep-original"><img src={asset.previewUrl} alt={`Original ${kindLabels[asset.kind]}: ${asset.file.name}`}/><div><strong title={asset.file.name}>{asset.file.name}</strong><span>{formatBytes(asset.file.size)} · {asset.width} × {asset.height} px</span></div></div>
         <label className="format-select">Asset type<select value={asset.kind} onChange={event => updateAsset(asset.id, { kind: event.target.value as AssetKind })}><option value="photo">Photograph</option><option value="signature">Signature</option><option value="thumb">Thumb impression</option><option value="document">Document image</option></select></label>
         <div className="prep-dimensions"><label>Width (px)<input type="number" min="1" max={MAX_DIMENSION} value={asset.width} onChange={event => updateAsset(asset.id, { width: Number(event.target.value) })}/></label><label>Height (px)<input type="number" min="1" max={MAX_DIMENSION} value={asset.height} onChange={event => updateAsset(asset.id, { height: Number(event.target.value) })}/></label></div>
