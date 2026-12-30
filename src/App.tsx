@@ -101,7 +101,7 @@ function HomePage() {
   const availableCount = catalogue.reduce((total, category) => total + category.tools.filter(tool => tool.status === 'available').length, 0)
   useEffect(() => {
     const title = 'Free Online Tools for PDF, Images, Text & More | KeepToolkit'
-    const description = 'Use free online PDF, image, text and developer tools. Merge PDFs, resize and compress images, format JSON and more. Private browser-based processing with no sign-up.'
+    const description = 'Free online PDF, image, text and developer tools. Merge PDFs, compress images, format JSON and more. No sign-up required.'
     document.title = title
     const setMeta = (selector: string, attribute: 'name' | 'property', key: string, value: string) => {
       let element = document.head.querySelector<HTMLMetaElement>(selector)
