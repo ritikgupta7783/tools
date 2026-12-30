@@ -6,6 +6,113 @@ export type ToolGuide = {
 }
 
 export const toolGuides: Record<string, ToolGuide> = {
+  'pdf-visual-compare': {
+    intro: 'Render two PDFs in the browser and compare each corresponding page pixel by pixel. A difference map highlights changed appearance, including text layout, images, signatures and other visual content.',
+    steps: ['Choose the original PDF and the updated PDF.', 'Select Compare page appearance and wait for both documents to render.', 'Review the summary of pages with and without detected visual differences.', 'Expand a page to inspect its difference map; pink pixels indicate changes.'],
+    tips: ['Use the text comparison tool as a companion when you need to inspect added and removed words.', 'Minor font rendering or anti-aliasing differences can be highlighted even when content is equivalent.', 'The current limits are 20 pages per file and 24 million combined rendered pixels.'],
+    faqs: [
+      { question: 'Does visual comparison detect image and layout changes?', answer: 'Yes. It compares rendered page pixels, so visible text, image, signature and layout differences can be highlighted.' },
+      { question: 'Does it explain what changed?', answer: 'No. It highlights pixels that differ but does not interpret the meaning or identify the exact text change.' },
+      { question: 'Are PDFs uploaded?', answer: 'No. Both PDFs are rendered and compared locally in your browser.' },
+    ],
+  },
+  'pdf-compare': {
+    intro: 'Compare the extractable text in an original and updated PDF, page by page. Review which pages changed and inspect added or removed text reported by exact text matching.',
+    steps: ['Choose the original PDF and the updated PDF.', 'Select Compare PDFs to extract and compare text locally.', 'Review the changed and unchanged page summary.', 'Expand a page to inspect detected additions and removals, then download the text report.'],
+    tips: ['This is a text comparison, not a visual pixel comparison; review PDFs side by side for layout, image or signature changes.', 'Scanned pages without a text layer may appear empty; run PDF OCR first if you need text extraction from scans.', 'Reflowed or reformatted text can be reported as changed even when the meaning is identical.'],
+    faqs: [
+      { question: 'Can it compare scanned PDFs?', answer: 'Only if the scanned PDF already contains an extractable text layer. Use PDF OCR first for image-only scans.' },
+      { question: 'Does it detect image or layout changes?', answer: 'No. The current version compares extractable text only and does not perform visual page-difference analysis.' },
+      { question: 'Are my PDFs uploaded?', answer: 'No. PDF text is extracted and compared in your browser.' },
+    ],
+  },
+  'pdf-redaction': {
+    intro: 'Draw opaque redaction rectangles over sensitive areas and export a new PDF in which the marks are burned into page pixels. Every page is rasterized so the covered source text and graphics are not retained as hidden selectable content.',
+    steps: ['Upload a PDF up to 30 MB and 20 pages.', 'Drag over each sensitive area on the page preview to add a black redaction rectangle.', 'Review every marked page and clear any incorrect marks.', 'Export the redacted PDF and inspect the downloaded file before sharing.'],
+    tips: ['Cover the complete sensitive value, including nearby labels or partial characters that could identify it.', 'Redaction rasterizes all pages; selectable text, links, forms, vector quality and accessibility structure are lost.', 'Always reopen and inspect the exported PDF. Keep the original unchanged until you verify the redacted copy.'],
+    faqs: [
+      { question: 'Does this permanently remove covered content?', answer: 'The export rasterizes page content and burns black rectangles into the resulting pixels, so the covered source content is not retained as selectable text or hidden vector objects. Inspect the export before sharing.' },
+      { question: 'Will text remain selectable?', answer: 'No. Every page is rasterized to prevent covered text from remaining in the document text layer.' },
+      { question: 'Is this a certified forensic redaction tool?', answer: 'No. It is a browser-based visual redaction utility, not a certified forensic workflow. Follow your organization’s approved document sanitization process for high-risk material.' },
+    ],
+  },
+  'pdf-ocr': {
+    intro: 'Extract editable text from scanned PDF pages with browser-based OCR. Page order is retained in the text export, with a page heading before each recognized page.',
+    steps: ['Upload a PDF up to 50 MB and 30 pages.', 'Choose English, Hindi or English + Hindi.', 'Select Extract text from PDF and wait while pages are processed one at a time.', 'Review and edit the recognized text, then copy it or download a TXT file.'],
+    tips: ['Use clear, high-resolution scans with straight pages and strong contrast.', 'The first run downloads OCR engine and language data; later runs may be faster.', 'Large pages are limited to control browser memory use. Split oversized PDFs and process them in smaller batches.', 'Proofread names, numbers, tables and handwriting before using the extracted text.'],
+    faqs: [
+      { question: 'Does PDF OCR create a searchable PDF?', answer: 'No. This version extracts editable text to the screen or a TXT file. It does not add a searchable text layer to the original PDF.' },
+      { question: 'Are my PDF pages uploaded?', answer: 'No. PDF rendering and OCR happen locally in your browser. The OCR engine and language data are downloaded from a public CDN on first use.' },
+      { question: 'Can it recognize Hindi?', answer: 'Yes. Choose Hindi or English + Hindi before starting OCR.' },
+    ],
+  },
+  'image-ocr': {
+    intro: 'Extract editable text from JPG, PNG, WebP and BMP images using Tesseract.js in your browser. English, Hindi and combined recognition are available.',
+    steps: ['Upload a supported image up to 20 MB.', 'Choose English, Hindi or English + Hindi.', 'Select Extract text and wait for the OCR engine and language data to load.', 'Review and correct the recognized text, then copy it or download a TXT file.'],
+    tips: ['Use sharp, well-lit images with straight text and good contrast.', 'The first run downloads language data and can take longer than later runs.', 'OCR is not perfect with handwriting, decorative fonts, tables or low-resolution scans; proofread the output.'],
+    faqs: [
+      { question: 'Does this support Hindi?', answer: 'Yes. Select Hindi or English + Hindi before starting recognition.' },
+      { question: 'Is my image uploaded?', answer: 'No. OCR runs locally in your browser. The OCR engine and language data are downloaded from a public CDN, but the image is not sent to that CDN.' },
+      { question: 'Can it recognize handwriting?', answer: 'It may recognize some clear handwriting, but results are less reliable than printed text. Review all output.' },
+    ],
+  },
+  'signature-thumb-studio': {
+    intro: 'Prepare signature and thumb-impression images with custom pixel dimensions and minimum/maximum file-size targets. Signature cleanup can remove a light paper background and export a transparent PNG.',
+    steps: ['Choose Signature or Thumb impression as the asset type.', 'Upload one or more JPG, PNG or WebP images.', 'Set required width, height, minimum and maximum file size, and output format.', 'For signatures, optionally enable transparent background cleanup and adjust its strength.', 'Prepare each image or all images, inspect the preview and download files individually or as a ZIP.'],
+    tips: ['Use a dark, clear signature on evenly lit white paper for better background cleanup.', 'Inspect thin strokes and faint ink after cleanup; the threshold can remove pale ink along with the paper.', 'A file-size target is not guaranteed. The tool reports whether the actual output meets the requested range.', 'Use official application instructions for exact dimensions and file limits.'],
+    faqs: [
+      { question: 'Can I make the signature background transparent?', answer: 'Yes. Enable the signature background cleanup option. The result is exported as PNG with transparency.' },
+      { question: 'Can I prepare thumb impressions?', answer: 'Yes. Select Thumb impression and enter the dimensions and file-size limits specified by the application.' },
+      { question: 'Are my images uploaded?', answer: 'No. Image processing is performed locally in your browser.' },
+    ],
+  },
+  'passport-photo-studio': {
+    intro: 'Create a print sheet containing standard ID photo crops. The tool uses fixed pixel dimensions calculated for 300-DPI-sized output and processes the image locally.',
+    steps: ['Upload a clear source photograph.', 'Choose 35 × 45 mm, 2 × 2 inch or 30 × 40 mm.', 'Choose the number of copies and JPG or PNG output.', 'Generate, inspect and download the print sheet.'],
+    tips: ['The tool center-crops the image to the selected aspect ratio; it does not detect or reposition faces.', 'Check background, head size and other rules in the current application instructions.', 'Print at actual size / 100% and disable fit-to-page scaling if exact physical dimensions are required.'],
+    faqs: [
+      { question: 'Does this guarantee acceptance by an exam portal?', answer: 'No. Different authorities can specify different dimensions, background, framing and file-size rules. Verify the current official instructions.' },
+      { question: 'Does the image contain embedded 300 DPI metadata?', answer: 'No. Pixel dimensions are calculated for 300-DPI-sized output, but the generated JPG/PNG does not necessarily embed print-DPI metadata.' },
+      { question: 'Is my photo uploaded?', answer: 'No. Photo cropping and sheet generation happen locally in your browser.' },
+    ],
+  },
+  'compress-pdf': {
+    intro: 'Create an image-based PDF by rendering each page and encoding it as JPEG. Choose a quality preset and compare the original and output file sizes.',
+    steps: ['Choose a PDF file up to 50 MB and 100 pages.', 'Select Balanced, Smaller file or Higher quality.', 'Select Compress PDF and wait for each page to be processed.', 'Review the file-size comparison and download the new PDF.'],
+    tips: ['The Smaller file preset reduces resolution and JPEG quality, which can make small text softer.', 'The tool does not guarantee a smaller output; already optimized PDFs may become larger.', 'Keep the original if selectable text, links, forms, annotations or vector graphics are important.'],
+    faqs: [
+      { question: 'Will text remain selectable or searchable?', answer: 'No. This version rasterizes each page into an image. Text is no longer selectable or searchable, and interactive elements and vector content are not preserved.' },
+      { question: 'Does the tool upload my PDF?', answer: 'No. Rendering and re-encoding happen locally in your browser.' },
+      { question: 'Will every PDF become smaller?', answer: 'No. Output size depends on the original content and selected quality. The tool reports the actual size change and warns if the output is larger.' },
+    ],
+  },
+  'pdf-metadata': {
+    intro: 'Inspect common PDF document information fields and create a copy with standard fields cleared. Processing happens locally in your browser.',
+    steps: ['Choose a PDF file.', 'Select View metadata to inspect title, author, subject, keywords, creator, producer and date fields.', 'Select Remove standard metadata to download a new PDF with those information dictionary entries removed.'],
+    tips: ['Keep your original PDF if you may need its document information later.', 'This tool does not remove all possible identifying data, attachments, annotations, embedded files or revision history.'],
+    faqs: [
+      { question: 'Does this remove every trace of metadata?', answer: 'No. It clears common PDF document information dictionary fields only. It is not a forensic scrubber and cannot guarantee that all identifying information is removed.' },
+      { question: 'Is my PDF uploaded?', answer: 'No. Inspection and editing run locally in your browser.' },
+    ],
+  },
+  'delete-pdf-pages': {
+    intro: 'Remove selected pages from a PDF and save a new copy. Page selection and PDF editing happen locally in your browser.',
+    steps: ['Choose a PDF file.', 'Enter page numbers or ranges, such as 2, 4-6.', 'Select Delete selected pages and download the new PDF.'],
+    tips: ['Page numbers start at 1, matching the order in the document.', 'At least one page must remain in the output.'],
+    faqs: [
+      { question: 'Can I delete several pages at once?', answer: 'Yes. Separate page numbers and ranges with commas, for example 1, 3-5, 8.' },
+      { question: 'Will my original PDF change?', answer: 'No. The tool creates a separate PDF and leaves your original file unchanged.' },
+    ],
+  },
+  'add-pdf-page-numbers': {
+    intro: 'Add centered page numbers at the bottom of every page in a PDF. Processing happens locally in your browser.',
+    steps: ['Choose a PDF file.', 'Enter the number to use on the first page.', 'Select Add page numbers and download the numbered PDF.'],
+    tips: ['Use a starting number of 1 for standard numbering.', 'The number is placed near the bottom edge of each page. Review the result if the source has footers or existing page numbers.'],
+    faqs: [
+      { question: 'Can I start numbering from a different number?', answer: 'Yes. Enter any whole number from 0 to 999999 as the starting number.' },
+      { question: 'Does this upload my PDF?', answer: 'No. The PDF is edited locally in your browser.' },
+    ],
+  },
   'html-formatter': {
     intro: 'Format HTML markup with consistent indentation using Prettier in your browser. Your source stays on your device.',
     steps: ['Paste HTML into the input editor.', 'Select Format HTML.', 'Copy the formatted markup or download it as an HTML file.'],
@@ -60,13 +167,25 @@ export const toolGuides: Record<string, ToolGuide> = {
       { question: 'Are UUIDs generated on a server?', answer: 'No. The browser generates them locally using cryptographically secure randomness.' },
     ],
   },
-  'qr-code-generator': {
-    intro: 'Create a downloadable QR code from a website URL or plain text. The QR image is generated locally in your browser.',
-    steps: ['Enter a website link or text.', 'Choose an output size and error-correction level.', 'Select Generate QR code, scan the preview to verify its contents, then download the PNG.'],
-    tips: ['Keep the encoded text concise for a simpler QR code that is easier to scan.', 'Test the downloaded code with a phone camera before printing or sharing.', 'A QR code does not make a link trustworthy; check the destination before opening it.'],
+  'qr-batch-generator': {
+    intro: 'Generate up to 100 individual PNG QR codes from a plain-text list or CSV file, then download all generated images together in a ZIP archive.',
+    steps: ['Prepare a TXT file with one QR value per line, or a CSV file with label and value columns.', 'Upload the file and review the detected rows.', 'Select Generate QR batch and wait for the local browser processing to finish.', 'Download the ZIP containing one PNG per row and a short readme.'],
+    tips: ['Use short, clear labels so ZIP filenames are easy to identify.', 'Use standard CSV quoting for commas, quotes and line breaks inside fields.', 'Test sample QR codes before printing a large batch. Do not include secrets or private information unless you intend to share them.'],
     faqs: [
-      { question: 'Can I create a QR code for a website?', answer: 'Yes. Paste the complete website URL, including https://, and generate a QR code.' },
-      { question: 'Are QR codes generated on a server?', answer: 'No. QR generation runs locally in your browser.' },
+      { question: 'How many QR codes can I generate at once?', answer: 'The current batch limit is 100 QR codes per TXT or CSV file.' },
+      { question: 'What CSV format is supported?', answer: 'Use columns named label and value, or name and content. If no header is present, the first column is used as a label and the second as the QR value.' },
+      { question: 'Are my CSV or TXT files uploaded?', answer: 'No. The browser reads the file and generates the QR images and ZIP locally.' },
+    ],
+  },
+  'qr-code-generator': {
+    intro: 'Generate a downloadable PNG QR code for a website or text, Wi-Fi network credentials, a vCard contact, a WhatsApp chat link, or a calendar event.',
+    steps: ['Choose the QR code type.', 'Enter the requested link, text, Wi-Fi, contact, WhatsApp or event details.', 'Choose image size and error-correction level.', 'Generate the QR code and download the PNG after reviewing its contents.'],
+    tips: ['Test the QR code with a phone before printing or distributing it.', 'Wi-Fi QR codes encode the password; share them only with people you trust.', 'Use the full international country code for WhatsApp numbers, without the plus sign or spaces. Calendar event times are converted to UTC when encoded; check the event after scanning.'],
+    faqs: [
+      { question: 'Can I make a QR code for Wi-Fi?', answer: 'Yes. Enter the network name, security type and password, or select the no-password option.' },
+      { question: 'Can I create a WhatsApp QR code?', answer: 'Yes. Enter a WhatsApp phone number with its country code and optionally add a prefilled message.' },
+      { question: 'Can I create a calendar event QR code?', answer: 'Yes. Enter an event title, start and end times, and optional location and description. The QR contains a calendar event payload.' },
+      { question: 'Are QR codes created online?', answer: 'No. The QR image is generated locally in your browser.' },
     ],
   },
   'password-generator': {
@@ -323,4 +442,138 @@ export const toolGuides: Record<string, ToolGuide> = {
     faqs: [{ question: 'Does it account for daylight saving?', answer: 'It uses the browser time-zone database for the selected date, including applicable daylight-saving offsets.' }, { question: 'Does it schedule or send invitations?', answer: 'No. It only converts the time; it does not connect to calendars or send invitations.' }],
   },
 
+  'character-counter': {
+    intro: "Count characters, words, lines and paragraphs as you type.",
+    steps: ["Paste or type text in the editor.","Review character counts with and without spaces, plus words, lines and paragraphs.","Clear the editor to start again."],
+    tips: ["Counts include Unicode code points; some combined emoji sequences may count as more than one code point.","Review the output before using it for important work."],
+    faqs: [{ question: "Does it count spaces?", answer: "Yes. The separate no-spaces figure excludes whitespace characters." }, { question: "Is my text uploaded?", answer: "No. Counting happens in your browser." }],
+  },
+  'duplicate-line-remover': {
+    intro: "Remove repeated lines while preserving the first occurrence and original order.",
+    steps: ["Paste one item or phrase per line.","Choose case-sensitive matching and whether to ignore surrounding spaces.","Copy or download the unique lines."],
+    tips: ["Use trim matching when copied lists contain accidental leading or trailing spaces.","Review the output before using it for important work."],
+    faqs: [{ question: "Are blank lines preserved?", answer: "The first blank line is retained as a line value; repeated blank lines are removed." }, { question: "Does it change the order?", answer: "No. First occurrences remain in their original order." }],
+  },
+  'text-sorter': {
+    intro: "Sort newline-separated text alphabetically, numerically or by line length.",
+    steps: ["Paste your lines into the input.","Choose the sort order.","Copy or download the sorted result."],
+    tips: ["Numeric mode compares numeric values first and uses text as a tie-breaker.","Review the output before using it for important work."],
+    faqs: [{ question: "Does it sort paragraphs?", answer: "It sorts individual lines, not multi-line paragraphs." }, { question: "Is the text uploaded?", answer: "No, sorting runs locally." }],
+  },
+  'srt-to-txt': {
+    intro: "Extract subtitle dialogue from SubRip SRT content and save plain text.",
+    steps: ["Paste SRT subtitle content into the editor.","Review the extracted dialogue without cue numbers or timestamps.","Copy the text or download a TXT file."],
+    tips: ["The converter removes common SRT timing and sequence lines; inspect unusual subtitle formatting.","Review the output before using it for important work."],
+    faqs: [{ question: "Does it download videos?", answer: "No. It only converts caption text supplied by you." }, { question: "Can I use any subtitle file?", answer: "Use captions you own or are authorized to process." }],
+  },
+  'vtt-to-srt': {
+    intro: "Convert WebVTT cue blocks to numbered SubRip SRT subtitles.",
+    steps: ["Paste WebVTT content including its WEBVTT header.","Review the numbered cues and converted millisecond separators.","Copy the SRT or download it as a .srt file."],
+    tips: ["Cue timing is retained; WebVTT styling, regions and positioning metadata are not converted.","Review the output before using it for important work."],
+    faqs: [{ question: "Does this fetch captions from YouTube?", answer: "No. It converts a caption file or text you provide." }, { question: "Will all WebVTT extensions be preserved?", answer: "No. The tool focuses on basic cue timing and text." }],
+  },
+  'jwt-decoder': {
+    intro: "Decode the Base64URL-encoded header and payload segments of a JSON Web Token.",
+    steps: ["Paste a three-part JWT into the input.","Inspect the decoded JSON header and payload.","Clear the token when finished."],
+    tips: ["A decoded payload is not trustworthy until the signature and claims are validated by the intended service.","Review the output before using it for important work."],
+    faqs: [{ question: "Does this verify the JWT signature?", answer: "No. It only decodes the data." }, { question: "Is it safe to paste a production token?", answer: "Avoid sharing live tokens or credentials, even with a local-only tool." }],
+  },
+  'regex-tester': {
+    intro: "Test JavaScript regular expressions against sample text and inspect matched strings and capture groups.",
+    steps: ["Enter a JavaScript regular expression pattern.","Set supported JavaScript flags such as g, i, m, s, u or y.","Edit sample text and inspect match positions and capture groups."],
+    tips: ["Complex patterns can take a long time due to catastrophic backtracking; only test trusted patterns.","Review the output before using it for important work."],
+    faqs: [{ question: "Which regex syntax is supported?", answer: "The browser's JavaScript RegExp syntax." }, { question: "Does it send my text to a server?", answer: "No, matching runs locally." }],
+  },
+  'countdown-timer': {
+    intro: "Run a custom countdown in the browser with start, pause and reset controls.",
+    steps: ["Enter a duration in seconds.","Select Start and monitor the remaining time.","Pause or reset when needed."],
+    tips: ["Background browser tabs and sleeping devices can delay visible updates.","Review the output before using it for important work."],
+    faqs: [{ question: "Will it ring when the tab is closed?", answer: "No. Keep the page open; background notifications are not guaranteed." }, { question: "Is it suitable for critical timing?", answer: "No, use a dedicated reliable timer for safety-critical tasks." }],
+  },
+  'stopwatch': {
+    intro: "Measure elapsed time with a monotonic browser clock and pause or reset the stopwatch.",
+    steps: ["Select Start to begin measuring.","Select Pause to stop the display while retaining elapsed time.","Select Reset to return to zero."],
+    tips: ["The elapsed value is recalculated from a monotonic clock rather than counting interval ticks.","Review the output before using it for important work."],
+    faqs: [{ question: "Does it keep running after closing the page?", answer: "No." }, { question: "Can background tabs update slowly?", answer: "Yes, display refresh can be throttled while elapsed time remains clock-based." }],
+  },
+  'daily-planner': {
+    intro: "Create a daily task list, mark completed items and keep it in local browser storage.",
+    steps: ["Add a task using the input field.","Tick a task when it is complete.","Delete individual tasks or clear the list."],
+    tips: ["Tasks remain in this browser profile until site data is cleared; there is no cloud backup.","Review the output before using it for important work."],
+    faqs: [{ question: "Does the planner sync across devices?", answer: "No, data stays in this browser." }, { question: "Can I recover cleared browser storage?", answer: "This tool does not provide backups." }],
+  },
+  'habit-tracker': {
+    intro: "Track daily habit check-ins with a simple list stored locally on your device.",
+    steps: ["Add each habit you want to track.","Check the box when you complete a habit today.","Review the total number of check-ins shown beside each habit."],
+    tips: ["The tracker records dates, not streak guarantees or reminders.","Review the output before using it for important work."],
+    faqs: [{ question: "Does it send reminders?", answer: "No." }, { question: "Where is my data stored?", answer: "In local browser storage on this device." }],
+  },
+  'random-number-generator': {
+    intro: "Generate a random integer within an inclusive minimum and maximum using Web Crypto.",
+    steps: ["Enter the minimum and maximum whole numbers.","Select Generate number.","Generate again for another random value."],
+    tips: ["The range must fit safe JavaScript integers; output is generated with rejection sampling to avoid modulo bias.","Review the output before using it for important work."],
+    faqs: [{ question: "Are numbers cryptographically generated?", answer: "Yes, using the browser Web Crypto API." }, { question: "Can I reproduce a result with a seed?", answer: "No, this tool does not use a user seed." }],
+  },
+  'color-picker': {
+    intro: "Choose a color and inspect its HEX, RGB and HSL representations.",
+    steps: ["Use the color input to select a color.","Review the HEX, RGB and HSL values.","Copy the format you need."],
+    tips: ["HEX input accepts six-digit RGB values; transparency is not represented.","Review the output before using it for important work."],
+    faqs: [{ question: "Does it support alpha?", answer: "The current values represent opaque RGB colors." }, { question: "Can I copy CSS values?", answer: "Yes, copy HEX, RGB or HSL." }],
+  },
+  'text-to-speech': {
+    intro: "Read text aloud with the speech synthesis voices provided by your browser or operating system.",
+    steps: ["Enter or paste the text to read.","Choose an available device voice and adjust the speech speed.","Select Speak, then Stop when finished."],
+    tips: ["Voice quality, languages and offline support depend on installed browser or operating-system voices.","Review the output before using it for important work."],
+    faqs: [{ question: "Does KeepToolkit upload my text?", answer: "No, the browser speech engine handles the text." }, { question: "Can I download an MP3?", answer: "No, this tool plays speech through the device and does not create an audio file." }],
+  },
+  'video-to-mp3': {
+    intro: 'Extract the audio track from supported video files and encode it as MP3 in the browser. The media conversion engine and MP3 encoder are loaded only when the user starts conversion.',
+    steps: ['Choose a supported video file up to 100 MB and 20 minutes.', 'Select Extract MP3 and wait for the media engine to load.', 'Review the output size and duration.', 'Download the MP3 audio file.'],
+    tips: ['The browser must be able to decode the source audio codec; unsupported formats or encrypted media may fail.', 'The first conversion downloads the lazy-loaded media and MP3 encoder modules.', 'Only process media you own or are authorized to use.'],
+    faqs: [
+      { question: 'Does this download audio from a YouTube URL?', answer: 'No. It only processes a video file that you select from your device.' },
+      { question: 'Are video files uploaded?', answer: 'No. The selected file is processed locally in your browser.' },
+      { question: 'Why might conversion fail?', answer: 'Input container and codec support varies by browser. Files without an audio track or with unsupported codecs cannot be converted.' },
+    ],
+  },
+  'video-compressor': {
+    intro: 'Re-encode a supported video in real time using the browser MediaRecorder API and export a WebM file with a selected target video bitrate.',
+    steps: ['Choose a browser-decodable video up to 100 MB and 10 minutes.', 'Select a target bitrate based on your quality and size needs.', 'Select Compress to WebM and keep the tab active while the video plays through.', 'Compare the output size with the original and download the WebM file.'],
+    tips: ['The source must be decodable by your browser and MediaRecorder must support WebM.', 'A lower bitrate can reduce quality; the output may still be larger than the source.', 'This records in real time, so a ten-minute clip can take about ten minutes to process.'],
+    faqs: [
+      { question: 'Does it export MP4?', answer: 'No. This browser-native version exports WebM only. Browser codec support varies.' },
+      { question: 'Will every video compress?', answer: 'No. The browser must decode the source codec and support WebM recording. Unsupported formats show an error.' },
+      { question: 'Is the video uploaded?', answer: 'No. The browser reads and records the video locally. Keep the tab active until processing completes.' },
+    ],
+  },
+  'video-metadata-viewer': {
+    intro: "Inspect basic video duration, frame dimensions, file size and MIME type using browser media metadata.",
+    steps: ["Choose a video file from your device.","Wait for the browser to read the media metadata.","Review duration, dimensions, size and MIME type."],
+    tips: ["Browser support depends on the video's container and codec; this is not a forensic metadata inspector.","Review the output before using it for important work."],
+    faqs: [{ question: "Is the video uploaded?", answer: "No, it is loaded locally in the browser." }, { question: "Does it show camera GPS metadata?", answer: "No, only basic browser-exposed media properties." }],
+  },
+  'currency-converter': {
+    intro: "Convert supported currencies using dated reference rates from Frankfurter's public exchange-rate API.",
+    steps: ["Enter an amount and select the source and target currencies.","Select Convert to request the latest available reference rate.","Review the converted amount, rate and observation date."],
+    tips: ["Reference rates are not live trading, remittance, bank card or guaranteed transaction quotes.","Review the output before using it for important work."],
+    faqs: [{ question: "How fresh are rates?", answer: "Frankfurter aggregates rates published by central banks and other official providers; publication frequency varies." }, { question: "Does it need an API key?", answer: "The public Frankfurter API does not require one; a network connection is needed." }],
+  },
+  'jpg-to-png': {
+    intro: "Convert JPG images to PNG using the browser canvas.",
+    steps: ["Choose a JPG image.","Select Convert to PNG.","Download the resulting PNG file."],
+    tips: ["PNG output is lossless for the decoded pixels, but cannot restore detail lost in the original JPG.","Review the output before using it for important work."],
+    faqs: [{ question: "Does conversion happen online on a server?", answer: "No, it happens in your browser." }, { question: "Does it preserve EXIF metadata?", answer: "Canvas re-encoding does not preserve common embedded metadata." }],
+  },
+  'png-to-jpg': {
+    intro: "Convert PNG images to JPG with an adjustable output quality setting.",
+    steps: ["Choose a PNG image.","Set the JPG quality level.","Select Convert to JPG and download the result."],
+    tips: ["Transparent pixels are composited onto a white background because JPG does not support transparency.","Review the output before using it for important work."],
+    faqs: [{ question: "Can JPG keep transparency?", answer: "No, JPG has no alpha channel." }, { question: "Can I adjust quality?", answer: "Yes, use the quality slider before conversion." }],
+  },
+  'jpg-to-webp': {
+    intro: "Convert JPG images to WebP in the browser with adjustable output quality.",
+    steps: ["Choose a JPG image.","Adjust the WebP quality level.","Select Convert to WebP and download the output."],
+    tips: ["WebP output support depends on the browser; the tool checks the actual exported MIME type.","Review the output before using it for important work."],
+    faqs: [{ question: "Does WebP always look better?", answer: "Results depend on image content and quality settings." }, { question: "Is the image uploaded?", answer: "No, conversion uses the browser canvas." }],
+  },
 }

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { degrees as pdfDegrees, PDFDocument } from 'pdf-lib'
+import { degrees as pdfDegrees, PDFDict, PDFDocument, PDFName, rgb } from 'pdf-lib'
 import * as pdfjsLib from 'pdfjs-dist'
 import pdfWorker from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
 import { ArrowDownToLine, ArrowUp, FilePlus2, Files, Trash2 } from 'lucide-react'
@@ -313,5 +313,272 @@ export function PdfToJpg() {
       <button className="primary-button pdf-submit" type="button" disabled={!item || busy || processing} onClick={() => void convert()}>{processing ? 'Converting pages…' : 'Convert PDF to JPG'} <ArrowDownToLine size={15}/></button>
     </section>
     <p className="privacy-note">Each page is exported as a separate JPG file. Conversion happens locally in your browser; large PDFs may take longer and use more memory.</p>
+  </ToolLayout>
+}
+
+
+function parsePageSelection(selection: string, pageCount: number) {
+  const result = new Set<number>()
+  for (const part of selection.split(',')) {
+    const token = part.trim()
+    if (!token) continue
+    const range = /^(\d+)(?:\s*-\s*(\d+))?$/u.exec(token)
+    if (!range) throw new Error(`Invalid page range: ${token}`)
+    const start = Number(range[1])
+    const end = Number(range[2] ?? range[1])
+    if (start < 1 || end < start || end > pageCount) throw new Error(`Use page numbers between 1 and ${pageCount}.`)
+    for (let page = start; page <= end; page++) result.add(page - 1)
+  }
+  return [...result].sort((a, b) => a - b)
+}
+
+export function DeletePdfPages() {
+  const { items, error, setError, busy, addFiles, remove, clear } = usePdfFiles()
+  const [selection, setSelection] = useState('')
+  const [processing, setProcessing] = useState(false)
+  const [success, setSuccess] = useState('')
+  const item = items[0]
+  const removePages = async () => {
+    if (!item) return
+    setProcessing(true); setError(''); setSuccess('')
+    try {
+      const selected = parsePageSelection(selection, item.pages)
+      if (!selected.length) throw new Error('Enter the page numbers you want to delete.')
+      if (selected.length >= item.pages) throw new Error('You cannot delete every page. Keep at least one page.')
+      const source = await PDFDocument.load(await item.file.arrayBuffer())
+      const output = await PDFDocument.create()
+      const keep = source.getPageIndices().filter(index => !selected.includes(index))
+      const pages = await output.copyPages(source, keep)
+      pages.forEach(page => output.addPage(page))
+      const bytes = await output.save()
+      downloadBlob(new Blob([bytes as BlobPart], { type: 'application/pdf' }), `${safeFilename(item.file.name)}-pages-removed.pdf`)
+      setSuccess(`Removed ${selected.length} pages. The new PDF has ${keep.length} pages.`)
+    } catch (err) { setError(err instanceof Error ? err.message : 'Could not remove these pages.') }
+    finally { setProcessing(false) }
+  }
+  return <ToolLayout title="Delete PDF Pages" description="Remove selected pages from a PDF and download a new document.">
+    <section className="tool-panel pdf-panel">
+      <FilePicker multiple={false} onFiles={files => { clear(); void addFiles(files); setSelection(''); setSuccess('') }} busy={busy}/>
+      {item && <div className="pdf-selected-file"><PdfThumbnail file={item.file} label={`Preview of ${item.file.name}`}/><div><strong>{item.file.name}</strong><span>{item.pages} pages · {formatBytes(item.file.size)}</span></div><button className="pdf-remove" type="button" onClick={() => { remove(item.id); setSelection('') }} aria-label="Remove PDF"><Trash2 size={15}/></button></div>}
+      {item && <div className="page-range-field"><label htmlFor="delete-page-range">Pages to delete</label><input id="delete-page-range" value={selection} onChange={event => setSelection(event.target.value)} placeholder="e.g. 2, 4-6"/><span>Use commas and ranges. At least one page must remain.</span></div>}
+      {error && <p className="tool-error" role="alert">{error}</p>}
+      {success && <p className="tool-success" role="status">{success}</p>}
+      <button className="primary-button pdf-submit" type="button" disabled={!item || busy || processing} onClick={() => void removePages()}>{processing ? 'Removing pages…' : 'Delete selected pages'} <ArrowDownToLine size={15}/></button>
+    </section>
+    <p className="privacy-note">A new PDF is created locally in your browser. Your original file remains unchanged.</p>
+  </ToolLayout>
+}
+
+export function AddPdfPageNumbers() {
+  const { items, error, setError, busy, addFiles, remove, clear } = usePdfFiles()
+  const [start, setStart] = useState('1')
+  const [processing, setProcessing] = useState(false)
+  const [success, setSuccess] = useState('')
+  const item = items[0]
+  const addNumbers = async () => {
+    if (!item) return
+    setProcessing(true); setError(''); setSuccess('')
+    try {
+      const firstNumber = Number(start)
+      if (!Number.isInteger(firstNumber) || firstNumber < 0 || firstNumber > 999999) throw new Error('Enter a starting page number from 0 to 999999.')
+      const document = await PDFDocument.load(await item.file.arrayBuffer())
+      const font = await document.embedFont('Helvetica')
+      document.getPages().forEach((page, index) => {
+        const { width } = page.getSize()
+        const label = String(firstNumber + index)
+        const fontSize = 10
+        const textWidth = font.widthOfTextAtSize(label, fontSize)
+        page.drawText(label, { x: (width - textWidth) / 2, y: 18, size: fontSize, font, color: rgb(0.25, 0.25, 0.25) })
+      })
+      const bytes = await document.save()
+      downloadBlob(new Blob([bytes as BlobPart], { type: 'application/pdf' }), `${safeFilename(item.file.name)}-numbered.pdf`)
+      setSuccess(`Added page numbers to ${document.getPageCount()} pages.`)
+    } catch (err) { setError(err instanceof Error ? err.message : 'Could not add page numbers to this PDF.') }
+    finally { setProcessing(false) }
+  }
+  return <ToolLayout title="Add PDF Page Numbers" description="Add centered page numbers at the bottom of each PDF page.">
+    <section className="tool-panel pdf-panel">
+      <FilePicker multiple={false} onFiles={files => { clear(); void addFiles(files); setSuccess('') }} busy={busy}/>
+      {item && <div className="pdf-selected-file"><PdfThumbnail file={item.file} label={`Preview of ${item.file.name}`}/><div><strong>{item.file.name}</strong><span>{item.pages} pages · {formatBytes(item.file.size)}</span></div><button className="pdf-remove" type="button" onClick={() => remove(item.id)} aria-label="Remove PDF"><Trash2 size={15}/></button></div>}
+      {item && <div className="page-range-field"><label htmlFor="starting-page-number">Starting number</label><input id="starting-page-number" type="number" min="0" max="999999" value={start} onChange={event => setStart(event.target.value)}/><span>Numbers are centered at the bottom of every page.</span></div>}
+      {error && <p className="tool-error" role="alert">{error}</p>}
+      {success && <p className="tool-success" role="status">{success}</p>}
+      <button className="primary-button pdf-submit" type="button" disabled={!item || busy || processing} onClick={() => void addNumbers()}>{processing ? 'Adding page numbers…' : 'Add page numbers'} <ArrowDownToLine size={15}/></button>
+    </section>
+    <p className="privacy-note">Page numbers are added locally using a standard PDF font. The original document is not modified.</p>
+  </ToolLayout>
+}
+
+
+type PdfMetadata = {
+  title: string
+  author: string
+  subject: string
+  keywords: string
+  creator: string
+  producer: string
+  creationDate: string
+  modificationDate: string
+}
+const readPdfMetadata = (document: PDFDocument): PdfMetadata => {
+  const dateLabel = (date: Date | undefined) => date ? date.toISOString() : ''
+  return {
+    title: document.getTitle() ?? '',
+    author: document.getAuthor() ?? '',
+    subject: document.getSubject() ?? '',
+    keywords: document.getKeywords() ?? '',
+    creator: document.getCreator() ?? '',
+    producer: document.getProducer() ?? '',
+    creationDate: dateLabel(document.getCreationDate()),
+    modificationDate: dateLabel(document.getModificationDate()),
+  }
+}
+const metadataLabels: { key: keyof PdfMetadata; label: string }[] = [
+  { key: 'title', label: 'Title' },
+  { key: 'author', label: 'Author' },
+  { key: 'subject', label: 'Subject' },
+  { key: 'keywords', label: 'Keywords' },
+  { key: 'creator', label: 'Creator' },
+  { key: 'producer', label: 'Producer' },
+  { key: 'creationDate', label: 'Creation date' },
+  { key: 'modificationDate', label: 'Modification date' },
+]
+export function PdfMetadataTool() {
+  const { items, error, setError, busy, addFiles, remove, clear } = usePdfFiles()
+  const [metadata, setMetadata] = useState<PdfMetadata | null>(null)
+  const [processing, setProcessing] = useState(false)
+  const [success, setSuccess] = useState('')
+  const item = items[0]
+  const inspect = async () => {
+    if (!item) return
+    setProcessing(true); setError(''); setSuccess(''); setMetadata(null)
+    try {
+      const document = await PDFDocument.load(await item.file.arrayBuffer())
+      setMetadata(readPdfMetadata(document))
+    } catch (err) { setError(err instanceof Error ? err.message : 'Could not read PDF metadata.') }
+    finally { setProcessing(false) }
+  }
+  const removeMetadata = async () => {
+    if (!item) return
+    setProcessing(true); setError(''); setSuccess('')
+    try {
+      const document = await PDFDocument.load(await item.file.arrayBuffer())
+      const infoRef = document.context.trailerInfo.Info
+      if (infoRef) {
+        const info = document.context.lookup(infoRef)
+        if (info instanceof PDFDict) {
+          for (const key of ['Title', 'Author', 'Subject', 'Keywords', 'Creator', 'Producer', 'CreationDate', 'ModDate']) {
+            info.delete(PDFName.of(key))
+          }
+        }
+      }
+      const bytes = await document.save({ updateFieldAppearances: false })
+      downloadBlob(new Blob([bytes as BlobPart], { type: 'application/pdf' }), `${safeFilename(item.file.name)}-metadata-removed.pdf`)
+      setMetadata(readPdfMetadata(document))
+      setSuccess('Standard PDF document information fields were cleared. Review the new file before sharing.')
+    } catch (err) { setError(err instanceof Error ? err.message : 'Could not remove PDF metadata.') }
+    finally { setProcessing(false) }
+  }
+  return <ToolLayout title="PDF Metadata Viewer & Remover" description="Inspect common PDF document information fields and create a copy with those fields cleared.">
+    <section className="tool-panel pdf-panel">
+      <FilePicker multiple={false} onFiles={files => { clear(); void addFiles(files); setMetadata(null); setSuccess(''); setError('') }} busy={busy}/>
+      {item && <div className="pdf-selected-file"><PdfThumbnail file={item.file} label={`Preview of ${item.file.name}`}/><div><strong>{item.file.name}</strong><span>{item.pages} pages · {formatBytes(item.file.size)}</span></div><button className="pdf-remove" type="button" onClick={() => { remove(item.id); setMetadata(null); setSuccess('') }} aria-label="Remove PDF"><Trash2 size={15}/></button></div>}
+      {error && <p className="tool-error" role="alert">{error}</p>}
+      {success && <p className="tool-success" role="status">{success}</p>}
+      <div className="tool-actions">
+        <button className="secondary-button" type="button" disabled={!item || busy || processing} onClick={() => void inspect()}>{processing ? 'Reading…' : 'View metadata'}</button>
+        <button className="primary-button" type="button" disabled={!item || busy || processing} onClick={() => void removeMetadata()}>{processing ? 'Processing…' : 'Remove standard metadata'} <ArrowDownToLine size={15}/></button>
+      </div>
+      {metadata && <div className="pdf-metadata-grid" aria-label="PDF metadata results">
+        {metadataLabels.map(field => <div className="pdf-metadata-row" key={field.key}><span>{field.label}</span><strong>{metadata[field.key] || 'Not set'}</strong></div>)}
+      </div>}
+    </section>
+    <p className="privacy-note">Processing stays in your browser. This clears common document information fields; it is not a forensic metadata scrubber and does not guarantee removal of every embedded object, attachment, annotation, revision or identifying trace.</p>
+  </ToolLayout>
+}
+
+
+type PdfCompressionPreset = 'balanced' | 'strong' | 'quality'
+const compressionPresets: Record<PdfCompressionPreset, { label: string; dpi: number; quality: number; description: string }> = {
+  balanced: { label: 'Balanced', dpi: 120, quality: 0.76, description: 'Good balance of readability and smaller files.' },
+  strong: { label: 'Smaller file', dpi: 96, quality: 0.66, description: 'Prioritizes a smaller file; fine text may look softer.' },
+  quality: { label: 'Higher quality', dpi: 160, quality: 0.86, description: 'Keeps more detail but may produce a larger file.' },
+}
+function canvasToJpeg(canvas: HTMLCanvasElement, quality: number): Promise<Uint8Array> {
+  return new Promise((resolve, reject) => {
+    canvas.toBlob(blob => {
+      if (!blob) { reject(new Error('The browser could not encode this PDF page.')); return }
+      void blob.arrayBuffer().then(buffer => resolve(new Uint8Array(buffer)), reject)
+    }, 'image/jpeg', quality)
+  })
+}
+export function CompressPdf() {
+  const { items, error, setError, busy, addFiles, remove, clear } = usePdfFiles()
+  const [preset, setPreset] = useState<PdfCompressionPreset>('balanced')
+  const [processing, setProcessing] = useState(false)
+  const [progress, setProgress] = useState('')
+  const [result, setResult] = useState<{ original: number; compressed: number; pages: number } | null>(null)
+  const item = items[0]
+  const compress = async () => {
+    if (!item) return
+    setProcessing(true); setError(''); setResult(null); setProgress('Opening PDF…')
+    let loadingTask: ReturnType<typeof pdfjsLib.getDocument> | undefined
+    try {
+      const sourceBytes = new Uint8Array(await item.file.arrayBuffer())
+      loadingTask = pdfjsLib.getDocument({ data: sourceBytes })
+      const source = await loadingTask.promise
+      if (source.numPages > 100) throw new Error('For browser stability, this tool currently supports up to 100 pages per PDF.')
+      const settings = compressionPresets[preset]
+      const output = await PDFDocument.create()
+      for (let index = 1; index <= source.numPages; index++) {
+        setProgress(`Compressing page ${index} of ${source.numPages}…`)
+        const page = await source.getPage(index)
+        const baseViewport = page.getViewport({ scale: 1 })
+        const desiredScale = settings.dpi / 72
+        const desiredWidth = baseViewport.width * desiredScale
+        const desiredHeight = baseViewport.height * desiredScale
+        const pixelCapScale = Math.sqrt(18_000_000 / Math.max(1, desiredWidth * desiredHeight))
+        const scale = Math.min(desiredScale, pixelCapScale)
+        const viewport = page.getViewport({ scale })
+        const canvas = document.createElement('canvas')
+        canvas.width = Math.max(1, Math.ceil(viewport.width))
+        canvas.height = Math.max(1, Math.ceil(viewport.height))
+        const context = canvas.getContext('2d', { alpha: false })
+        if (!context) throw new Error('Your browser could not create a canvas for PDF compression.')
+        context.fillStyle = '#ffffff'
+        context.fillRect(0, 0, canvas.width, canvas.height)
+        await page.render({ canvasContext: context, viewport, background: '#ffffff' }).promise
+        const jpeg = await canvasToJpeg(canvas, settings.quality)
+        const embedded = await output.embedJpg(jpeg)
+        const outputPage = output.addPage([baseViewport.width, baseViewport.height])
+        outputPage.drawImage(embedded, { x: 0, y: 0, width: baseViewport.width, height: baseViewport.height })
+        canvas.width = 0; canvas.height = 0
+        page.cleanup()
+      }
+      const bytes = await output.save({ useObjectStreams: true })
+      const blob = new Blob([bytes as BlobPart], { type: 'application/pdf' })
+      downloadBlob(blob, `${safeFilename(item.file.name)}-compressed.pdf`)
+      setResult({ original: item.file.size, compressed: blob.size, pages: source.numPages })
+      setProgress('')
+      await source.destroy()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not compress this PDF. Try a smaller file.')
+      setProgress('')
+      await loadingTask?.destroy()
+    } finally { setProcessing(false) }
+  }
+  const difference = result ? result.original - result.compressed : 0
+  const percent = result && result.original > 0 ? Math.round((difference / result.original) * 100) : 0
+  return <ToolLayout title="Compress PDF" description="Create a smaller, image-based PDF by rendering pages and re-encoding them. Choose a balance between file size and visual quality.">
+    <section className="tool-panel pdf-panel">
+      <FilePicker multiple={false} onFiles={files => { clear(); void addFiles(files); setResult(null); setProgress('') }} busy={busy || processing}/>
+      {item && <div className="pdf-selected-file"><PdfThumbnail file={item.file} label={`Preview of ${item.file.name}`}/><div><strong>{item.file.name}</strong><span>{item.pages} pages · Original {formatBytes(item.file.size)}</span></div><button className="pdf-remove" type="button" onClick={() => { remove(item.id); setResult(null) }} aria-label="Remove PDF"><Trash2 size={15}/></button></div>}
+      {item && <div className="page-range-field"><label htmlFor="pdf-compression-preset">Compression level</label><select id="pdf-compression-preset" value={preset} onChange={event => setPreset(event.target.value as PdfCompressionPreset)}><option value="balanced">Balanced · 120 DPI</option><option value="strong">Smaller file · 96 DPI</option><option value="quality">Higher quality · 160 DPI</option></select><span>{compressionPresets[preset].description}</span></div>}
+      {error && <p className="tool-error" role="alert">{error}</p>}
+      {progress && <p className="tool-progress" role="status">{progress}</p>}
+      {result && <div className="pdf-compression-result" role="status"><strong>Compression complete</strong><span>Original: {formatBytes(result.original)} · Output: {formatBytes(result.compressed)}</span><span>{difference > 0 ? `${percent}% smaller` : difference < 0 ? `${Math.abs(percent)}% larger` : 'Same file size'} · {result.pages} pages</span>{difference <= 0 && <small>This PDF did not become smaller with the selected settings. Try the Smaller file preset or keep the original.</small>}</div>}
+      <button className="primary-button pdf-submit" type="button" disabled={!item || busy || processing} onClick={() => void compress()}>{processing ? 'Compressing PDF…' : 'Compress PDF'} <ArrowDownToLine size={15}/></button>
+    </section>
+    <p className="privacy-note">Important: this method converts each page into a JPEG image. Text will no longer be selectable or searchable, and links, forms, annotations, accessibility structure and vector content are not preserved. Results vary; compression is not guaranteed. Processing is local in your browser. Files over 100 pages are not supported.</p>
   </ToolLayout>
 }

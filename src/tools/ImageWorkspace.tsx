@@ -202,3 +202,75 @@ export function PassportPhotoSheet() {
     <p className="privacy-note">The sheet is generated locally in your browser. Its pixel dimensions are calculated for 300 DPI, but the JPEG does not embed DPI metadata. The selected photo is centre-cropped to the chosen print ratio; check the framing and your application’s exact photo requirements before printing or submitting. Printer scaling and physical output can vary by device.</p>
   </ToolLayout>
 }
+
+
+type PhotoPreset = '35x45' | '2x2' | '30x40'
+const photoPresetDetails: Record<PhotoPreset, { label: string; width: number; height: number }> = {
+  '35x45': { label: '35 × 45 mm (ID / passport style)', width: 413, height: 531 },
+  '2x2': { label: '2 × 2 inch (US-style)', width: 600, height: 600 },
+  '30x40': { label: '30 × 40 mm', width: 354, height: 472 },
+}
+export function PassportPhotoStudio() {
+  const { file, error, setError, choose, clear } = useLocalImage()
+  const [preset, setPreset] = useState<PhotoPreset>('35x45')
+  const [copies, setCopies] = useState(1)
+  const [format, setFormat] = useState<'image/jpeg' | 'image/png'>('image/jpeg')
+  const [busy, setBusy] = useState(false)
+  const [result, setResult] = useState<Blob | null>(null)
+  const [resultUrl, setResultUrl] = useState('')
+  const [outputDimensions, setOutputDimensions] = useState('')
+  useEffect(() => () => { if (resultUrl) URL.revokeObjectURL(resultUrl) }, [resultUrl])
+  const reset = () => { if (resultUrl) URL.revokeObjectURL(resultUrl); setResultUrl(''); setResult(null); setOutputDimensions('') }
+  const generate = async () => {
+    if (!file) return
+    setBusy(true); setError(''); reset()
+    let bitmap: ImageBitmap | undefined
+    try {
+      bitmap = await createImageBitmap(file)
+      if (bitmap.width * bitmap.height > MAX_PIXELS) throw new Error('The source image exceeds the 25-million-pixel limit.')
+      const details = photoPresetDetails[preset]
+      const width = details.width, height = details.height
+      const sheetColumns = Math.min(copies, 5)
+      const sheetRows = Math.ceil(copies / sheetColumns)
+      const gap = 24
+      const margin = 24
+      const canvas = document.createElement('canvas')
+      canvas.width = margin * 2 + sheetColumns * width + (sheetColumns - 1) * gap
+      canvas.height = margin * 2 + sheetRows * height + (sheetRows - 1) * gap
+      if (canvas.width * canvas.height > MAX_PIXELS) throw new Error('The requested print sheet is too large. Reduce the number of copies.')
+      const context = canvas.getContext('2d')
+      if (!context) throw new Error('Canvas processing is unavailable.')
+      context.fillStyle = '#fff'; context.fillRect(0, 0, canvas.width, canvas.height)
+      const targetRatio = width / height
+      const sourceRatio = bitmap.width / bitmap.height
+      let sx = 0, sy = 0, sw = bitmap.width, sh = bitmap.height
+      if (sourceRatio > targetRatio) { sw = bitmap.height * targetRatio; sx = (bitmap.width - sw) / 2 }
+      else { sh = bitmap.width / targetRatio; sy = (bitmap.height - sh) / 2 }
+      for (let index = 0; index < copies; index++) {
+        const col = index % sheetColumns, row = Math.floor(index / sheetColumns)
+        const x = margin + col * (width + gap), y = margin + row * (height + gap)
+        context.drawImage(bitmap, sx, sy, sw, sh, x, y, width, height)
+        context.strokeStyle = '#d0d0d0'; context.lineWidth = 1; context.strokeRect(x, y, width, height)
+      }
+      const blob = await encode(canvas, format)
+      setResult(blob); setResultUrl(URL.createObjectURL(blob))
+      setOutputDimensions(`${canvas.width} × ${canvas.height} px · individual photo ${width} × ${height} px · 300-DPI-sized pixels`)
+    } catch (err) { setError(err instanceof Error ? err.message : 'Could not prepare this photo sheet.') }
+    finally { bitmap?.close(); setBusy(false) }
+  }
+  return <ToolLayout title="Passport Photo Studio" description="Prepare standard ID photo crops and multi-copy print sheets with fixed 300-DPI-sized pixel dimensions.">
+    <section className="tool-panel image-tool-panel">
+      {uploadLabel(next => { choose(next); reset() })}
+      {file && <>
+        <div className="image-tool-file"><div><strong>{file.name}</strong><span>{fmt(file.size)} · Source image remains unchanged</span></div><button className="text-button" type="button" onClick={() => { clear(); reset() }}>Remove</button></div>
+        <label className="format-select">Photo dimensions<select value={preset} onChange={event => { setPreset(event.target.value as PhotoPreset); reset() }}>{Object.entries(photoPresetDetails).map(([key, item]) => <option key={key} value={key}>{item.label}</option>)}</select></label>
+        <label className="format-select">Number of copies<select value={copies} onChange={event => { setCopies(Number(event.target.value)); reset() }}>{Array.from({ length: 20 }, (_, index) => index + 1).map(value => <option key={value} value={value}>{value} {value === 1 ? 'copy' : 'copies'}</option>)}</select></label>
+        <label className="format-select">Output format<select value={format} onChange={event => { setFormat(event.target.value as typeof format); reset() }}><option value="image/jpeg">JPG</option><option value="image/png">PNG</option></select></label>
+        <button className="primary-button pdf-submit" type="button" disabled={busy} onClick={() => void generate()}>{busy ? 'Preparing photos…' : 'Prepare photo sheet'} <Printer size={15}/></button>
+      </>}
+      {error && <p className="tool-error" role="alert">{error}</p>}
+      {result && resultUrl && <div className="image-result"><div className="image-result-heading"><strong>Print sheet ready</strong><span>{fmt(result.size)}</span></div><img className="crop-result-preview" src={resultUrl} alt="Passport photo print sheet preview"/><p className="privacy-note">{outputDimensions}</p><button className="secondary-button" type="button" onClick={() => downloadBlob(result, `passport-photo-sheet-${preset}-${copies}-copies.${format === 'image/jpeg' ? 'jpg' : 'png'}`)}><ArrowDownToLine size={15}/> Download print sheet</button></div>}
+    </section>
+    <p className="privacy-note">Photos are cropped centrally to the selected aspect ratio. This tool does not verify face position, background colour, biometric requirements or any specific authority's current rules. Pixel dimensions are calculated for 300-DPI-sized output; JPEG/PNG files do not necessarily embed print-DPI metadata. Confirm the current application instructions before submission or printing.</p>
+  </ToolLayout>
+}

@@ -1,3 +1,4 @@
+import { Analytics } from '@vercel/analytics/react'
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, Route, Routes } from 'react-router'
 import { Search, X, FileText, Image, Type, Code2, Calculator, Clock3, QrCode, Clapperboard, ShieldCheck, Command } from 'lucide-react'
@@ -8,17 +9,51 @@ import { AgeCalculator, GstCalculator, MeetingTimeCalculator, OfferComparison, P
 const MergePdf = lazy(() => import('./tools/PdfTools').then(module => ({ default: module.MergePdf })))
 const PdfToJpg = lazy(() => import('./tools/PdfTools').then(module => ({ default: module.PdfToJpg })))
 const ReorderPdf = lazy(() => import('./tools/PdfTools').then(module => ({ default: module.ReorderPdf })))
+const DeletePdfPages = lazy(() => import('./tools/PdfTools').then(module => ({ default: module.DeletePdfPages })))
+const AddPdfPageNumbers = lazy(() => import('./tools/PdfTools').then(module => ({ default: module.AddPdfPageNumbers })))
+const PdfMetadataTool = lazy(() => import('./tools/PdfTools').then(module => ({ default: module.PdfMetadataTool })))
+const CompressPdf = lazy(() => import('./tools/PdfTools').then(module => ({ default: module.CompressPdf })))
 const RotatePdf = lazy(() => import('./tools/PdfTools').then(module => ({ default: module.RotatePdf })))
 const SplitPdf = lazy(() => import('./tools/PdfTools').then(module => ({ default: module.SplitPdf })))
 const ImageToPdf = lazy(() => import('./tools/ImageToPdf').then(module => ({ default: module.ImageToPdf })))
 const ImageCompressor = lazy(() => import('./tools/ImageTools').then(module => ({ default: module.ImageCompressor })))
 const ImageResizer = lazy(() => import('./tools/ImageTools').then(module => ({ default: module.ImageResizer })))
 const DocumentPreparation = lazy(() => import('./tools/DocumentPreparation').then(module => ({ default: module.DocumentPreparation })))
+const SignatureThumbStudio = lazy(() => import('./tools/DocumentPreparation').then(module => ({ default: module.SignatureThumbStudio })))
 const ImageCropper = lazy(() => import('./tools/ImageWorkspace').then(module => ({ default: module.ImageCropper })))
 const PassportPhotoSheet = lazy(() => import('./tools/ImageWorkspace').then(module => ({ default: module.PassportPhotoSheet })))
+const PassportPhotoStudio = lazy(() => import('./tools/ImageWorkspace').then(module => ({ default: module.PassportPhotoStudio })))
 const BulkImageTools = lazy(() => import('./tools/ImageBatchTools').then(module => ({ default: module.BulkImageTools })))
 const ImageFormatConverter = lazy(() => import('./tools/ImageBatchTools').then(module => ({ default: module.ImageFormatConverter })))
 const ImageMetadataRemover = lazy(() => import('./tools/ImageMetadataRemover').then(module => ({ default: module.ImageMetadataRemover })))
+const ImageOcr = lazy(() => import('./tools/ImageOcr').then(module => ({ default: module.ImageOcr })))
+const MoreTools = {
+  CharacterCounter: lazy(() => import('./tools/MoreTools').then(m => ({ default: m.CharacterCounter }))),
+  DuplicateLineRemover: lazy(() => import('./tools/MoreTools').then(m => ({ default: m.DuplicateLineRemover }))),
+  TextSorter: lazy(() => import('./tools/MoreTools').then(m => ({ default: m.TextSorter }))),
+  SrtToTxt: lazy(() => import('./tools/MoreTools').then(m => ({ default: m.SrtToTxt }))),
+  VttToSrt: lazy(() => import('./tools/MoreTools').then(m => ({ default: m.VttToSrt }))),
+  JwtDecoder: lazy(() => import('./tools/MoreTools').then(m => ({ default: m.JwtDecoder }))),
+  RegexTester: lazy(() => import('./tools/MoreTools').then(m => ({ default: m.RegexTester }))),
+  CountdownTimer: lazy(() => import('./tools/MoreTools').then(m => ({ default: m.CountdownTimer }))),
+  Stopwatch: lazy(() => import('./tools/MoreTools').then(m => ({ default: m.Stopwatch }))),
+  DailyPlanner: lazy(() => import('./tools/MoreTools').then(m => ({ default: m.DailyPlanner }))),
+  HabitTracker: lazy(() => import('./tools/MoreTools').then(m => ({ default: m.HabitTracker }))),
+  RandomNumberGenerator: lazy(() => import('./tools/MoreTools').then(m => ({ default: m.RandomNumberGenerator }))),
+  ColorPicker: lazy(() => import('./tools/MoreTools').then(m => ({ default: m.ColorPicker }))),
+  TextToSpeech: lazy(() => import('./tools/MoreTools').then(m => ({ default: m.TextToSpeech }))),
+  VideoMetadataViewer: lazy(() => import('./tools/MoreTools').then(m => ({ default: m.VideoMetadataViewer }))),
+  VideoCompressor: lazy(() => import('./tools/MoreTools').then(m => ({ default: m.VideoCompressor }))),
+  VideoToMp3: lazy(() => import('./tools/MoreTools').then(m => ({ default: m.VideoToMp3 }))),
+  CurrencyConverter: lazy(() => import('./tools/MoreTools').then(m => ({ default: m.CurrencyConverter }))),
+  ImageFormatShortcut: lazy(() => import('./tools/MoreTools').then(m => ({ default: m.ImageFormatShortcut }))),
+}
+
+const PdfOcr = lazy(() => import('./tools/PdfOcr').then(module => ({ default: module.PdfOcr })))
+const PdfRedaction = lazy(() => import('./tools/PdfRedaction').then(module => ({ default: module.PdfRedaction })))
+const PdfCompare = lazy(() => import('./tools/PdfCompare').then(module => ({ default: module.PdfCompare })))
+const QrBatchGenerator = lazy(() => import('./tools/QrBatchGenerator').then(module => ({ default: module.QrBatchGenerator })))
+const PdfVisualCompare = lazy(() => import('./tools/PdfVisualCompare').then(module => ({ default: module.PdfVisualCompare })))
 const HtmlFormatter = lazy(() => import('./tools/DeveloperTools').then(module => ({ default: module.HtmlFormatter })))
 const CssMinifier = lazy(() => import('./tools/DeveloperTools').then(module => ({ default: module.CssMinifier })))
 const JavaScriptMinifier = lazy(() => import('./tools/DeveloperTools').then(module => ({ default: module.JavaScriptMinifier })))
@@ -37,6 +72,8 @@ const preloadTool = (slug: string) => {
   else if (['image-cropper', 'passport-photo-print-sheet'].includes(slug)) void import('./tools/ImageWorkspace')
   else if (['bulk-image-tools', 'image-format-converter'].includes(slug)) void import('./tools/ImageBatchTools')
   else if (slug === 'image-metadata-remover') void import('./tools/ImageMetadataRemover')
+  else if (slug === 'image-ocr') void import('./tools/ImageOcr')
+  else if (slug === 'pdf-ocr') void import('./tools/PdfOcr')
 }
 function ToolCard({ tool }: { tool: Tool }) {
   const featured = featuredSlugs.has(tool.slug)
@@ -101,5 +138,26 @@ function HomePage() {
 }
 function NotFound() { return <ToolLayout title="Page not found" description="This page does not exist."><p>We couldn't find that page.</p><Link className="primary-button inline-button" to="/">Back to all tools</Link></ToolLayout> }
 export default function App() {
-  return <Suspense fallback={<div className="route-loading" role="status">Loading tool…</div>}><Routes><Route path="/" element={<HomePage />} /><Route path="/tools/word-counter" element={<WordCounter />} /><Route path="/tools/document-preparation" element={<DocumentPreparation />} /><Route path="/tools/image-to-pdf" element={<ImageToPdf />} /><Route path="/tools/image-compressor" element={<ImageCompressor />} /><Route path="/tools/compress-image-20kb" element={<ImageCompressor targetKb={20} />} /><Route path="/tools/compress-image-50kb" element={<ImageCompressor targetKb={50} />} /><Route path="/tools/compress-image-100kb" element={<ImageCompressor targetKb={100} />} /><Route path="/tools/image-resizer" element={<ImageResizer />} /><Route path="/tools/image-cropper" element={<ImageCropper />} /><Route path="/tools/passport-photo-print-sheet" element={<PassportPhotoSheet />} /><Route path="/tools/bulk-image-tools" element={<BulkImageTools />} /><Route path="/tools/image-format-converter" element={<ImageFormatConverter />} /><Route path="/tools/image-metadata-remover" element={<ImageMetadataRemover />} /><Route path="/tools/merge-pdf" element={<MergePdf />} /><Route path="/tools/split-pdf" element={<SplitPdf />} /><Route path="/tools/rotate-pdf" element={<RotatePdf />} /><Route path="/tools/reorder-pdf" element={<ReorderPdf />} /><Route path="/tools/pdf-to-jpg" element={<PdfToJpg />} /><Route path="/tools/json-formatter" element={<JsonFormatter />} /><Route path="/tools/html-formatter" element={<HtmlFormatter />} /><Route path="/tools/css-minifier" element={<CssMinifier />} /><Route path="/tools/javascript-minifier" element={<JavaScriptMinifier />} /><Route path="/tools/text-case-converter" element={<TextCaseConverter />} /><Route path="/tools/pomodoro-timer" element={<PomodoroTimer />} /><Route path="/tools/gst-calculator" element={<GstCalculator />} /><Route path="/tools/percentage-calculator" element={<PercentageCalculator />} /><Route path="/tools/age-calculator" element={<AgeCalculator />} /><Route path="/tools/unit-converter" element={<UnitConverter />} /><Route path="/tools/salary-calculator" element={<SalaryCalculator />} /><Route path="/tools/offer-comparison" element={<OfferComparison />} /><Route path="/tools/meeting-time-calculator" element={<MeetingTimeCalculator />} /><Route path="/tools/qr-code-generator" element={<QrCodeGenerator />} /><Route path="/tools/password-generator" element={<PasswordGenerator />} /><Route path="/tools/base64" element={<Base64Tool />} /><Route path="/tools/url-encoder-decoder" element={<UrlEncoderDecoder />} /><Route path="/tools/uuid-generator" element={<UuidGenerator />} /><Route path="*" element={<NotFound />} /></Routes></Suspense>
+  return <><Suspense fallback={<div className="route-loading" role="status">Loading tool…</div>}><Routes><Route path="/" element={<HomePage />} /><Route path="/tools/word-counter" element={<WordCounter />} /><Route path="/tools/document-preparation" element={<DocumentPreparation />} /><Route path="/tools/signature-thumb-studio" element={<SignatureThumbStudio />} /><Route path="/tools/image-to-pdf" element={<ImageToPdf />} /><Route path="/tools/image-compressor" element={<ImageCompressor />} /><Route path="/tools/compress-image-20kb" element={<ImageCompressor targetKb={20} />} /><Route path="/tools/compress-image-50kb" element={<ImageCompressor targetKb={50} />} /><Route path="/tools/compress-image-100kb" element={<ImageCompressor targetKb={100} />} /><Route path="/tools/image-resizer" element={<ImageResizer />} /><Route path="/tools/image-cropper" element={<ImageCropper />} /><Route path="/tools/passport-photo-print-sheet" element={<PassportPhotoSheet />} /><Route path="/tools/passport-photo-studio" element={<PassportPhotoStudio />} /><Route path="/tools/bulk-image-tools" element={<BulkImageTools />} /><Route path="/tools/image-format-converter" element={<ImageFormatConverter />} /><Route path="/tools/image-metadata-remover" element={<ImageMetadataRemover />} /><Route path="/tools/image-ocr" element={<ImageOcr />} />
+      <Route path="/tools/character-counter" element={<MoreTools.CharacterCounter />} />
+      <Route path="/tools/duplicate-line-remover" element={<MoreTools.DuplicateLineRemover />} />
+      <Route path="/tools/text-sorter" element={<MoreTools.TextSorter />} />
+      <Route path="/tools/srt-to-txt" element={<MoreTools.SrtToTxt />} />
+      <Route path="/tools/vtt-to-srt" element={<MoreTools.VttToSrt />} />
+      <Route path="/tools/jwt-decoder" element={<MoreTools.JwtDecoder />} />
+      <Route path="/tools/regex-tester" element={<MoreTools.RegexTester />} />
+      <Route path="/tools/countdown-timer" element={<MoreTools.CountdownTimer />} />
+      <Route path="/tools/stopwatch" element={<MoreTools.Stopwatch />} />
+      <Route path="/tools/daily-planner" element={<MoreTools.DailyPlanner />} />
+      <Route path="/tools/habit-tracker" element={<MoreTools.HabitTracker />} />
+      <Route path="/tools/random-number-generator" element={<MoreTools.RandomNumberGenerator />} />
+      <Route path="/tools/color-picker" element={<MoreTools.ColorPicker />} />
+      <Route path="/tools/text-to-speech" element={<MoreTools.TextToSpeech />} />
+      <Route path="/tools/video-metadata-viewer" element={<MoreTools.VideoMetadataViewer />} />
+      <Route path="/tools/video-compressor" element={<MoreTools.VideoCompressor />} />
+      <Route path="/tools/video-to-mp3" element={<MoreTools.VideoToMp3 />} />
+      <Route path="/tools/currency-converter" element={<MoreTools.CurrencyConverter />} />
+      <Route path="/tools/jpg-to-png" element={<MoreTools.ImageFormatShortcut target="png" />} />
+      <Route path="/tools/png-to-jpg" element={<MoreTools.ImageFormatShortcut target="jpeg" />} />
+      <Route path="/tools/jpg-to-webp" element={<MoreTools.ImageFormatShortcut target="webp" />} /><Route path="/tools/pdf-ocr" element={<PdfOcr />} /><Route path="/tools/pdf-redaction" element={<PdfRedaction />} /><Route path="/tools/pdf-compare" element={<PdfCompare />} /><Route path="/tools/pdf-visual-compare" element={<PdfVisualCompare />} /><Route path="/tools/merge-pdf" element={<MergePdf />} /><Route path="/tools/split-pdf" element={<SplitPdf />} /><Route path="/tools/rotate-pdf" element={<RotatePdf />} /><Route path="/tools/reorder-pdf" element={<ReorderPdf />} /><Route path="/tools/delete-pdf-pages" element={<DeletePdfPages />} /><Route path="/tools/add-pdf-page-numbers" element={<AddPdfPageNumbers />} /><Route path="/tools/pdf-metadata" element={<PdfMetadataTool />} /><Route path="/tools/compress-pdf" element={<CompressPdf />} /><Route path="/tools/pdf-to-jpg" element={<PdfToJpg />} /><Route path="/tools/json-formatter" element={<JsonFormatter />} /><Route path="/tools/html-formatter" element={<HtmlFormatter />} /><Route path="/tools/css-minifier" element={<CssMinifier />} /><Route path="/tools/javascript-minifier" element={<JavaScriptMinifier />} /><Route path="/tools/text-case-converter" element={<TextCaseConverter />} /><Route path="/tools/pomodoro-timer" element={<PomodoroTimer />} /><Route path="/tools/gst-calculator" element={<GstCalculator />} /><Route path="/tools/percentage-calculator" element={<PercentageCalculator />} /><Route path="/tools/age-calculator" element={<AgeCalculator />} /><Route path="/tools/unit-converter" element={<UnitConverter />} /><Route path="/tools/salary-calculator" element={<SalaryCalculator />} /><Route path="/tools/offer-comparison" element={<OfferComparison />} /><Route path="/tools/meeting-time-calculator" element={<MeetingTimeCalculator />} /><Route path="/tools/qr-code-generator" element={<QrCodeGenerator />} /><Route path="/tools/qr-batch-generator" element={<QrBatchGenerator />} /><Route path="/tools/password-generator" element={<PasswordGenerator />} /><Route path="/tools/base64" element={<Base64Tool />} /><Route path="/tools/url-encoder-decoder" element={<UrlEncoderDecoder />} /><Route path="/tools/uuid-generator" element={<UuidGenerator />} /><Route path="*" element={<NotFound />} /></Routes></Suspense><Analytics /></>
 }

@@ -50,17 +50,17 @@ Pomodoro; stopwatch; countdown; then local to-do list.
 Acceptance per tool: happy path; invalid/unsupported input; output type/bytes verified; download works; reset/retry; mobile test; accurate privacy disclosure; no object URL/resource leaks.
 
 ## Phase 5 — Advanced tools/workflows
-- **Implemented browser-only calculator batch:** GST Calculator (inclusive/exclusive), Percentage Calculator, Age Calculator, Unit Converter (length, weight, volume, area, speed, temperature and digital storage), India Salary Calculator (user-entered tax/deductions; no automatic tax advice), Job Offer Comparison and Meeting Time Calculator. These need no backend and are registered as available with routes, guides and initial E2E coverage. Currency Converter remains planned because live rates need a reliable, attributed rate source and freshness handling.
+- **Implemented browser-only text, developer and productivity batch:** character counter; duplicate-line remover; text sorter; SRT-to-TXT and VTT-to-SRT caption-file converters; JWT decoder (decode only); JavaScript regex tester (trusted patterns only); countdown; stopwatch; local daily planner and habit tracker; cryptographic random integer generator; HEX/RGB/HSL color picker; and device-voice text-to-speech. Dedicated JPG-to-PNG, PNG-to-JPG and JPG-to-WebP conversion routes are available. Video metadata viewer reads browser-exposed duration/dimensions and file properties; video compression records supported input in real time to WebM with selectable bitrate. Video-to-MP3 now uses lazily loaded Mediabunny and its MP3 encoder, with local file processing and a 100 MB/20-minute input cap. The media packages use MPL-2.0; the MP3 encoder's bundled LAME implementation carries LGPL terms, so third-party notices and license/source obligations must be reviewed before production release. **Catalogue status:** all 66 non-restricted tools are registered as available; no Coming soon entries remain. Three social download/transcript entries remain restricted pending a compliant authorized platform workflow.\n- **Currency Converter implemented:** uses Frankfurter v2 reference rates with displayed observation date, source attribution, explicit network/error states and no API key. These are not transaction quotes.\n- **Implemented browser-only calculator batch:** GST Calculator (inclusive/exclusive), Percentage Calculator, Age Calculator, Unit Converter (length, weight, volume, area, speed, temperature and digital storage), India Salary Calculator (user-entered tax/deductions; no automatic tax advice), Job Offer Comparison and Meeting Time Calculator. These need no backend and are registered as available with routes, guides and initial E2E coverage. Currency Converter remains planned because live rates need a reliable, attributed rate source and freshness handling.
 - **Initial Document Preparation Workspace implemented:** custom photo/signature/thumb/document-image requirements, exact pixel dimensions, JPG/PNG output, max-KB attempts, previews, individual downloads and ZIP export. **Now implemented:** named-cycle presets with official links for SSC JE 2026 signature, UGC-NET June 2025 photo/signature, and NSSNET 2025 photo/signature/thumb impression; minimum/maximum KB validation; approximate SSC pixel conversion with an explicit note; and local light-background removal for scanned signatures with transparent PNG output and adjustable threshold. UPSC numeric preset remains intentionally omitted until its live portal upload specifications can be confirmed. Crop controls, certificates/PDFs, and further current-cycle presets remain outstanding.
 - Passport-photo print sheets, bulk image processing, dedicated JPG/PNG/WebP conversion and image metadata removal are implemented. Initial Node tests cover metadata input validation and safe output filenames; automated browser codec/output-content and malformed-image tests remain pending.
 - Evaluate PDF compression; validate passport/signature presets against official sources and show last-verified dates.
-- Prototype OCR/searchable PDF and text extraction; benchmark English and Hindi on representative scanned and digital PDFs before claiming language support.
-- Add secure PDF redaction only when underlying content is removed and automated copy/search/reopen tests prove it; add metadata viewer/remover.
-- Prototype PDF text and visual comparison as separate modes.
-- Add SRT/VTT conversions for user-provided captions; add regex/JWT decoder with caveat.
-- Implement live fiat currency conversion after selecting a provider based on coverage, freshness, terms, attribution, CORS, quotas and cost.
+- Image and PDF OCR MVPs now extract English/Hindi text in the browser; PDF OCR exports editable TXT with page headings, not a searchable PDF. Benchmark on representative scans before claiming accuracy.
+- **PDF redaction MVP implemented:** user-drawn opaque rectangles are burned into rasterized page images before export, removing covered content from the output text/vector layer. Enforces 30 MB, 20 pages, per-page and total-pixel limits. This is not a certified forensic workflow; output verification tests and stronger sanitization review remain required. PDF metadata viewer/remover is implemented with documented scope limits.
+- **PDF text and visual comparison implemented:** text mode compares extractable words page by page and exports a TXT report; visual mode renders corresponding pages and highlights pixel differences in a preview map. Visual comparison is capped at 20 pages per file and 24 million combined pixels; anti-aliasing can produce false positives.
+- SRT/VTT conversions for user-provided captions and regex/JWT decoder with caveats are implemented.
+- Live fiat currency conversion implemented with dated Frankfurter reference rates, visible source and network/error states; recheck commercial use terms and provider availability before launch.
 - Add India CTC-to-in-hand and offer comparison with documented financial-year rules and explicit assumptions.
-- Expand QR generation to Wi-Fi, vCard, event, WhatsApp and CSV batch exports.
+- **QR formats and bulk generator implemented:** single QR supports URL/text, Wi-Fi, vCard and WhatsApp; bulk tool imports TXT/CSV (100 rows maximum) and downloads PNG files in ZIP. Event QR and direct spreadsheet import remain future additions.
 - Evaluate background removal/summarization providers after privacy/cost review; isolate video experiments until browser support/memory limits known.
 
 Use [User Demand Research](USER_DEMAND_RESEARCH.md) for source links and feature priority. The research is qualitative and must be validated with users and post-launch analytics.
@@ -140,3 +140,24 @@ Assign calendar dates after the first environment sprint reveals actual pace. Av
 - **Implemented when configured:** absolute canonical URLs and XML sitemap generated from the available-tool registry when `SITE_URL` is supplied to the production build.
 - **Still required before launch:** set the actual production domain; verify canonical host and HTTPS redirects; submit sitemap in Google Search Console and Bing Webmaster Tools; add useful, tool-specific how-to content and FAQs only where they answer real user questions; test rendered HTML, mobile usability and Core Web Vitals.
 - **Ranking expectation:** SEO implementation improves crawlability and relevance but cannot guarantee first position. Search position depends on competition, user satisfaction, links, reputation and time.
+
+
+## Analytics setup (deployment action required)
+- [x] Add `@vercel/analytics` and mount the React `<Analytics />` component once at the app root.
+- [ ] Enable Web Analytics in the Vercel project dashboard.
+- [ ] Deploy the reviewed branch/merge and confirm requests reach the Vercel insights endpoint.
+- [ ] Verify privacy notice and ensure tool inputs/files are never sent as analytics properties.
+- [ ] Decide whether a supported route-aware pageview implementation is needed for React Router; the generic React component alone does not provide automatic SPA route support.
+
+
+- [x] Browser-based PDF compression prototype with quality presets, page-by-page progress, actual size comparison, and explicit rasterization trade-offs. Future improvement: investigate a structure-preserving compression engine before marketing this as general-purpose PDF compression.
+
+
+- [x] Dedicated Passport Photo Studio with 35 × 45 mm, 2 × 2 inch and 30 × 40 mm photo presets, multiple copies, JPG/PNG output, and a browser-based end-to-end download test.
+
+
+- [x] Signature & Thumb Impression Studio: multi-file custom resizing, size targets, optional transparent signature cleanup, individual/ZIP downloads, and browser E2E coverage.
+
+
+- [x] Image OCR MVP: browser-based English, Hindi and combined recognition, editable output, copy/TXT export, lazy-loaded OCR dependency, and route/language-selector E2E coverage.
+- [x] PDF OCR MVP: render scanned PDF pages locally, run English/Hindi OCR page-by-page, retain page headings in editable text, and export TXT. Enforce 50 MB, 30-page and per-page pixel limits. A searchable-PDF text layer is not included; it needs a separate font/Unicode and layout-preservation implementation with output tests.

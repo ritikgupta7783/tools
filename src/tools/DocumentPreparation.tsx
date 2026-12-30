@@ -66,9 +66,9 @@ async function encodeCanvas(canvas: HTMLCanvasElement, format: OutputFormat, qua
   })
 }
 
-export function DocumentPreparation() {
+export function DocumentPreparation({ initialKind = 'photo', standalone = false }: { initialKind?: AssetKind; standalone?: boolean } = {}) {
   const [assets, setAssets] = useState<Asset[]>([])
-  const [kind, setKind] = useState<AssetKind>('photo')
+  const [kind, setKind] = useState<AssetKind>(initialKind)
   const [selectedPresetId, setSelectedPresetId] = useState('')
   const selectedPreset = applicationPresets.find(preset => preset.id === selectedPresetId)
   const [busy, setBusy] = useState(false)
@@ -186,13 +186,43 @@ export function DocumentPreparation() {
           blob = await encodeCanvas(canvas, outputFormat, quality)
         }
       }
+      // If quality reduction is insufficient (or the output is PNG), reduce pixel dimensions proportionally.
+      // Never upscale during this pass, and stop before dimensions become impractically small.
+      let outputWidth = width
+      let outputHeight = height
+      for (let attempt = 0; asset.maxKb > 0 && blob.size > limit && attempt < 14; attempt++) {
+        const scale = Math.max(0.55, Math.min(0.9, Math.sqrt(limit / blob.size) * 0.92))
+        outputWidth = Math.max(1, Math.floor(outputWidth * scale))
+        outputHeight = Math.max(1, Math.floor(outputHeight * scale))
+        canvas.width = outputWidth
+        canvas.height = outputHeight
+        const resizedContext = canvas.getContext('2d')
+        if (!resizedContext) throw new Error('Canvas processing is unavailable while reducing file size.')
+        if (outputFormat === 'image/jpeg') { resizedContext.fillStyle = '#fff'; resizedContext.fillRect(0, 0, outputWidth, outputHeight) }
+        resizedContext.drawImage(bitmap, 0, 0, outputWidth, outputHeight)
+        if (cleanSignature) {
+          const resizedPixels = resizedContext.getImageData(0, 0, outputWidth, outputHeight)
+          for (let index = 0; index < resizedPixels.data.length; index += 4) {
+            const red = resizedPixels.data[index], green = resizedPixels.data[index + 1], blue = resizedPixels.data[index + 2]
+            const darkness = 255 - Math.min(red, green, blue)
+            const alpha = Math.max(0, Math.min(255, Math.round(((darkness - asset.backgroundThreshold) / (255 - asset.backgroundThreshold)) * 255)))
+            const opacity = alpha / 255
+            resizedPixels.data[index] = opacity ? Math.max(0, Math.min(255, Math.round((red - (255 - alpha)) / opacity))) : 0
+            resizedPixels.data[index + 1] = opacity ? Math.max(0, Math.min(255, Math.round((green - (255 - alpha)) / opacity))) : 0
+            resizedPixels.data[index + 2] = opacity ? Math.max(0, Math.min(255, Math.round((blue - (255 - alpha)) / opacity))) : 0
+            resizedPixels.data[index + 3] = alpha
+          }
+          resizedContext.putImageData(resizedPixels, 0, 0)
+        }
+        blob = await encodeCanvas(canvas, outputFormat, quality)
+      }
       const reachedTarget = (asset.maxKb === 0 || blob.size <= limit) && (asset.minKb === 0 || blob.size >= asset.minKb * 1024)
       const resultUrl = URL.createObjectURL(blob)
       urls.current.add(resultUrl)
       setAssets(current => current.map(item => {
         if (item.id !== asset.id) return item
         if (item.resultUrl) { URL.revokeObjectURL(item.resultUrl); urls.current.delete(item.resultUrl) }
-        return { ...item, format: outputFormat, result: blob, resultUrl, reachedTarget, error: undefined }
+        return { ...item, width: outputWidth, height: outputHeight, format: outputFormat, result: blob, resultUrl, reachedTarget, error: undefined }
       }))
       return reachedTarget
     } catch (err) {
@@ -229,7 +259,7 @@ export function DocumentPreparation() {
     finally { setZipBusy(false) }
   }
 
-  return <ToolLayout title="Document Preparation Workspace" description="Prepare application photos, signatures and thumb impressions with exam-specific file-size presets, custom dimensions and transparent signature background cleaning.">
+  return <ToolLayout title={standalone ? "Signature & Thumb Impression Studio" : "Document Preparation Workspace"} description={standalone ? "Resize signatures and thumb impressions, meet custom file-size limits and clean light paper backgrounds into transparent PNGs." : "Prepare application photos, signatures and thumb impressions with exam-specific file-size presets, custom dimensions and transparent signature background cleaning."}>
     <section className="tool-panel prep-panel">
       <div className="prep-intro"><strong>Application presets and custom requirements</strong><span>Presets are tied to a named exam cycle and official notice. Always reopen the linked notice and portal before submitting; requirements can change between cycles.</span></div>
       <label className="format-select">Verified application preset<select value={selectedPresetId} onChange={event => { setSelectedPresetId(event.target.value); const preset = applicationPresets.find(item => item.id === event.target.value); if (preset) setKind(preset.kind) }}><option value="">Custom requirements</option>{applicationPresets.map(preset => <option key={preset.id} value={preset.id}>{preset.name}</option>)}</select></label>
@@ -259,4 +289,9 @@ export function DocumentPreparation() {
     </section>
     <p className="privacy-note">Images are processed locally in your browser. Original files are not changed or uploaded. JPG export flattens transparent areas onto white. Signature cleanup removes light backgrounds and creates a transparent PNG; inspect the result carefully because paper texture, faint ink or shadows can affect the output. Dimensions are kept exactly as entered; resizing may stretch an image if its aspect ratio changes. Presets are guidance based on the linked notice, not a guarantee of portal acceptance.</p>
   </ToolLayout>
+}
+
+
+export function SignatureThumbStudio() {
+  return <DocumentPreparation initialKind="signature" standalone />
 }

@@ -123,3 +123,14 @@ Maintain dependencies; run vulnerability/secret checks; protect GitHub/deploymen
 - Signature background cleanup runs locally on the selected image. It derives alpha from pixel darkness, exports PNG, and can affect faint ink, paper texture or shadows. Always show a preview and require the user to inspect it before use.
 - Never guarantee portal acceptance. File size, dimensions, format, signature legibility, photo framing and live-capture rules may all matter independently.
 - Do not send source images or generated outputs to analytics or a server. Keep object URL cleanup and file size/pixel limits in place.
+
+
+## Website traffic analytics
+KeepToolkit integrates Vercel Web Analytics through `@vercel/analytics/react` for basic website traffic measurement. Enable collection in the Vercel project dashboard before expecting data. Do not attach user-entered text, filenames, document contents, generated passwords, or other tool inputs to analytics events. Review Vercel's current analytics privacy and data-processing documentation and publish an appropriate privacy notice before public launch. The generic React component does not provide automatic React Router SPA route attribution; do not represent route-level pageview reporting as implemented until a supported route-aware solution is added and tested.
+
+
+PDF metadata removal clears common document information dictionary entries only. It does not guarantee removal of attachments, annotations, embedded files, custom metadata streams, revision history or every identifying trace. The interface must communicate this limitation clearly.
+
+
+### PDF compression limitation
+The current PDF compressor rasterizes each page and embeds a JPEG image. It is lossy and removes selectable/searchable text, links, forms, annotations, accessibility structure and vector content. The interface must state this before users process files. It must show actual size comparison and must not promise a reduction. The original file remains unchanged; processing occurs in the browser, with a 100-page limit.
