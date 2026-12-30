@@ -10,7 +10,6 @@ export function ToolLayout({ title, description, children }: ToolLayoutProps) {
   const guide = toolGuides[slug]
   useEffect(() => {
     const path = window.location.pathname
-    const canonicalUrl = `${window.location.origin}${path}`
     document.title = `${title} Online — Free, Private Tool | KeepToolkit`
     const setMeta = (selector: string, attribute: 'name' | 'property', key: string, value: string) => {
       let element = document.head.querySelector<HTMLMetaElement>(selector)
@@ -21,11 +20,13 @@ export function ToolLayout({ title, description, children }: ToolLayoutProps) {
     setMeta('meta[property="og:title"]', 'property', 'og:title', `${title} Online — KeepToolkit`)
     setMeta('meta[property="og:description"]', 'property', 'og:description', description)
     setMeta('meta[property="og:type"]', 'property', 'og:type', 'website')
-    setMeta('meta[property="og:url"]', 'property', 'og:url', canonicalUrl)
     setMeta('meta[name="twitter:card"]', 'name', 'twitter:card', 'summary')
     let canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]')
     if (!canonical) { canonical = document.createElement('link'); canonical.rel = 'canonical'; document.head.appendChild(canonical) }
+    const canonicalOrigin = canonical.href ? new URL(canonical.href).origin : window.location.origin
+    const canonicalUrl = canonicalOrigin + path
     canonical.href = canonicalUrl
+    setMeta('meta[property="og:url"]', 'property', 'og:url', canonicalUrl)
     const structuredData = {
       '@context': 'https://schema.org',
       '@graph': [
