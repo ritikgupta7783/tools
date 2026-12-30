@@ -436,3 +436,6 @@ kbd { display: flex; align-items: center; gap: 3px; padding: 4px 6px; border: 1p
 .qr-batch-list>div strong{flex:0 0 28%;overflow-wrap:anywhere}
 .qr-batch-list>div span{color:var(--muted,#777);text-align:right;overflow-wrap:anywhere}
 @media(max-width:560px){.qr-batch-list>div{display:block}.qr-batch-list>div span{display:block;text-align:left;margin-top:4px}}
+
+.pdf-visual-page{border-bottom:1px solid var(--line,#e5e5e5)}
+.pdf-visual-page>img{display:block;width:100%;max-width:900px;max-height:720px;object-fit:contain;margin:0 auto 16px;border:1px solid var(--line,#e5e5e5);border-radius:8px;background:#fff}
