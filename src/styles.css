@@ -368,3 +368,15 @@ kbd { display: flex; align-items: center; gap: 3px; padding: 4px 6px; border: 1p
 .category-heading p, .search-meta, .privacy-note, .tool-page-footer, .related-tools span { color: #555; }
 .route-loading { min-height: 40vh; display: grid; place-items: center; color: #333; font-size: 13px; }
 @media (prefers-reduced-motion: reduce) { .tool-card-link { transition: none; } .tool-card-link:hover { transform: none; } }
+
+
+/* Compact category navigation around the tool catalogue */
+.catalogue-layout { display: grid; grid-template-columns: 132px minmax(0, 1fr) 132px; align-items: start; gap: 20px; }
+.catalogue-layout > .catalogue { min-width: 0; }
+.category-rail { position: sticky; top: 22px; display: flex; flex-direction: column; gap: 5px; padding-top: 3px; }
+.category-rail-label { margin: 0 0 5px; color: #777; font-size: 9px; font-weight: 750; letter-spacing: 1px; }
+.category-rail a { display: block; padding: 7px 8px; border: 1px solid transparent; border-radius: 5px; color: #444; font-size: 10px; line-height: 1.35; transition: background .12s ease, border-color .12s ease; }
+.category-rail a:hover, .category-rail a:focus-visible { border-color: #e5e5e5; color: #111; background: #fafafa; }
+.category-section { scroll-margin-top: 18px; }
+@media (max-width: 1050px) { .catalogue-layout { grid-template-columns: 112px minmax(0,1fr) 112px; gap: 12px; } .category-rail a { font-size: 9px; padding: 6px; } }
+@media (max-width: 760px) { .catalogue-layout { display: block; } .category-rail { display: none; } }
