@@ -24,7 +24,7 @@ export const catalogue: ToolCategory[] = [
   {
     name: 'PDF & Documents', description: 'Prepare, organize and convert documents.', icon: 'FileText',
     tools: [
-      {name: 'Document Preparation Workspace', description: 'Prepare photos, signatures and document images to custom dimensions and file-size limits.', slug: 'document-preparation', aliases: ['photo signature resize', 'application photo', 'document image prep'], status: 'available'},
+      {name: 'Document Preparation Workspace', description: 'Prepare application photos, signatures and thumb impressions with exam-cycle presets, custom dimensions and transparent signature background cleaning.', slug: 'document-preparation', aliases: ['photo signature resize', 'application photo', 'document image prep', 'signature background cleaner', 'exam photo resizer', 'thumb impression resize'], status: 'available'},
       {name: 'Merge PDF', description: 'Combine multiple PDF files into one document.', slug: 'merge-pdf', aliases: ['join pdf', 'combine pdf'], status: 'available'},
       {name: 'Split PDF', description: 'Extract selected pages into separate PDF files.', slug: 'split-pdf', aliases: ['extract pdf'], status: 'available'},
       planned('Compress PDF', 'Reduce PDF file size for easier sharing.', 'compress-pdf', ['reduce pdf size']),
