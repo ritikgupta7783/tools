@@ -3,7 +3,7 @@ import { Link, Route, Routes } from 'react-router-dom'
 import { Search, X, FileText, Image, Type, Code2, Calculator, Clock3, QrCode, Clapperboard, ShieldCheck, Command } from 'lucide-react'
 import { catalogue, type Tool, type ToolCategory } from './catalogue'
 import { JsonFormatter, PomodoroTimer, TextCaseConverter, WordCounter, ToolLayout } from './tools/ToolPages'
-import { MergePdf, SplitPdf } from './tools/PdfTools'
+import { MergePdf, RotatePdf, SplitPdf } from './tools/PdfTools'
 import { ImageToPdf } from './tools/ImageToPdf'
 import { ImageCompressor, ImageResizer } from './tools/ImageTools'
 
@@ -43,5 +43,5 @@ function HomePage() {
 }
 function NotFound() { return <ToolLayout title="Page not found" description="This page does not exist."><p>We couldn't find that page.</p><Link className="primary-button inline-button" to="/">Back to all tools</Link></ToolLayout> }
 export default function App() {
-  return <Routes><Route path="/" element={<HomePage />} /><Route path="/tools/word-counter" element={<WordCounter />} /><Route path="/tools/image-to-pdf" element={<ImageToPdf />} /><Route path="/tools/image-compressor" element={<ImageCompressor />} /><Route path="/tools/compress-image-20kb" element={<ImageCompressor targetKb={20} />} /><Route path="/tools/compress-image-50kb" element={<ImageCompressor targetKb={50} />} /><Route path="/tools/compress-image-100kb" element={<ImageCompressor targetKb={100} />} /><Route path="/tools/image-resizer" element={<ImageResizer />} /><Route path="/tools/merge-pdf" element={<MergePdf />} /><Route path="/tools/split-pdf" element={<SplitPdf />} /><Route path="/tools/json-formatter" element={<JsonFormatter />} /><Route path="/tools/text-case-converter" element={<TextCaseConverter />} /><Route path="/tools/pomodoro-timer" element={<PomodoroTimer />} /><Route path="*" element={<NotFound />} /></Routes>
+  return <Routes><Route path="/" element={<HomePage />} /><Route path="/tools/word-counter" element={<WordCounter />} /><Route path="/tools/image-to-pdf" element={<ImageToPdf />} /><Route path="/tools/image-compressor" element={<ImageCompressor />} /><Route path="/tools/compress-image-20kb" element={<ImageCompressor targetKb={20} />} /><Route path="/tools/compress-image-50kb" element={<ImageCompressor targetKb={50} />} /><Route path="/tools/compress-image-100kb" element={<ImageCompressor targetKb={100} />} /><Route path="/tools/image-resizer" element={<ImageResizer />} /><Route path="/tools/merge-pdf" element={<MergePdf />} /><Route path="/tools/split-pdf" element={<SplitPdf />} /><Route path="/tools/rotate-pdf" element={<RotatePdf />} /><Route path="/tools/json-formatter" element={<JsonFormatter />} /><Route path="/tools/text-case-converter" element={<TextCaseConverter />} /><Route path="/tools/pomodoro-timer" element={<PomodoroTimer />} /><Route path="*" element={<NotFound />} /></Routes>
 }
