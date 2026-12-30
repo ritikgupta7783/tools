@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react'
-import { ArrowLeftRight, Calculator, CalendarDays, Clock3, Scale } from 'lucide-react'
+import { ArrowLeftRight } from 'lucide-react'
 import { ToolLayout } from './ToolPages'
 
 const Field = ({ label, value, onChange, type = 'number', min, step = 'any' }: { label: string; value: string; onChange: (value: string) => void; type?: string; min?: string; step?: string }) => <label className="calc-field">{label}<input type={type} value={value} min={min} step={step} onChange={event => onChange(event.target.value)} /></label>
