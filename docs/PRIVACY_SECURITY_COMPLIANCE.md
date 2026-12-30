@@ -130,3 +130,7 @@ KeepToolkit integrates Vercel Web Analytics through `@vercel/analytics/react` fo
 
 
 PDF metadata removal clears common document information dictionary entries only. It does not guarantee removal of attachments, annotations, embedded files, custom metadata streams, revision history or every identifying trace. The interface must communicate this limitation clearly.
+
+
+### PDF compression limitation
+The current PDF compressor rasterizes each page and embeds a JPEG image. It is lossy and removes selectable/searchable text, links, forms, annotations, accessibility structure and vector content. The interface must state this before users process files. It must show actual size comparison and must not promise a reduction. The original file remains unchanged; processing occurs in the browser, with a 100-page limit.
