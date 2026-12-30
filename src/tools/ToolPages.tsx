@@ -10,7 +10,7 @@ export function ToolLayout({ title, description, children }: ToolLayoutProps) {
   const slug = location.pathname.split('/').filter(Boolean).at(-1) ?? ''
   const guide = toolGuides[slug]
   const category = catalogue.find(item => item.tools.some(tool => tool.slug === slug))
-  const related = (category?.tools ?? []).filter(tool => tool.status === 'available' && tool.slug !== slug).slice(0, 4)
+  const related = [...(category?.tools ?? []), ...catalogue.flatMap(item => item.tools)].filter((tool, index, all) => tool.status === 'available' && tool.slug !== slug && all.findIndex(candidate => candidate.slug === tool.slug) === index).slice(0, 4)
   useEffect(() => {
     const path = window.location.pathname
     document.title = `${title} Online — Free, Private Tool | KeepToolkit`
