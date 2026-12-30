@@ -52,11 +52,11 @@ export function ToolLayout({ title, description, children }: ToolLayoutProps) {
     }
     setMeta('meta[name="description"]', 'name', 'description', pageDescription)
     setMeta('meta[property="og:title"]', 'property', 'og:title', pageTitle)
-    setMeta('meta[property="og:description"]', 'property', 'og:description', `${description} Use this free KeepToolkit tool in your browser. No sign-up required.`)
+    setMeta('meta[property="og:description"]', 'property', 'og:description', pageDescription)
     setMeta('meta[property="og:type"]', 'property', 'og:type', 'website')
     setMeta('meta[name="twitter:card"]', 'name', 'twitter:card', 'summary')
-    setMeta('meta[name="twitter:title"]', 'name', 'twitter:title', `${title} Online — Free, Private Tool | KeepToolkit`)
-    setMeta('meta[name="twitter:description"]', 'name', 'twitter:description', `${description} Use this free KeepToolkit tool in your browser. No sign-up required.`)
+    setMeta('meta[name="twitter:title"]', 'name', 'twitter:title', pageTitle)
+    setMeta('meta[name="twitter:description"]', 'name', 'twitter:description', pageDescription)
     let canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]')
     if (!canonical) { canonical = document.createElement('link'); canonical.rel = 'canonical'; document.head.appendChild(canonical) }
     const canonicalOrigin = canonical.href ? new URL(canonical.href).origin : window.location.origin
