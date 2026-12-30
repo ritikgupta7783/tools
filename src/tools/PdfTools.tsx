@@ -408,3 +408,90 @@ export function AddPdfPageNumbers() {
     <p className="privacy-note">Page numbers are added locally using a standard PDF font. The original document is not modified.</p>
   </ToolLayout>
 }
+
+
+type PdfMetadata = {
+  title: string
+  author: string
+  subject: string
+  keywords: string
+  creator: string
+  producer: string
+  creationDate: string
+  modificationDate: string
+}
+const readPdfMetadata = (document: PDFDocument): PdfMetadata => {
+  const dateLabel = (date: Date | undefined) => date ? date.toISOString() : ''
+  return {
+    title: document.getTitle() ?? '',
+    author: document.getAuthor() ?? '',
+    subject: document.getSubject() ?? '',
+    keywords: document.getKeywords() ?? '',
+    creator: document.getCreator() ?? '',
+    producer: document.getProducer() ?? '',
+    creationDate: dateLabel(document.getCreationDate()),
+    modificationDate: dateLabel(document.getModificationDate()),
+  }
+}
+const metadataLabels: { key: keyof PdfMetadata; label: string }[] = [
+  { key: 'title', label: 'Title' },
+  { key: 'author', label: 'Author' },
+  { key: 'subject', label: 'Subject' },
+  { key: 'keywords', label: 'Keywords' },
+  { key: 'creator', label: 'Creator' },
+  { key: 'producer', label: 'Producer' },
+  { key: 'creationDate', label: 'Creation date' },
+  { key: 'modificationDate', label: 'Modification date' },
+]
+export function PdfMetadataTool() {
+  const { items, error, setError, busy, addFiles, remove, clear } = usePdfFiles()
+  const [metadata, setMetadata] = useState<PdfMetadata | null>(null)
+  const [processing, setProcessing] = useState(false)
+  const [success, setSuccess] = useState('')
+  const item = items[0]
+  const inspect = async () => {
+    if (!item) return
+    setProcessing(true); setError(''); setSuccess(''); setMetadata(null)
+    try {
+      const document = await PDFDocument.load(await item.file.arrayBuffer())
+      setMetadata(readPdfMetadata(document))
+    } catch (err) { setError(err instanceof Error ? err.message : 'Could not read PDF metadata.') }
+    finally { setProcessing(false) }
+  }
+  const removeMetadata = async () => {
+    if (!item) return
+    setProcessing(true); setError(''); setSuccess('')
+    try {
+      const document = await PDFDocument.load(await item.file.arrayBuffer())
+      document.setTitle('')
+      document.setAuthor('')
+      document.setSubject('')
+      document.setKeywords([])
+      document.setCreator('')
+      document.setProducer('')
+      document.setCreationDate(undefined)
+      document.setModificationDate(undefined)
+      const bytes = await document.save({ updateFieldAppearances: false })
+      downloadBlob(new Blob([bytes as BlobPart], { type: 'application/pdf' }), `${safeFilename(item.file.name)}-metadata-removed.pdf`)
+      setMetadata(readPdfMetadata(document))
+      setSuccess('Standard PDF document information fields were cleared. Review the new file before sharing.')
+    } catch (err) { setError(err instanceof Error ? err.message : 'Could not remove PDF metadata.') }
+    finally { setProcessing(false) }
+  }
+  return <ToolLayout title="PDF Metadata Viewer & Remover" description="Inspect common PDF document information fields and create a copy with those fields cleared.">
+    <section className="tool-panel pdf-panel">
+      <FilePicker multiple={false} onFiles={files => { clear(); void addFiles(files); setMetadata(null); setSuccess(''); setError('') }} busy={busy}/>
+      {item && <div className="pdf-selected-file"><PdfThumbnail file={item.file} label={`Preview of ${item.file.name}`}/><div><strong>{item.file.name}</strong><span>{item.pages} pages · {formatBytes(item.file.size)}</span></div><button className="pdf-remove" type="button" onClick={() => { remove(item.id); setMetadata(null); setSuccess('') }} aria-label="Remove PDF"><Trash2 size={15}/></button></div>}
+      {error && <p className="tool-error" role="alert">{error}</p>}
+      {success && <p className="tool-success" role="status">{success}</p>}
+      <div className="tool-actions">
+        <button className="secondary-button" type="button" disabled={!item || busy || processing} onClick={() => void inspect()}>{processing ? 'Reading…' : 'View metadata'}</button>
+        <button className="primary-button" type="button" disabled={!item || busy || processing} onClick={() => void removeMetadata()}>{processing ? 'Processing…' : 'Remove standard metadata'} <ArrowDownToLine size={15}/></button>
+      </div>
+      {metadata && <div className="pdf-metadata-grid" aria-label="PDF metadata results">
+        {metadataLabels.map(field => <div className="pdf-metadata-row" key={field.key}><span>{field.label}</span><strong>{metadata[field.key] || 'Not set'}</strong></div>)}
+      </div>}
+    </section>
+    <p className="privacy-note">Processing stays in your browser. This clears common document information fields; it is not a forensic metadata scrubber and does not guarantee removal of every embedded object, attachment, annotation, revision or identifying trace.</p>
+  </ToolLayout>
+}
