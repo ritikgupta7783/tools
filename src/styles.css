@@ -231,3 +231,5 @@ kbd { display: flex; align-items: center; gap: 3px; padding: 4px 6px; border: 1p
 .tool-faqs section { padding-bottom: 13px; border-bottom: 1px solid #eee; }
 .tool-faqs h3 { margin: 0 0 5px; color: #333; font-size: 12px; font-weight: 650; }
 .tool-faqs p { margin: 0; color: #777; }
+
+.route-loading { width: min(100% - 40px, 720px); margin: 48px auto; color: #777; font-size: 12px; text-align: center; }
