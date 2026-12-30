@@ -10,7 +10,7 @@ import console from 'node:console'
 const { MemoryRouter } = routerDom
 const root = process.cwd()
 const dist = path.join(root, 'dist')
-const server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'error', ssr: { noExternal: ['react-router-dom', 'react-router'] } })
+const server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'error', optimizeDeps: { noDiscovery: true, include: [] }, ssr: { noExternal: ['react-router-dom', 'react-router'] } })
 
 try {
   const [{ default: App }, { catalogue }, { toolGuides }] = await Promise.all([
