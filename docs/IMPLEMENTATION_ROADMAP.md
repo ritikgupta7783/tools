@@ -151,3 +151,6 @@ Assign calendar dates after the first environment sprint reveals actual pace. Av
 
 
 - [x] Browser-based PDF compression prototype with quality presets, page-by-page progress, actual size comparison, and explicit rasterization trade-offs. Future improvement: investigate a structure-preserving compression engine before marketing this as general-purpose PDF compression.
+
+
+- [x] Dedicated Passport Photo Studio with 35 × 45 mm, 2 × 2 inch and 30 × 40 mm photo presets, multiple copies, JPG/PNG output, and a browser-based end-to-end download test.
