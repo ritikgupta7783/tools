@@ -5,7 +5,7 @@ KeepToolkit is a minimalist, privacy-conscious online utility platform. The home
 **Product promise:** Open → Find → Use → Download.
 
 ## Project status
-The dashboard and thirteen working browser-based tools are implemented. PDF merge and split use pdf-lib; PDF first-page previews use PDF.js; Image to PDF converts JPG, PNG and WebP locally; image compression includes 20KB, 50KB and 100KB target attempts plus a general compressor; Image Resizer supports custom pixel dimensions; Rotate PDF rotates all pages. Production deployment and hosting fallback configuration remain outstanding.
+The dashboard and thirteen working browser-based tools are implemented. PDF merge and split use pdf-lib; PDF first-page previews use PDF.js; Image to PDF converts JPG, PNG and WebP locally; image compression includes 20KB, 50KB and 100KB target attempts plus a general compressor; Image Resizer supports custom pixel dimensions; Rotate PDF, Reorder PDF Pages, PDF to JPG rotates all pages. Production deployment and hosting fallback configuration remain outstanding.
 
 ## Read first
 1. [Product specification](docs/PRODUCT_SPEC.md) — users, positioning, homepage, full catalogue and MVP.
@@ -33,3 +33,12 @@ React 19 + TypeScript + Vite, React Router with a prerendering-capable strategy,
 
 ## Current status
 The KeepToolkit dashboard, client-side routes and thirteen working tools are implemented: Word Counter, JSON Formatter, Text Case Converter, Pomodoro Timer, Merge PDF, Split PDF, Rotate PDF, Image to PDF, Image Compressor, Image Resizer, and image compression target tools for 20KB, 50KB and 100KB. PDF previews render the first page of each uploaded file. Remaining catalogue entries are marked Coming soon or Restricted until implemented and tested. The final domain and trademark clearance remain outstanding.
+
+
+## Search engine optimisation
+
+The production build prerenders the homepage and every available tool route into static HTML, including each page's title, description, H1, Open Graph metadata and structured data. This means the main page content is present in the initial HTML rather than waiting for client-side JavaScript.
+
+Set `SITE_URL` to the final canonical production origin when building (for example, `SITE_URL=https://your-domain.example`). The build then writes an absolute canonical URL for every page plus `sitemap.xml` and a matching sitemap reference in `robots.txt`. Do not use a placeholder origin: configure this after the production domain is selected.
+
+Build command: `npm run build`.
