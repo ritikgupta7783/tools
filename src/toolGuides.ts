@@ -1,0 +1,144 @@
+export type ToolGuide = {
+  intro: string
+  steps: string[]
+  tips: string[]
+  faqs: { question: string; answer: string }[]
+}
+
+export const toolGuides: Record<string, ToolGuide> = {
+  'word-counter': {
+    intro: 'Use this free word counter to check the length of an essay, assignment, article, email or social media caption. Counts update as you type and include words, characters, characters without spaces, sentences and paragraphs.',
+    steps: ['Type or paste your text into the editor.', 'Review the live word and character totals below the editor.', 'Use Clear text when you want to start a fresh count.'],
+    tips: ['The counter treats runs of whitespace as word separators.', 'Character totals include Unicode characters, so many emoji and accented characters count as one visible character.'],
+    faqs: [
+      { question: 'Does the word counter update automatically?', answer: 'Yes. Word, character, sentence and paragraph totals update immediately as you type or paste text.' },
+      { question: 'Is my text uploaded?', answer: 'No. The count is calculated in your browser. Your text is not sent to KeepToolkit.' },
+    ],
+  },
+  'json-formatter': {
+    intro: 'Format, beautify, minify and validate JSON online. The JSON formatter helps make nested objects and arrays easier to read and reports parsing errors when the input is not valid JSON.',
+    steps: ['Paste JSON into the input editor.', 'Choose the indentation width and select Format JSON, or choose Minify to remove formatting whitespace.', 'Copy the formatted output when validation succeeds.'],
+    tips: ['JSON requires double quotes around property names and string values.', 'Trailing commas and comments are not valid in standard JSON.'],
+    faqs: [
+      { question: 'Can this tool validate JSON?', answer: 'Yes. Formatting and minifying both parse the input first, so invalid JSON produces a parsing error instead of a misleading output.' },
+      { question: 'Is my JSON sent to a server?', answer: 'No. Parsing, formatting and minifying run locally in your browser.' },
+    ],
+  },
+  'text-case-converter': {
+    intro: 'Convert text to uppercase, lowercase, title case or sentence case in your browser. This text case converter is useful for headings, notes, labels, drafts and copied text that needs consistent capitalization.',
+    steps: ['Paste or type the text in the editor.', 'Choose the capitalization style you want.', 'Copy the converted text from the output area.'],
+    tips: ['Title case capitalizes the first letter of each whitespace-separated word.', 'Review names, acronyms and specialist terms after conversion because their preferred capitalization may be unusual.'],
+    faqs: [
+      { question: 'Which text cases are supported?', answer: 'The converter supports uppercase, lowercase, title case and sentence case.' },
+      { question: 'Does conversion change the original text?', answer: 'The input remains available in the editor; the converted result is shown separately so you can review it.' },
+    ],
+  },
+  'pomodoro-timer': {
+    intro: 'Use a simple Pomodoro focus timer to divide work into focused sessions and short breaks. Start, pause, reset or skip a session and keep track of completed focus intervals.',
+    steps: ['Choose Focus or Break mode.', 'Start the timer when you are ready to work or rest.', 'Pause, reset or skip the current interval using the timer controls.'],
+    tips: ['Choose one specific task before starting a focus interval.', 'Browser tabs and devices may throttle timers in the background or while asleep; keep the page active when precise timing matters.'],
+    faqs: [
+      { question: 'Does the Pomodoro timer work in the background?', answer: 'It can continue in many cases, but browsers may throttle background tabs and operating systems may suspend sleeping devices. It is not a guaranteed alarm.' },
+      { question: 'Can I pause and reset a session?', answer: 'Yes. The controls let you pause, resume, reset and skip the current interval.' },
+    ],
+  },
+  'merge-pdf': {
+    intro: 'Combine multiple PDF files into one PDF document. Add the files, arrange their order, then merge them into a single downloadable file. PDF processing happens locally in your browser.',
+    steps: ['Select at least two PDF files.', 'Move files up or down to set the order in the combined document.', 'Select Merge PDF and save the generated file.'],
+    tips: ['Check the file order before merging.', 'Password-protected or encrypted PDFs may not be supported. Keep a copy of your original files.'],
+    faqs: [
+      { question: 'Can I combine more than two PDF files?', answer: 'Yes. Add multiple PDFs within the displayed file limit and merge them in the order shown.' },
+      { question: 'Are my PDFs uploaded?', answer: 'No. The merge operation runs in your browser and the original files are not changed.' },
+    ],
+  },
+  'split-pdf': {
+    intro: 'Extract selected pages from a PDF and download each selected page as a separate PDF file. Enter individual page numbers, ranges or a combination of both.',
+    steps: ['Choose the PDF you want to split.', 'Enter page numbers such as 1, 3-5, 8 in the page range field.', 'Select Extract pages to download the selected pages separately.'],
+    tips: ['Page numbers start at 1 and cannot exceed the document page count.', 'Use commas between selections and a hyphen for a continuous range.'],
+    faqs: [
+      { question: 'Can I extract several non-adjacent pages?', answer: 'Yes. Separate page numbers with commas, for example 1, 4, 7.' },
+      { question: 'Can I extract a range of PDF pages?', answer: 'Yes. Use a range such as 2-6 to extract every page from page 2 through page 6.' },
+    ],
+  },
+  'rotate-pdf': {
+    intro: 'Rotate PDF pages and save a corrected PDF. Choose a 90, 180 or 270 degree rotation to fix pages that are sideways or upside down.',
+    steps: ['Upload one PDF file.', 'Choose the rotation angle: 90°, 180° or 270° clockwise.', 'Select Rotate PDF and download the rotated document.'],
+    tips: ['This tool applies the same rotation to every page in the document.', 'Check the output before replacing or sharing your original PDF.'],
+    faqs: [
+      { question: 'Can I rotate only one page?', answer: 'The current version rotates all pages equally. Per-page rotation controls are not yet available.' },
+      { question: 'Does rotation upload my PDF?', answer: 'No. The PDF is modified locally in your browser.' },
+    ],
+  },
+  'reorder-pdf': {
+    intro: 'Change the page order of a PDF without editing the original file. Move pages up or down, restore the original order and download a new PDF with the selected sequence.',
+    steps: ['Upload a PDF to display its page list.', 'Use the up and down controls beside a page to change its position.', 'Select Download reordered PDF when the sequence is correct.'],
+    tips: ['The page list shows both the original page number and its current position.', 'Use Reset original order if you want to undo all page movements.'],
+    faqs: [
+      { question: 'Can I move PDF pages into any order?', answer: 'Yes. Use the page controls to move pages up or down until they appear in the sequence you need.' },
+      { question: 'Will the original PDF be overwritten?', answer: 'No. The tool creates a separate reordered PDF download and leaves the original file unchanged.' },
+    ],
+  },
+  'pdf-to-jpg': {
+    intro: 'Convert PDF pages into JPG images online. Each page is rendered as an individual JPEG file, with a choice of standard, high or very high image resolution.',
+    steps: ['Upload the PDF you want to convert.', 'Choose the image resolution for the page renders.', 'Select Convert PDF to JPG and save the downloaded page images.'],
+    tips: ['Higher resolution creates larger images and uses more memory.', 'Large or lengthy PDFs can take longer because every page must be rendered.'],
+    faqs: [
+      { question: 'Does PDF to JPG create one image or one image per page?', answer: 'It exports each PDF page as a separate JPG image.' },
+      { question: 'Can I choose image quality?', answer: 'Choose standard, high or very high render resolution. JPG output uses a high-quality export setting.' },
+    ],
+  },
+  'image-to-pdf': {
+    intro: 'Turn multiple JPG, PNG or WebP images into one PDF document. Add images, arrange their order and create a PDF that is convenient to share, print or submit.',
+    steps: ['Select the images you want to include.', 'Arrange the image order and remove any files you do not need.', 'Create and download the combined PDF.'],
+    tips: ['Review image orientation and order before exporting.', 'Large images may be scaled down for practical page dimensions; transparent areas are placed on a white background.'],
+    faqs: [
+      { question: 'Can I convert several images into one PDF?', answer: 'Yes. Add multiple supported images and export them together as one PDF.' },
+      { question: 'Which image formats are supported?', answer: 'The tool accepts JPG, PNG and WebP images.' },
+    ],
+  },
+  'image-compressor': {
+    intro: 'Reduce an image file size in your browser while balancing visual quality and dimensions. Choose an output format and compression quality, then preview and download the result.',
+    steps: ['Upload a supported image file.', 'Choose the output format and adjust the quality setting.', 'Process the image, review the result and download it.'],
+    tips: ['JPEG and WebP are usually better choices for photographs; PNG is useful when lossless output or transparency matters.', 'Lower quality and smaller dimensions can reduce file size but may make details less clear.'],
+    faqs: [
+      { question: 'Does image compression reduce quality?', answer: 'Lossy JPEG and WebP compression can reduce quality. Preview the output before using it.' },
+      { question: 'Are images uploaded to a server?', answer: 'No. Image processing uses browser image and canvas capabilities on your device.' },
+    ],
+  },
+  'compress-image-20kb': {
+    intro: 'Try to compress an image to a 20KB file-size target for online forms and application uploads. The tool adjusts image quality and, when needed, dimensions, then reports whether the target was reached.',
+    steps: ['Upload the original image.', 'Start the 20KB compression attempt.', 'Check the actual output size and preview before downloading.'],
+    tips: ['A 20KB target can require smaller dimensions and visible quality loss, especially for detailed photographs.', 'The tool reports when the requested size cannot be reached; it does not guarantee every image can fit within 20KB.'],
+    faqs: [
+      { question: 'Will every image compress below 20KB?', answer: 'No. Results depend on image dimensions, content and acceptable quality. The tool reports the actual result rather than guaranteeing the target.' },
+      { question: 'Can I use the output for an application form?', answer: 'Check the form instructions for required dimensions, format and file-size limits. Meeting a file-size target alone does not guarantee portal acceptance.' },
+    ],
+  },
+  'compress-image-50kb': {
+    intro: 'Try to reduce a photo or image to a 50KB file-size target for application forms and document uploads. The browser-based compressor adjusts encoding quality and may reduce dimensions to approach the requested size.',
+    steps: ['Choose the image file from your device.', 'Run the 50KB compression attempt.', 'Review the resulting file size and image quality before downloading.'],
+    tips: ['Keep the original image so you can retry with a different target.', 'If the image becomes too blurry, use a larger allowed file-size limit or higher dimensions where the form permits.'],
+    faqs: [
+      { question: 'Is 50KB compression guaranteed?', answer: 'No. Some images cannot reach 50KB without excessive quality loss. The result displays the actual output size.' },
+      { question: 'Does 50KB mean the image has the correct dimensions?', answer: 'No. File size and pixel dimensions are separate requirements. Check both against the application instructions.' },
+    ],
+  },
+  'compress-image-100kb': {
+    intro: 'Try to compress an image to a 100KB target before uploading it to a website or application. Adjusted image encoding and dimensions help reduce file size while preserving as much visual detail as practical.',
+    steps: ['Upload your image.', 'Run the 100KB target compression.', 'Inspect the preview and confirm the output size before downloading.'],
+    tips: ['Photographs with complex detail may need more bytes than simple graphics.', 'Always follow the destination portal requirements for image format and dimensions as well as file size.'],
+    faqs: [
+      { question: 'Can all photos be reduced to 100KB?', answer: 'Not always. The compressor attempts the target and reports the actual size if it cannot be reached at acceptable settings.' },
+      { question: 'Is this image compressor private?', answer: 'Yes. The file is processed in your browser and is not uploaded by this tool.' },
+    ],
+  },
+  'image-resizer': {
+    intro: 'Resize an image to custom pixel dimensions using a browser-based image resizer. Set the width and height, preserve the aspect ratio when needed and export to a supported image format.',
+    steps: ['Upload an image to inspect its original dimensions.', 'Enter the output width and height, and choose whether to lock the aspect ratio.', 'Choose an output format, process the image and download it.'],
+    tips: ['Changing width and height independently can stretch an image.', 'Upscaling cannot recreate detail that was not present in the original image.'],
+    faqs: [
+      { question: 'Can I resize an image to exact pixel dimensions?', answer: 'Yes. Enter the desired width and height in pixels.' },
+      { question: 'What does aspect-ratio lock do?', answer: 'It keeps the original width-to-height proportion when you change one dimension, helping prevent distortion.' },
+    ],
+  },
+}
