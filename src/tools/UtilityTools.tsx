@@ -2,47 +2,39 @@ import { useMemo, useState } from 'react'
 import QRCode from 'qrcode'
 import { ToolLayout } from './ToolPages'
 
+type QrMode='text'|'wifi'|'contact'|'whatsapp'
+const wifiEscape=(value:string)=>value.replace(/[\\\\;,:"]/gu,char=>'\\\\'+char)
 export function QrCodeGenerator() {
-  const [value, setValue] = useState('https://keeptoolkit.com')
-  const [size, setSize] = useState('320')
-  const [errorCorrection, setErrorCorrection] = useState<'L' | 'M' | 'Q' | 'H'>('M')
-  const [dataUrl, setDataUrl] = useState('')
-  const [error, setError] = useState('')
-  const [busy, setBusy] = useState(false)
-
-  const generate = async () => {
-    if (!value.trim()) { setError('Enter a URL or text to create a QR code.'); setDataUrl(''); return }
-    setBusy(true)
-    setError('')
-    try {
-      const result = await QRCode.toDataURL(value.trim(), { width: Number(size), margin: 2, errorCorrectionLevel: errorCorrection, color: { dark: '#171717', light: '#ffffff' } })
-      setDataUrl(result)
-    } catch (cause) {
-      setDataUrl('')
-      setError(cause instanceof Error ? cause.message : 'Could not create this QR code. Try shorter text.')
-    } finally { setBusy(false) }
-  }
-
-  const download = () => {
-    if (!dataUrl) return
-    const anchor = document.createElement('a')
-    anchor.href = dataUrl
-    anchor.download = 'keeptoolkit-qr-code.png'
-    anchor.click()
-  }
-
-  return <ToolLayout title="QR Code Generator" description="Create and download a QR code for a website link or plain text.">
+  const [mode,setMode]=useState<QrMode>('text')
+  const [value,setValue]=useState('https://keeptoolkit.com')
+  const [ssid,setSsid]=useState('')
+  const [wifiPassword,setWifiPassword]=useState('')
+  const [hidden,setHidden]=useState(false)
+  const [security,setSecurity]=useState<'WPA'|'WEP'|'nopass'>('WPA')
+  const [contactName,setContactName]=useState('')
+  const [contactPhone,setContactPhone]=useState('')
+  const [contactEmail,setContactEmail]=useState('')
+  const [whatsappPhone,setWhatsappPhone]=useState('')
+  const [whatsappMessage,setWhatsappMessage]=useState('')
+  const [size,setSize]=useState('320')
+  const [errorCorrection,setErrorCorrection]=useState<'L'|'M'|'Q'|'H'>('M')
+  const [dataUrl,setDataUrl]=useState('')
+  const [error,setError]=useState('')
+  const [busy,setBusy]=useState(false)
+  const payload=()=>{if(mode==='text')return value.trim();if(mode==='wifi'){if(!ssid.trim())throw new Error('Enter the Wi-Fi network name (SSID).');if(security!=='nopass'&&!wifiPassword)throw new Error('Enter the Wi-Fi password.');return `WIFI:T:${security};S:${wifiEscape(ssid.trim())};P:${security==='nopass'?'':wifiEscape(wifiPassword)};H:${hidden?'true':'false'};;`}if(mode==='contact'){if(!contactName.trim()&&!contactPhone.trim()&&!contactEmail.trim())throw new Error('Enter at least a name, phone number or email.');return `BEGIN:VCARD\\nVERSION:3.0\\nFN:${contactName.trim()}\\nTEL:${contactPhone.trim()}\\nEMAIL:${contactEmail.trim()}\\nEND:VCARD`}const phone=whatsappPhone.replace(/[^0-9]/gu,'');if(phone.length<8||phone.length>15)throw new Error('Enter a WhatsApp number with country code, using 8–15 digits.');return `https://wa.me/${phone}${whatsappMessage.trim()?'?text='+encodeURIComponent(whatsappMessage.trim()):''}`}
+  const generate=async()=>{setBusy(true);setError('');try{const content=payload();if(!content)throw new Error('Enter content to create a QR code.');const result=await QRCode.toDataURL(content,{width:Number(size),margin:2,errorCorrectionLevel:errorCorrection,color:{dark:'#171717',light:'#ffffff'}});setDataUrl(result)}catch(cause){setDataUrl('');setError(cause instanceof Error?cause.message:'Could not create this QR code. Try shorter text.')}finally{setBusy(false)}}
+  const download=()=>{if(!dataUrl)return;const anchor=document.createElement('a');anchor.href=dataUrl;anchor.download='keeptoolkit-qr-code.png';anchor.click()}
+  const invalidate=()=>setDataUrl('')
+  return <ToolLayout title="QR Code Generator" description="Create QR codes for text, website links, Wi-Fi access, contact cards and WhatsApp messages. Download PNG codes generated locally in your browser.">
     <section className="tool-panel calc-panel">
-      <label className="calc-field">Website URL or text<textarea className="tool-textarea" rows={4} value={value} onChange={event => { setValue(event.target.value); setDataUrl('') }} placeholder="Paste a link or type text" /></label>
-      <div className="calc-grid">
-        <label className="calc-field">Image size<select value={size} onChange={event => setSize(event.target.value)}><option value="192">192 × 192 px</option><option value="320">320 × 320 px</option><option value="512">512 × 512 px</option><option value="1024">1024 × 1024 px</option></select></label>
-        <label className="calc-field">Error correction<select value={errorCorrection} onChange={event => setErrorCorrection(event.target.value as typeof errorCorrection)}><option value="L">Low — smaller code</option><option value="M">Medium</option><option value="Q">Quartile</option><option value="H">High — more recovery</option></select></label>
-      </div>
-      <button className="primary-button" type="button" onClick={generate} disabled={busy || !value.trim()}>{busy ? 'Creating QR code…' : 'Generate QR code'}</button>
-      {error && <p className="tool-error" role="alert">{error}</p>}
-      {dataUrl && <div className="image-result"><img className="qr-preview" src={dataUrl} alt="Generated QR code" /><button className="secondary-button" type="button" onClick={download}>Download PNG</button></div>}
-    </section>
-    <p className="privacy-note">QR codes are generated locally in your browser. Anyone who scans the code may be able to read its contents.</p>
+      <label className="calc-field">QR code type<select value={mode} onChange={e=>{setMode(e.target.value as QrMode);invalidate();setError('')}}><option value="text">Website or text</option><option value="wifi">Wi-Fi network</option><option value="contact">Contact card (vCard)</option><option value="whatsapp">WhatsApp chat</option></select></label>
+      {mode==='text'&&<label className="calc-field">Website URL or text<textarea className="tool-textarea" rows={4} value={value} onChange={e=>{setValue(e.target.value);invalidate()}} placeholder="Paste a link or type text"/></label>}
+      {mode==='wifi'&&<><label className="calc-field">Network name (SSID)<input value={ssid} onChange={e=>{setSsid(e.target.value);invalidate()}} placeholder="Your Wi-Fi name"/></label><label className="calc-field">Security<select value={security} onChange={e=>{setSecurity(e.target.value as typeof security);invalidate()}}><option value="WPA">WPA / WPA2 / WPA3</option><option value="WEP">WEP</option><option value="nopass">No password</option></select></label>{security!=='nopass'&&<label className="calc-field">Wi-Fi password<input type="password" value={wifiPassword} onChange={e=>{setWifiPassword(e.target.value);invalidate()}} autoComplete="off"/></label>}<label className="check-row"><input type="checkbox" checked={hidden} onChange={e=>{setHidden(e.target.checked);invalidate()}}/> Hidden network</label></>}
+      {mode==='contact'&&<><label className="calc-field">Full name<input value={contactName} onChange={e=>{setContactName(e.target.value);invalidate()}}/></label><label className="calc-field">Phone number<input type="tel" value={contactPhone} onChange={e=>{setContactPhone(e.target.value);invalidate()}}/></label><label className="calc-field">Email address<input type="email" value={contactEmail} onChange={e=>{setContactEmail(e.target.value);invalidate()}}/></label></>}
+      {mode==='whatsapp'&&<><label className="calc-field">WhatsApp number with country code<input type="tel" value={whatsappPhone} onChange={e=>{setWhatsappPhone(e.target.value);invalidate()}} placeholder="919876543210"/></label><label className="calc-field">Prefilled message (optional)<textarea rows={3} value={whatsappMessage} onChange={e=>{setWhatsappMessage(e.target.value);invalidate()}}/></label></>}
+      <div className="calc-grid"><label className="calc-field">Image size<select value={size} onChange={e=>setSize(e.target.value)}><option value="192">192 × 192 px</option><option value="320">320 × 320 px</option><option value="512">512 × 512 px</option><option value="1024">1024 × 1024 px</option></select></label><label className="calc-field">Error correction<select value={errorCorrection} onChange={e=>setErrorCorrection(e.target.value as typeof errorCorrection)}><option value="L">Low — smaller code</option><option value="M">Medium</option><option value="Q">Quartile</option><option value="H">High — more recovery</option></select></label></div>
+      <button className="primary-button" type="button" onClick={()=>void generate()} disabled={busy}>{busy?'Creating QR code…':'Generate QR code'}</button>{error&&<p className="tool-error" role="alert">{error}</p>}{dataUrl&&<div className="image-result"><img className="qr-preview" src={dataUrl} alt="Generated QR code"/><button className="secondary-button" type="button" onClick={download}>Download PNG</button></div>}
+    </section><p className="privacy-note">QR codes are generated locally in your browser. Wi-Fi QR codes contain the network password in encoded form; anyone who scans or photographs the code may be able to join the network. Contact details and WhatsApp message text are also readable by scanners. Verify the payload before sharing.</p>
   </ToolLayout>
 }
 
