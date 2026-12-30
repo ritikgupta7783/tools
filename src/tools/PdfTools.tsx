@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { degrees, PDFDocument } from 'pdf-lib'
+import { degrees as pdfDegrees, PDFDocument } from 'pdf-lib'
 import * as pdfjsLib from 'pdfjs-dist'
 import pdfWorker from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
 import { ArrowDownToLine, ArrowUp, FilePlus2, Files, Trash2 } from 'lucide-react'
@@ -206,7 +206,7 @@ export function RotatePdf() {
     try {
       const pdf = await PDFDocument.load(await item.file.arrayBuffer())
       const angle = Number(degrees)
-      pdf.getPages().forEach(page => page.setRotation(degrees(angle)))
+      pdf.getPages().forEach(page => page.setRotation(pdfDegrees(angle)))
       const bytes = await pdf.save()
       downloadBlob(new Blob([bytes as BlobPart], { type: 'application/pdf' }), `${safeFilename(item.file.name)}-rotated.pdf`)
       setSuccess(`Rotated all ${item.pages} pages by ${angle} degrees.`)
@@ -223,5 +223,95 @@ export function RotatePdf() {
       <button className="primary-button pdf-submit" type="button" disabled={!item || busy || processing} onClick={() => void rotate()}>{processing ? 'Rotating…' : 'Rotate PDF'} <ArrowDownToLine size={15}/></button>
     </section>
     <p className="privacy-note">All pages are rotated equally. Processing happens locally in your browser.</p>
+  </ToolLayout>
+}
+
+
+
+export function ReorderPdf() {
+  const { items, error, setError, busy, addFiles, remove, clear } = usePdfFiles()
+  const [order, setOrder] = useState<number[]>([])
+  const [processing, setProcessing] = useState(false)
+  const [success, setSuccess] = useState('')
+  const item = items[0]
+  useEffect(() => { if (item) setOrder(Array.from({ length: item.pages }, (_, index) => index)) }, [item?.id, item?.pages])
+  const movePage = (index: number, direction: -1 | 1) => setOrder(current => {
+    const target = index + direction
+    if (target < 0 || target >= current.length) return current
+    const next = [...current]
+    ;[next[index], next[target]] = [next[target], next[index]]
+    return next
+  })
+  const reorder = async () => {
+    if (!item || order.length !== item.pages) return
+    setProcessing(true); setError(''); setSuccess('')
+    try {
+      const source = await PDFDocument.load(await item.file.arrayBuffer())
+      const output = await PDFDocument.create()
+      const pages = await output.copyPages(source, order)
+      pages.forEach(page => output.addPage(page))
+      const bytes = await output.save()
+      downloadBlob(new Blob([bytes as BlobPart], { type: 'application/pdf' }), `${safeFilename(item.file.name)}-reordered.pdf`)
+      setSuccess(`Downloaded a PDF with all ${order.length} pages in the selected order.`)
+    } catch (err) { setError(err instanceof Error ? err.message : 'Could not reorder this PDF.') }
+    finally { setProcessing(false) }
+  }
+  return <ToolLayout title="Reorder PDF Pages" description="Change the order of pages in a PDF, then download a new document.">
+    <section className="tool-panel pdf-panel">
+      <FilePicker multiple={false} onFiles={files => { clear(); void addFiles(files); setOrder([]); setSuccess('') }} busy={busy}/>
+      {item && <><div className="pdf-list-heading"><strong>Page order</strong><span>{order.length} pages</span></div><div className="pdf-file-list">{order.map((pageNumber, index) => <div className="pdf-file-row" key={pageNumber}><div className="pdf-file-icon"><Files size={17}/></div><div className="pdf-file-info"><strong>Page {pageNumber + 1}</strong><span>Position {index + 1}</span></div><div className="pdf-order"><button type="button" aria-label={`Move page ${pageNumber + 1} up`} disabled={index === 0} onClick={() => movePage(index, -1)}><ArrowUp size={14}/></button><button type="button" aria-label={`Move page ${pageNumber + 1} down`} disabled={index === order.length - 1} onClick={() => movePage(index, 1)}><ArrowUp size={14} className="arrow-down"/></button></div></div>)}</div><button className="text-button" type="button" onClick={() => setOrder(Array.from({ length: item.pages }, (_, index) => index))}>Reset original order</button><button className="pdf-remove" type="button" onClick={() => { remove(item.id); setOrder([]) }} aria-label="Remove PDF"><Trash2 size={15}/></button></>}
+      {error && <p className="tool-error" role="alert">{error}</p>}
+      {success && <p className="tool-success" role="status">{success}</p>}
+      <button className="primary-button pdf-submit" type="button" disabled={!item || busy || processing} onClick={() => void reorder()}>{processing ? 'Reordering…' : 'Download reordered PDF'} <ArrowDownToLine size={15}/></button>
+    </section>
+    <p className="privacy-note">Pages are copied in your chosen order. The original file is not changed and processing stays in your browser.</p>
+  </ToolLayout>
+}
+
+export function PdfToJpg() {
+  const { items, error, setError, busy, addFiles, remove, clear } = usePdfFiles()
+  const [scale, setScale] = useState('1.5')
+  const [processing, setProcessing] = useState(false)
+  const [success, setSuccess] = useState('')
+  const item = items[0]
+  const convert = async () => {
+    if (!item) return
+    setProcessing(true); setError(''); setSuccess('')
+    let loadingTask: ReturnType<typeof pdfjsLib.getDocument> | undefined
+    try {
+      const pdfBytes = new Uint8Array(await item.file.arrayBuffer())
+      loadingTask = pdfjsLib.getDocument({ data: pdfBytes })
+      const pdf = await loadingTask.promise
+      const renderScale = Number(scale)
+      for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
+        const page = await pdf.getPage(pageNumber)
+        const viewport = page.getViewport({ scale: renderScale })
+        const canvas = document.createElement('canvas')
+        canvas.width = Math.ceil(viewport.width)
+        canvas.height = Math.ceil(viewport.height)
+        const context = canvas.getContext('2d', { alpha: false })
+        if (!context) throw new Error('Your browser could not create an image canvas.')
+        context.fillStyle = '#ffffff'
+        context.fillRect(0, 0, canvas.width, canvas.height)
+        await page.render({ canvasContext: context, viewport }).promise
+        const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob(result => result ? resolve(result) : reject(new Error('Could not export page image.')), 'image/jpeg', 0.92))
+        downloadBlob(blob, `${safeFilename(item.file.name)}-page-${pageNumber}.jpg`)
+        canvas.width = 0; canvas.height = 0
+        page.cleanup()
+      }
+      setSuccess(`Converted ${pdf.numPages} PDF pages into JPG images.`)
+    } catch (err) { setError(err instanceof Error ? err.message : 'Could not convert this PDF.') }
+    finally { await loadingTask?.destroy(); setProcessing(false) }
+  }
+  return <ToolLayout title="PDF to JPG" description="Convert each page of a PDF into a downloadable JPG image.">
+    <section className="tool-panel pdf-panel">
+      <FilePicker multiple={false} onFiles={files => { clear(); void addFiles(files); setSuccess('') }} busy={busy}/>
+      {item && <div className="pdf-selected-file"><PdfThumbnail file={item.file} label={`Preview of ${item.file.name}`}/><div><strong>{item.file.name}</strong><span>{item.pages} pages · {formatBytes(item.file.size)}</span></div><button className="pdf-remove" type="button" onClick={() => remove(item.id)} aria-label="Remove PDF"><Trash2 size={15}/></button></div>}
+      {item && <label className="format-select">Image resolution<select value={scale} onChange={event => setScale(event.target.value)}><option value="1">Standard</option><option value="1.5">High</option><option value="2">Very high</option></select></label>}
+      {error && <p className="tool-error" role="alert">{error}</p>}
+      {success && <p className="tool-success" role="status">{success}</p>}
+      <button className="primary-button pdf-submit" type="button" disabled={!item || busy || processing} onClick={() => void convert()}>{processing ? 'Converting pages…' : 'Convert PDF to JPG'} <ArrowDownToLine size={15}/></button>
+    </section>
+    <p className="privacy-note">Each page is exported as a separate JPG file. Conversion happens locally in your browser; large PDFs may take longer and use more memory.</p>
   </ToolLayout>
 }
