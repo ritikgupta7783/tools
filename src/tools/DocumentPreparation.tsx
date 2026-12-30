@@ -156,8 +156,8 @@ export function DocumentPreparation() {
     setZipBusy(true); setError('')
     try {
       const zip = new JSZip()
-      ready.forEach(asset => {
-        const filename = `${safeFilename(asset.file.name)}-${asset.kind}-${asset.width}x${asset.height}.${extensionFor(asset.format)}`
+      ready.forEach((asset, index) => {
+        const filename = `${index + 1}-${safeFilename(asset.file.name)}-${asset.kind}-${asset.width}x${asset.height}.${extensionFor(asset.format)}`
         zip.file(filename, asset.result as Blob)
       })
       const archive = await zip.generateAsync({ type: 'blob' })
@@ -181,7 +181,7 @@ export function DocumentPreparation() {
         <div className="prep-original"><img src={asset.previewUrl} alt={`Original ${kindLabels[asset.kind]}: ${asset.file.name}`}/><div><strong title={asset.file.name}>{asset.file.name}</strong><span>{formatBytes(asset.file.size)} · {asset.width} × {asset.height} px</span></div></div>
         <label className="format-select">Asset type<select value={asset.kind} onChange={event => updateAsset(asset.id, { kind: event.target.value as AssetKind })}><option value="photo">Photograph</option><option value="signature">Signature</option><option value="thumb">Thumb impression</option><option value="document">Document image</option></select></label>
         <div className="prep-dimensions"><label>Width (px)<input type="number" min="1" max={MAX_DIMENSION} value={asset.width} onChange={event => updateAsset(asset.id, { width: Number(event.target.value) })}/></label><label>Height (px)<input type="number" min="1" max={MAX_DIMENSION} value={asset.height} onChange={event => updateAsset(asset.id, { height: Number(event.target.value) })}/></label></div>
-        <div className="prep-dimensions"><label>Maximum size (KB)<input type="number" min="0" max="25000" value={asset.maxKb} onChange={event => updateAsset(asset.id, { maxKb: Number(event.target.value) })}/></label><label>Format<select value={asset.format} onChange={event => updateAsset(asset.id, { format: event.target.value as OutputFormat })}><option value="image/jpeg">JPG</option><option value="image/png">PNG</option></select></label></div>
+        <div className="prep-dimensions"><label>Maximum size (KB, 0 = no limit)<input type="number" min="0" max="25000" value={asset.maxKb} onChange={event => updateAsset(asset.id, { maxKb: Number(event.target.value) })}/></label><label>Format<select value={asset.format} onChange={event => updateAsset(asset.id, { format: event.target.value as OutputFormat })}><option value="image/jpeg">JPG</option><option value="image/png">PNG</option></select></label></div>
         <button className="secondary-button prep-single" type="button" disabled={busy} onClick={() => void prepareAsset(asset)}>Prepare this image</button>
         {asset.error && <p className="tool-error" role="alert">{asset.error}</p>}
         {asset.result && asset.resultUrl && <div className="prep-result"><img src={asset.resultUrl} alt={`Prepared ${kindLabels[asset.kind]} preview`}/><div><strong>{formatBytes(asset.result.size)} · {asset.width} × {asset.height}px</strong><span>{asset.reachedTarget ? 'File-size target met' : 'File-size target not reached'}</span><button className="secondary-button" type="button" onClick={() => downloadBlob(asset.result as Blob, `${safeFilename(asset.file.name)}-${asset.kind}-${asset.width}x${asset.height}.${extensionFor(asset.format)}`)}><ArrowDownToLine size={14}/> Download</button></div></div>}
