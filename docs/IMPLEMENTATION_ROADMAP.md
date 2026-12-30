@@ -1,0 +1,120 @@
+# Implementation Roadmap
+
+This is the execution plan for turning the product specification into a production-ready website. A phase is complete only when its acceptance criteria and tests pass, not merely when the UI looks finished.
+
+## Project rules
+- Keep main deployable.
+- Work in small, reviewable commits/branches.
+- Do not add backend/database without a documented requirement.
+- Do not mark a tool available until it works end-to-end.
+- Never add fake downloaders or unsupported integrations.
+- Update roadmap and registry when scope/status changes.
+- Run typecheck, lint, tests and production build before merging.
+- Preserve monochrome homepage and full-visible-catalogue requirement.
+
+## Phase 0 — Environment and repository foundation
+Tasks: confirm active Node LTS/npm; initialize React 19 + TypeScript + Vite; configure Tailwind 4 and React Router; add strict TS, ESLint, Prettier and scripts; add .gitignore/.env.example; add Vitest, React Testing Library, Playwright; add CI for install/typecheck/lint/tests/build; establish design tokens and app shell.
+
+Acceptance: clean lockfile install; dev server works; production build succeeds; CI passes on clean checkout; no secrets/build artifacts committed; setup docs accurate.
+
+## Phase 1 — Design system and homepage
+Tasks: monochrome tokens; typography/spacing/radius/breakpoints/focus styles; compact header/footer; homepage category sections and tool grid; complete typed catalogue; responsive layouts; empty/not-found states; verify all categories and links appear without category navigation.
+
+Acceptance: clean utility dashboard, not marketing landing page; no oversized hero/category-directory step; all requested tools discoverable; available links work and planned/restricted items are honest; no horizontal overflow at 320px; keyboard focus works; catalogue links exist in initial HTML.
+
+## Phase 2 — Instant search and local preferences
+Tasks: search names/aliases/categories/descriptions; Ctrl/Cmd+K; arrow/Enter/Escape; accessible result announcements; no-results state; favourites/recent tools in localStorage; gracefully handle corrupted/blocked storage.
+
+Acceptance: alias search works; no network request; keyboard operation; preferences persist; no sensitive content stored.
+
+## Phase 3 — Routing and SEO foundations
+Tasks: stable routes from registry; shared tool shell/breadcrumbs; per-tool metadata/canonicals; prerender homepage/public routes; generate sitemap/robots from available routes; 404 and direct-refresh handling; related links/privacy disclosure.
+
+Acceptance: direct routes and refresh work; initial HTML has title/H1/description; sitemap includes canonical implemented routes only; planned/restricted tools not indexed as functional.
+
+## Phase 4 — First browser tools
+Build each as a vertical slice with UI, logic and tests.
+
+### 4A Text/developer
+Word/character counter; text case converter; JSON formatter/validator; Base64; URL encode/decode; UUID; QR code.
+
+### 4B Productivity
+Pomodoro; stopwatch; countdown; then local to-do list.
+
+### 4C Image
+Image resizer; compressor; target-KB compressor; JPG/PNG/WebP conversions after codec tests; cropper.
+
+### 4D PDF
+Image to PDF; merge; split; rotate/reorder/extract pages; PDF to JPG after memory/quality validation.
+
+Acceptance per tool: happy path; invalid/unsupported input; output type/bytes verified; download works; reset/retry; mobile test; accurate privacy disclosure; no object URL/resource leaks.
+
+## Phase 5 — Advanced tools/workflows
+Evaluate PDF compression; build document-preparation workflow after constituent tools are stable; validate passport/signature presets against official sources; add SRT/VTT conversions for user-provided captions; add regex/JWT decoder with caveat; evaluate background removal/summarization providers after privacy/cost review; isolate video experiments until browser support/memory limits known.
+
+Acceptance: measured limits; no impossible exact-KB guarantees; no unsupported format promises; provider costs/retention documented.
+
+## Phase 6 — Media platform feasibility gate
+This is a review gate, not a promise to ship downloaders. Re-read current YouTube and Meta policies; verify authorized transcript workflow; obtain rights/legal review; review third-party provider licensing, terms, privacy, retention, rate limits and security; keep features restricted if no approved path; offer user-owned media and user-provided caption workflows.
+
+Acceptance: written feature-specific decision; no undocumented endpoints, scraper, DRM bypass or access-control circumvention; UI accurately communicates capabilities.
+
+## Phase 7 — Security, accessibility and performance
+Audit file validation/parsers/limits; add malformed-file tests; dependency and secret scan; verify analytics payloads; accessibility and keyboard-only testing; Lighthouse and real-device tests; low-memory Android/slow-network testing; worker cleanup and Blob URL revocation; timer behavior after background/sleep.
+
+Acceptance: no known critical/high vulnerabilities; no client secrets; WCAG 2.2 AA issues addressed on key journeys; Core Web Vitals reviewed; limits/errors documented.
+
+## Phase 8 — Legal, analytics and monetization readiness
+Draft/review privacy policy, terms, acceptable use, disclaimer and contact page; add analytics after payload audit; configure consent if required; keep ads away from tool controls; verify ad network requirements; add abuse monitoring for remote services; avoid accounts/payments until evidence justifies them.
+
+Acceptance: legal pages match actual behavior; analytics receives no sensitive content; ads cannot be confused with controls; no unsupported earning/approval claims.
+
+## Phase 9 — Production launch
+Choose hosting/domain; configure HTTPS, caching and route handling; set production env; verify redirects/canonical/404; submit sitemap; production smoke tests desktop/mobile; verify analytics; monitor any backend; publish feedback contact.
+
+Acceptance: live tools pass smoke tests; no broken routes/console errors; sitemap/robots correct; legal pages live; rollback path known.
+
+## Milestones
+
+| Milestone | Deliverable | Release gate |
+|---|---|---|
+| M0 | Repo + CI foundation | Clean install/build |
+| M1 | Homepage catalogue + search | Full catalogue visible, mobile ready |
+| M2 | Routes + SEO shell | Prerendered indexable routes |
+| M3 | Text/developer/productivity tools | Tests pass |
+| M4 | Image tools | Output and file handling verified |
+| M5 | PDF tools | Merge/split/image-to-PDF verified |
+| M6 | Advanced workflows | Quality/privacy review |
+| M7 | Hardening/legal/analytics | Security/accessibility/performance gate |
+| M8 | Production launch | Smoke test and Search Console |
+
+Assign calendar dates after the first environment sprint reveals actual pace. Avoid invented estimates.
+
+## First implementation sprint — exact order
+1. Initialize project and CI.
+2. Add typed category/tool registry with full catalogue and honest statuses.
+3. Implement homepage with all category sections.
+4. Implement responsive tool links.
+5. Implement local search and keyboard shortcuts.
+6. Implement tool shell and dynamic routes.
+7. Add SEO metadata/prerender config.
+8. Implement Word Counter, JSON Formatter and Pomodoro as first complete vertical slices.
+9. Add automated tests and production build check.
+10. Review desktop/mobile screenshots before expanding.
+
+## Release checklist
+- [ ] npm ci succeeds.
+- [ ] Typecheck/lint/unit/integration/E2E pass.
+- [ ] Production build succeeds.
+- [ ] Full homepage catalogue and search work.
+- [ ] Direct routes and refresh work.
+- [ ] Every visible available tool works end-to-end.
+- [ ] Planned/restricted tools are not misrepresented.
+- [ ] Mobile layouts tested.
+- [ ] File limits/errors tested.
+- [ ] Privacy disclosures match actual data flow.
+- [ ] Analytics payload reviewed.
+- [ ] Metadata/canonicals/sitemap verified.
+- [ ] Legal pages published.
+- [ ] HTTPS/deployment routing verified.
+- [ ] Rollback procedure documented.
