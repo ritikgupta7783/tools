@@ -36,7 +36,7 @@ function uploadLabel(onChange: (file?: File) => void) {
 }
 
 export function ImageCropper() {
-  const { file, url, error, setError, choose, clear } = useLocalImage()
+  const { file, error, setError, choose, clear } = useLocalImage()
   const [ratio, setRatio] = useState<Ratio>('free')
   const [selection, setSelection] = useState<Selection>({ x: 12, y: 12, width: 76, height: 76 })
   const [dragStart, setDragStart] = useState<Point | null>(null)
