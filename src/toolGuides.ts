@@ -6,6 +6,24 @@ export type ToolGuide = {
 }
 
 export const toolGuides: Record<string, ToolGuide> = {
+  'delete-pdf-pages': {
+    intro: 'Remove selected pages from a PDF and save a new copy. Page selection and PDF editing happen locally in your browser.',
+    steps: ['Choose a PDF file.', 'Enter page numbers or ranges, such as 2, 4-6.', 'Select Delete selected pages and download the new PDF.'],
+    tips: ['Page numbers start at 1, matching the order in the document.', 'At least one page must remain in the output.'],
+    faqs: [
+      { question: 'Can I delete several pages at once?', answer: 'Yes. Separate page numbers and ranges with commas, for example 1, 3-5, 8.' },
+      { question: 'Will my original PDF change?', answer: 'No. The tool creates a separate PDF and leaves your original file unchanged.' },
+    ],
+  },
+  'add-pdf-page-numbers': {
+    intro: 'Add centered page numbers at the bottom of every page in a PDF. Processing happens locally in your browser.',
+    steps: ['Choose a PDF file.', 'Enter the number to use on the first page.', 'Select Add page numbers and download the numbered PDF.'],
+    tips: ['Use a starting number of 1 for standard numbering.', 'The number is placed near the bottom edge of each page. Review the result if the source has footers or existing page numbers.'],
+    faqs: [
+      { question: 'Can I start numbering from a different number?', answer: 'Yes. Enter any whole number from 0 to 999999 as the starting number.' },
+      { question: 'Does this upload my PDF?', answer: 'No. The PDF is edited locally in your browser.' },
+    ],
+  },
   'html-formatter': {
     intro: 'Format HTML markup with consistent indentation using Prettier in your browser. Your source stays on your device.',
     steps: ['Paste HTML into the input editor.', 'Select Format HTML.', 'Copy the formatted markup or download it as an HTML file.'],
