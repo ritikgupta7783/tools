@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router'
 import { toolGuides } from '../toolGuides'
 import { catalogue } from '../catalogue'
@@ -11,6 +11,9 @@ export function ToolLayout({ title, description, children }: ToolLayoutProps) {
   const guide = toolGuides[slug]
   const category = catalogue.find(item => item.tools.some(tool => tool.slug === slug))
   const related = [...(category?.tools ?? []), ...catalogue.flatMap(item => item.tools)].filter((tool, index, all) => tool.status === 'available' && tool.slug !== slug && all.findIndex(candidate => candidate.slug === tool.slug) === index).slice(0, 4)
+  useLayoutEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+  }, [location.pathname])
   useEffect(() => {
     const path = window.location.pathname
     document.title = `${title} Online — Free, Private Tool | KeepToolkit`
