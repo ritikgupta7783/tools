@@ -154,3 +154,6 @@ Assign calendar dates after the first environment sprint reveals actual pace. Av
 
 
 - [x] Dedicated Passport Photo Studio with 35 × 45 mm, 2 × 2 inch and 30 × 40 mm photo presets, multiple copies, JPG/PNG output, and a browser-based end-to-end download test.
+
+
+- [x] Signature & Thumb Impression Studio: multi-file custom resizing, size targets, optional transparent signature cleanup, individual/ZIP downloads, and browser E2E coverage.
