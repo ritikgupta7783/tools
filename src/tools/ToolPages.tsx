@@ -1,9 +1,13 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
+import { toolGuides } from '../toolGuides'
 import { ArrowLeft, Copy, RotateCcw, Play, Pause, SkipForward } from 'lucide-react'
 
 type ToolLayoutProps = { title: string; description: string; children: ReactNode }
 export function ToolLayout({ title, description, children }: ToolLayoutProps) {
+  const location = useLocation()
+  const slug = location.pathname.split('/').filter(Boolean).at(-1) ?? ''
+  const guide = toolGuides[slug]
   useEffect(() => {
     const path = window.location.pathname
     const canonicalUrl = `${window.location.origin}${path}`
@@ -35,10 +39,10 @@ export function ToolLayout({ title, description, children }: ToolLayoutProps) {
     let schema = document.getElementById('tool-structured-data')
     if (!schema) { schema = document.createElement('script'); schema.id = 'tool-structured-data'; schema.setAttribute('type', 'application/ld+json'); document.head.appendChild(schema) }
     schema.textContent = JSON.stringify(structuredData)
-  }, [title, description])
+  }, [title, description, location.pathname])
   return <div className="tool-page-shell">
     <header className="topbar"><Link className="brand" to="/"><span className="brand-mark">k</span><span>keep<span>toolkit</span></span></Link><Link className="back-link" to="/"><ArrowLeft size={15} /> All tools</Link></header>
-    <main className="tool-main"><div className="tool-page-heading"><p className="eyebrow">KEEPTOOLKIT TOOL</p><h1>{title}</h1><p>{description}</p></div>{children}</main>
+    <main className="tool-main"><div className="tool-page-heading"><p className="eyebrow">KEEPTOOLKIT TOOL</p><h1>{title}</h1><p>{description}</p></div>{children}{guide && <article className="tool-guide"><h2>About {title}</h2><p>{guide.intro}</p><h2>How to use {title.toLowerCase()}</h2><ol>{guide.steps.map(step => <li key={step}>{step}</li>)}</ol><h2>Tips for better results</h2><ul>{guide.tips.map(tip => <li key={tip}>{tip}</li>)}</ul><h2>Frequently asked questions</h2><div className="tool-faqs">{guide.faqs.map(faq => <section key={faq.question}><h3>{faq.question}</h3><p>{faq.answer}</p></section>)}</div></article>}</main>
     <footer className="tool-page-footer"><span>KeepToolkit</span><span>Your files and text stay in this browser.</span></footer>
   </div>
 }
