@@ -417,3 +417,11 @@ test('PDF redaction renders pages and requires a mark before export', async ({ p
   await page.getByRole('button', { name: 'Export redacted PDF' }).click()
   await expect(page.getByRole('alert')).toContainText('Draw at least one redaction area')
 })
+
+
+test('video compressor page explains its supported browser output and SEO guide', async ({ page }) => {
+  await page.goto('/tools/video-compressor')
+  await expect(page.getByRole('heading', { level: 1, name: 'Video Compressor' })).toBeVisible()
+  await expect(page.getByText(/exports WebM only/i)).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Frequently asked questions' })).toBeVisible()
+})
