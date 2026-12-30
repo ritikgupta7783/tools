@@ -327,3 +327,24 @@ test('passport photo studio creates a standard multi-copy print sheet', async ({
   expect(bytes.subarray(0, 3).toString('hex')).toBe('ffd8ff')
   await expect(page.getByText(/individual photo 600 × 600 px/)).toBeVisible()
 })
+
+
+test('signature studio exports a cleaned transparent PNG', async ({ page }) => {
+  await page.goto('/tools/signature-thumb-studio')
+  await expect(page.getByRole('heading', { level: 1, name: 'Signature & Thumb Impression Studio' })).toBeVisible()
+  await page.locator('input[type="file"]').setInputFiles({ name: 'signature.png', mimeType: 'image/png', buffer: tinyPng })
+  await expect(page.getByText('signature.png')).toBeVisible()
+  await page.getByLabel('Remove light paper background and export transparent PNG').check()
+  await page.getByRole('button', { name: 'Prepare this image' }).click()
+  await expect(page.getByText(/\d+(\.\d+)? KB · \d+ × \d+px/)).toBeVisible()
+  const downloadPromise = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Download', exact: true }).click()
+  const download = await downloadPromise
+  expect(download.suggestedFilename()).toContain('.png')
+  const stream = await download.createReadStream()
+  if (!stream) throw new Error('Browser did not provide the signature download stream.')
+  const chunks: Buffer[] = []
+  for await (const chunk of stream) chunks.push(Buffer.from(chunk))
+  const bytes = Buffer.concat(chunks)
+  expect(bytes.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a')
+})
