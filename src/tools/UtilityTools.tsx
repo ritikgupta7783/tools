@@ -220,13 +220,13 @@ export function UuidGenerator() {
     setCopied(false)
   }
   const copy = async () => {
-    try { await navigator.clipboard.writeText(uuids.join('\\n')); setCopied(true) } catch { setCopied(false) }
+    try { await navigator.clipboard.writeText(uuids.join('\n')); setCopied(true) } catch { setCopied(false) }
   }
   return <ToolLayout title="UUID Generator" description="Generate random version 4 UUID identifiers in your browser.">
     <section className="tool-panel calc-panel">
       <label className="calc-field">Number of UUIDs: {count}<input type="range" min="1" max="100" value={count} onChange={event => setCount(Number(event.target.value))} /></label>
       <button className="primary-button" type="button" onClick={generate}>Generate UUIDs</button>
-      {uuids.length > 0 && <div className="output-section"><div className="panel-toolbar"><span>{uuids.length} UUID{uuids.length === 1 ? '' : 's'}</span><button className="text-button" type="button" onClick={copy}>{copied ? 'Copied' : 'Copy all'}</button></div><pre className="json-output uuid-output">{uuids.join('\\n')}</pre></div>}
+      {uuids.length > 0 && <div className="output-section"><div className="panel-toolbar"><span>{uuids.length} UUID{uuids.length === 1 ? '' : 's'}</span><button className="text-button" type="button" onClick={copy}>{copied ? 'Copied' : 'Copy all'}</button></div><pre className="json-output uuid-output">{uuids.join('\n')}</pre></div>}
     </section>
     <p className="privacy-note">UUIDs use cryptographically secure browser randomness. Version 4 UUIDs are identifiers, not authentication secrets.</p>
   </ToolLayout>
