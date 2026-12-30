@@ -1,38 +1,44 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowRight, Search, X, FileText, Image, Type, Code2, Calculator, Clock3, QrCode, Clapperboard, ShieldCheck, Command } from 'lucide-react'
+import { Search, X, FileText, Image, Type, Code2, Calculator, Clock3, QrCode, Clapperboard, ShieldCheck, Command } from 'lucide-react'
 import { catalogue, type Tool, type ToolCategory } from './catalogue'
 
 const icons = { FileText, Image, Type, Code2, Calculator, Clock3, QrCode, Clapperboard }
 
-function matches(tool: Tool, category: string, query: string) {
-  const haystack = [tool.name, tool.description, category, ...tool.aliases].join(' ').toLowerCase()
-  return haystack.includes(query.toLowerCase().trim())
-}
+const searchableCatalogue = catalogue.map(category => ({
+  ...category,
+  searchableTools: category.tools.map(tool => ({
+    tool,
+    searchText: [tool.name, tool.description, category.name, ...tool.aliases].join(' ').toLocaleLowerCase(),
+  })),
+}))
 
 function ToolCard({ tool }: { tool: Tool }) {
   return (
-    <article className="tool-card" aria-label={tool.name}>
-      <span className="tool-card-copy">
-        <span className="tool-name">{tool.name}</span>
-        <span className="tool-description">{tool.description}</span>
+    <article className="tool-card">
+      <div className="tool-card-copy">
+        <h3 className="tool-name">{tool.name}</h3>
+        <p className="tool-description">{tool.description}</p>
+      </div>
+      <span className={`status status-${tool.status}`}>
+        {tool.status === 'restricted' ? 'Restricted' : 'Coming soon'}
       </span>
-      <span className="tool-arrow" aria-hidden="true"><ArrowRight size={16} /></span>
-      {tool.status === 'restricted' && <span className="status">Restricted</span>}
-      {tool.status === 'planned' && <span className="status">Coming soon</span>}
     </article>
   )
 }
 
-function CategorySection({ category, query }: { category: ToolCategory; query: string }) {
+function CategorySection({ category, tools }: { category: ToolCategory; tools: Tool[] }) {
   const Icon = icons[category.icon as keyof typeof icons]
-  const tools = category.tools.filter(tool => !query || matches(tool, category.name, query))
   if (!tools.length) return null
+
   return (
-    <section className="category-section">
+    <section className="category-section" aria-labelledby={`category-${category.name}`}>
       <div className="category-heading">
-        <div className="category-icon"><Icon size={19} strokeWidth={1.8} /></div>
-        <div><h2>{category.name}</h2><p>{category.description}</p></div>
-        <span className="category-count">{tools.length} tools</span>
+        <div className="category-icon" aria-hidden="true"><Icon size={18} strokeWidth={1.8} /></div>
+        <div className="category-title">
+          <h2 id={`category-${category.name}`}>{category.name}</h2>
+          <p>{category.description}</p>
+        </div>
+        <span className="category-count">{tools.length}</span>
       </div>
       <div className="tool-grid">{tools.map(tool => <ToolCard key={tool.slug} tool={tool} />)}</div>
     </section>
@@ -42,7 +48,17 @@ function CategorySection({ category, query }: { category: ToolCategory; query: s
 export default function App() {
   const [query, setQuery] = useState('')
   const inputRef = useRef<HTMLInputElement>(null)
-  const visibleCount = useMemo(() => catalogue.reduce((total, category) => total + category.tools.filter(tool => !query || matches(tool, category.name, query)).length, 0), [query])
+  const normalizedQuery = query.trim().toLocaleLowerCase()
+
+  const visibleCategories = useMemo(() => searchableCatalogue.map(category => ({
+    category,
+    tools: category.searchableTools
+      .filter(item => !normalizedQuery || item.searchText.includes(normalizedQuery))
+      .map(item => item.tool),
+  })).filter(item => item.tools.length), [normalizedQuery])
+
+  const visibleCount = visibleCategories.reduce((total, item) => total + item.tools.length, 0)
+  const totalCount = catalogue.reduce((total, category) => total + category.tools.length, 0)
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -50,42 +66,68 @@ export default function App() {
         event.preventDefault()
         inputRef.current?.focus()
       }
-      if (event.key === 'Escape') setQuery('')
+      if (event.key === 'Escape' && query) setQuery('')
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [])
+  }, [query])
 
   return (
     <div className="app-shell">
       <header className="topbar">
-        <a className="brand" href="/" aria-label="KeepToolkit home"><span className="brand-mark">k</span><span>keep<span>toolkit</span></span></a>
-        <div className="topbar-note"><ShieldCheck size={15} /> Simple tools. Private by design.</div>
+        <a className="brand" href="/" aria-label="KeepToolkit home">
+          <span className="brand-mark" aria-hidden="true">k</span>
+          <span>keep<span>toolkit</span></span>
+        </a>
+        <div className="topbar-note"><ShieldCheck size={15} aria-hidden="true" /> Private by design</div>
       </header>
 
       <main>
-        <section className="intro">
-          <div className="eyebrow"><span className="eyebrow-dot" /> YOUR EVERYDAY DIGITAL TOOLKIT</div>
-          <h1>Get things done.<br /><span>Keep it simple.</span></h1>
-          <p className="intro-copy">Useful online tools for the little tasks that make up your day.</p>
-          <div className="search-wrap">
-            <Search size={20} className="search-icon" />
-            <input ref={inputRef} value={query} onChange={event => setQuery(event.target.value)} placeholder="What do you need to do?" aria-label="Search tools" />
-            {query ? <button className="clear-search" onClick={() => setQuery('')} aria-label="Clear search"><X size={17} /></button> : <kbd><Command size={12} /> K</kbd>}
-          </div>
-          <div className="search-meta">{query ? <>{visibleCount} matching {visibleCount === 1 ? 'tool' : 'tools'} <button onClick={() => setQuery('')}>Clear search</button></> : <><span>Browse all tools</span><span className="meta-separator">·</span><span>{visibleCount} tools across {catalogue.length} categories</span></>}</div>
+        <section className="intro" aria-labelledby="page-title">
+          <p className="eyebrow"><span className="eyebrow-dot" /> YOUR EVERYDAY DIGITAL TOOLKIT</p>
+          <h1 id="page-title">Useful tools.<br /><span>Simply done.</span></h1>
+          <p className="intro-copy">Small tools for everyday tasks. No fuss.</p>
+          <label className="search-wrap">
+            <Search size={19} className="search-icon" aria-hidden="true" />
+            <input
+              ref={inputRef}
+              value={query}
+              onChange={event => setQuery(event.target.value)}
+              placeholder="Search for a tool..."
+              aria-label="Search tools"
+              type="search"
+              autoComplete="off"
+              spellCheck={false}
+            />
+            {query ? (
+              <button className="clear-search" type="button" onClick={() => setQuery('')} aria-label="Clear search"><X size={17} /></button>
+            ) : (
+              <kbd aria-label="Keyboard shortcut Control K"><Command size={12} aria-hidden="true" /> K</kbd>
+            )}
+          </label>
+          <p className="search-meta" aria-live="polite">
+            {query ? <>{visibleCount} {visibleCount === 1 ? 'tool' : 'tools'} found <button type="button" onClick={() => setQuery('')}>Clear</button></> : <>{totalCount} tools <span>·</span> {catalogue.length} categories</>}
+          </p>
         </section>
 
         <div className="catalogue">
-          {catalogue.map(category => <CategorySection key={category.name} category={category} query={query} />)}
-          {visibleCount === 0 && <div className="empty-state"><Search size={24} /><h2>No tools found</h2><p>Try another word, or search for what you want to accomplish.</p><button onClick={() => setQuery('')}>Show all tools</button></div>}
+          {visibleCategories.map(({ category, tools }) => (
+            <CategorySection key={category.name} category={category} tools={tools} />
+          ))}
+          {visibleCount === 0 && (
+            <div className="empty-state">
+              <Search size={22} aria-hidden="true" />
+              <h2>No tools found</h2>
+              <p>Try a different search.</p>
+              <button type="button" onClick={() => setQuery('')}>Show all tools</button>
+            </div>
+          )}
         </div>
       </main>
 
       <footer className="footer">
-        <div className="footer-brand"><span className="brand-mark">k</span><strong>keeptoolkit</strong><span>Useful tools. Less effort.</span></div>
-        <p>Built to make everyday digital tasks a little easier.</p>
-        <div className="footer-bottom"><span>© {new Date().getFullYear()} KeepToolkit</span><span>More useful tools, coming soon.</span></div>
+        <div className="footer-brand"><span className="brand-mark" aria-hidden="true">k</span><strong>keeptoolkit</strong><span>Useful tools. Less effort.</span></div>
+        <div className="footer-bottom"><span>© {new Date().getFullYear()} KeepToolkit</span><span>Made for everyday tasks.</span></div>
       </footer>
     </div>
   )
