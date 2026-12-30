@@ -11,6 +11,6 @@ export function validateMetadataImage(file) {
 }
 
 export function metadataOutputFilename(filename, extension) {
-  const base = String(filename || 'image').replace(/\\.[^.]+$/, '').replace(/[^a-z0-9_-]+/gi, '-').replace(/^-+|-+$/g, '').slice(0, 80) || 'image'
+  const base = String(filename || 'image').replace(/\.[^.]+$/, '').replace(/[^a-z0-9_-]+/gi, '-').replace(/^-+|-+$/g, '').slice(0, 80) || 'image'
   return base + '-metadata-removed.' + extension
 }
