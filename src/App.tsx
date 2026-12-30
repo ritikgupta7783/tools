@@ -11,7 +11,7 @@ function matches(tool: Tool, category: string, query: string) {
 
 function ToolCard({ tool }: { tool: Tool }) {
   return (
-    <a className="tool-card" href={tool.status === 'restricted' ? undefined : `/tools/${tool.slug}`} aria-disabled="true" onClick={event => event.preventDefault()}>
+    <article className="tool-card" aria-label={tool.name}>
       <span className="tool-card-copy">
         <span className="tool-name">{tool.name}</span>
         <span className="tool-description">{tool.description}</span>
@@ -19,7 +19,7 @@ function ToolCard({ tool }: { tool: Tool }) {
       <span className="tool-arrow" aria-hidden="true"><ArrowRight size={16} /></span>
       {tool.status === 'restricted' && <span className="status">Restricted</span>}
       {tool.status === 'planned' && <span className="status">Coming soon</span>}
-    </a>
+    </article>
   )
 }
 
