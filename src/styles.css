@@ -451,3 +451,9 @@ kbd { display: flex; align-items: center; gap: 3px; padding: 4px 6px; border: 1p
 .tool-description { font-size: 11px; }
 .category-heading p, .status { font-size: 11px; }
 .search-meta { font-size: 12px; }
+
+.breadcrumbs { width: min(100% - 40px, 760px); margin: 18px auto 0; color: #555; font-size: 12px; }
+.breadcrumbs ol { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.breadcrumbs li + li::before { content: '/'; margin-right: 8px; color: #888; }
+.breadcrumbs a { text-decoration: underline; text-underline-offset: 3px; }
+.breadcrumbs [aria-current="page"] { color: #333; }
