@@ -86,8 +86,9 @@ export function ImageCropper() {
     const image = imageRef.current
     if (!file || !image || selection.width < 1 || selection.height < 1) { setError('Drag over the image to select a crop area first.'); return }
     setBusy(true); setError(''); resetOutput()
+    let bitmap: ImageBitmap | undefined
     try {
-      const bitmap = await createImageBitmap(file)
+      bitmap = await createImageBitmap(file)
       const sx = Math.round(selection.x / 100 * bitmap.width)
       const sy = Math.round(selection.y / 100 * bitmap.height)
       const sw = Math.max(1, Math.min(bitmap.width - sx, Math.round(selection.width / 100 * bitmap.width)))
@@ -98,12 +99,11 @@ export function ImageCropper() {
       if (!context) throw new Error('Canvas processing is unavailable.')
       if (format === 'image/jpeg') { context.fillStyle = '#fff'; context.fillRect(0, 0, sw, sh) }
       context.drawImage(bitmap, sx, sy, Math.min(sw, bitmap.width - sx), Math.min(sh, bitmap.height - sy), 0, 0, sw, sh)
-      bitmap.close()
       const blob = await encode(canvas, format)
       setResult(blob); setResultUrl(URL.createObjectURL(blob))
       if (count < copies) setError(`This layout fits ${count} copies on the selected sheet; the requested ${copies} will not all fit.`)
     } catch (err) { setError(err instanceof Error ? err.message : 'Could not crop this image.') }
-    finally { setBusy(false) }
+    finally { bitmap?.close(); setBusy(false) }
   }
   return <ToolLayout title="Image Cropper" description="Crop JPG, PNG and WebP images online. Select a freeform area or use common aspect ratios, then download the cropped image privately in your browser.">
     <section className="tool-panel image-tool-panel">
@@ -137,11 +137,11 @@ export function PassportPhotoSheet() {
   const [result, setResult] = useState<Blob | null>(null)
   const [resultUrl, setResultUrl] = useState('')
   useEffect(() => () => { if (resultUrl) URL.revokeObjectURL(resultUrl) }, [resultUrl])
+  const resetSheet = () => { if (resultUrl) URL.revokeObjectURL(resultUrl); setResult(null); setResultUrl('') }
   const makeSheet = async () => {
     if (!file) return
     setBusy(true); setError('')
-    if (resultUrl) URL.revokeObjectURL(resultUrl)
-    setResult(null); setResultUrl('')
+    resetSheet()
     let bitmap: ImageBitmap | undefined
     try {
       bitmap = await createImageBitmap(file)
@@ -185,10 +185,10 @@ export function PassportPhotoSheet() {
       {file && <>
         <div className="image-tool-file"><div><strong>{file.name}</strong><span>{fmt(file.size)} · Original photo</span></div><button className="text-button" type="button" onClick={() => { clear(); setResult(null); if (resultUrl) URL.revokeObjectURL(resultUrl); setResultUrl('') }}>Remove</button></div>
         <div className="sheet-controls">
-          <label>Paper size<select value={paper} onChange={event => setPaper(event.target.value as typeof paper)}><option value="4x6">4 × 6 inch photo paper</option><option value="a4">A4 paper</option></select></label>
-          <label>Photo size<select value={photo} onChange={event => setPhoto(event.target.value as typeof photo)}><option value="35x45">35 × 45 mm</option><option value="2x2">2 × 2 inch</option></select></label>
-          <label>Number of copies<input type="number" min="1" max="40" value={copies} onChange={event => setCopies(Math.max(1, Math.min(40, Number(event.target.value) || 1)))}/></label>
-          <label>Gap (mm)<input type="number" min="0" max="10" value={gapMm} onChange={event => setGapMm(Math.max(0, Math.min(10, Number(event.target.value) || 0)))}/></label>
+          <label>Paper size<select value={paper} onChange={event => { setPaper(event.target.value as typeof paper); resetSheet() }}><option value="4x6">4 × 6 inch photo paper</option><option value="a4">A4 paper</option></select></label>
+          <label>Photo size<select value={photo} onChange={event => { setPhoto(event.target.value as typeof photo); resetSheet() }}><option value="35x45">35 × 45 mm</option><option value="2x2">2 × 2 inch</option></select></label>
+          <label>Number of copies<input type="number" min="1" max="40" value={copies} onChange={event => { setCopies(Math.max(1, Math.min(40, Number(event.target.value) || 1))); resetSheet() }}/></label>
+          <label>Gap (mm)<input type="number" min="0" max="10" value={gapMm} onChange={event => { setGapMm(Math.max(0, Math.min(10, Number(event.target.value) || 0))); resetSheet() }}/></label>
         </div>
         <button className="primary-button pdf-submit" type="button" disabled={busy} onClick={() => void makeSheet()}>{busy ? 'Creating sheet…' : 'Create print sheet'} <Printer size={15}/></button>
       </>}
