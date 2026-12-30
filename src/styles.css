@@ -281,3 +281,26 @@ kbd { display: flex; align-items: center; gap: 3px; padding: 4px 6px; border: 1p
 .signature-threshold input { width: 100%; accent-color: #333; }
 .signature-threshold span { color: #888; font-size: 9px; }
 .prep-card .format-select select:disabled { opacity: .65; cursor: not-allowed; }
+
+
+/* Image cropper and passport photo print sheet */
+.crop-stage { position: relative; width: 100%; overflow: hidden; border: 1px solid #e6e6e6; border-radius: 7px; background: repeating-conic-gradient(#f4f4f4 0% 25%, #fff 0% 50%) 50% / 16px 16px; cursor: crosshair; touch-action: none; user-select: none; }
+.crop-stage > img { display: block; width: 100%; height: auto; max-height: 560px; object-fit: contain; pointer-events: none; }
+.crop-selection { position: absolute; border: 2px solid #fff; outline: 1px solid #222; background: rgb(0 0 0 / 13%); pointer-events: none; }
+.crop-selection span { position: absolute; top: 4px; left: 5px; padding: 3px 5px; border-radius: 3px; color: #fff; background: rgb(0 0 0 / 70%); font-size: 9px; }
+.crop-hint { position: absolute; right: 8px; bottom: 8px; padding: 5px 7px; border-radius: 4px; color: #fff; background: #222; font-size: 9px; }
+.crop-help { margin: 0; color: #888; font-size: 10px; line-height: 1.6; }
+.crop-result-preview { display: block; max-width: 100%; max-height: 320px; object-fit: contain; border: 1px solid #eee; border-radius: 5px; background: #fafafa; }
+.sheet-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.sheet-controls label { display: flex; flex-direction: column; gap: 6px; color: #666; font-size: 10px; font-weight: 600; }
+.sheet-controls input, .sheet-controls select { width: 100%; min-height: 36px; padding: 0 9px; border: 1px solid #e5e5e5; border-radius: 5px; color: #333; background: #fff; font-size: 11px; }
+.sheet-result-preview { display: block; width: 100%; max-height: 520px; object-fit: contain; border: 1px solid #eee; border-radius: 5px; background: #fafafa; }
+.related-tools { width: min(100% - 48px, 900px); margin: 0 auto 32px; padding-top: 20px; border-top: 1px solid #ededed; }
+.related-tools h2 { margin: 0 0 12px; color: #333; font-size: 14px; font-weight: 650; }
+.related-tools > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 9px; }
+.related-tools > div a { display: flex; flex-direction: column; gap: 5px; padding: 11px; border: 1px solid #ededed; border-radius: 6px; }
+.related-tools > div a:hover { border-color: #bbb; }
+.related-tools strong { color: #333; font-size: 11px; }
+.related-tools span { color: #888; font-size: 9px; line-height: 1.5; }
+.related-tools .all-tools-link { display: inline-block; margin-top: 12px; color: #555; font-size: 10px; text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 560px) { .sheet-controls { grid-template-columns: 1fr; } .related-tools { width: calc(100% - 32px); } }
