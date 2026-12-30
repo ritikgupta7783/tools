@@ -1,0 +1,130 @@
+import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { ArrowLeft, Copy, Check, RotateCcw, Play, Pause, SkipForward } from 'lucide-react'
+
+type ToolLayoutProps = { title: string; description: string; children: React.ReactNode }
+export function ToolLayout({ title, description, children }: ToolLayoutProps) {
+  return <div className="tool-page-shell">
+    <header className="topbar"><Link className="brand" to="/"><span className="brand-mark">k</span><span>keep<span>toolkit</span></span></Link><Link className="back-link" to="/"><ArrowLeft size={15} /> All tools</Link></header>
+    <main className="tool-main"><div className="tool-page-heading"><p className="eyebrow">KEEPTOOLKIT TOOL</p><h1>{title}</h1><p>{description}</p></div>{children}</main>
+    <footer className="tool-page-footer"><span>KeepToolkit</span><span>Your files and text stay in this browser.</span></footer>
+  </div>
+}
+function CopyButton({ value }: { value: string }) {
+  const [copied, setCopied] = useState(false)
+  const timeout = useRef<number | undefined>(undefined)
+  useEffect(() => () => window.clearTimeout(timeout.current), [])
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(value)
+      setCopied(true)
+      window.clearTimeout(timeout.current)
+      timeout.current = window.setTimeout(() => setCopied(false), 1600)
+    } catch { setCopied(false) }
+  }
+  return <button className="secondary-button" type="button" onClick={copy} disabled={!value}><Copy size={14} />{copied ? 'Copied' : 'Copy'}</button>
+}
+
+export function WordCounter() {
+  const [text, setText] = useState('')
+  const words = text.trim() ? text.trim().split(/\s+/u).length : 0
+  const characters = [...text].length
+  const noSpaces = [...text.replace(/\s/gu, '')].length
+  const sentences = text.trim() ? (text.match(/[^.!?]+[.!?]+|[^.!?]+$/gu) ?? []).filter(part => part.trim()).length : 0
+  const paragraphs = text.trim() ? text.trim().split(/\n\s*\n/u).filter(Boolean).length : 0
+  return <ToolLayout title="Word Counter" description="Count words, characters and paragraphs as you type.">
+    <section className="tool-panel">
+      <div className="panel-toolbar"><span>YOUR TEXT</span><button className="text-button" type="button" onClick={() => setText('')}>Clear text</button></div>
+      <textarea className="tool-textarea" value={text} onChange={event => setText(event.target.value)} placeholder="Start typing or paste your text here..." spellCheck />
+      <div className="stats-grid">{[['Words',words],['Characters',characters],['Without spaces',noSpaces],['Sentences',sentences],['Paragraphs',paragraphs]].map(([label,value])=><div className="stat" key={label}><strong>{value}</strong><span>{label}</span></div>)}</div>
+    </section>
+    <p className="privacy-note">Your text is counted locally and is not uploaded.</p>
+  </ToolLayout>
+}
+
+export function JsonFormatter() {
+  const [input, setInput] = useState('') 
+  const [output, setOutput] = useState('')
+  const [error, setError] = useState('')
+  const [indent, setIndent] = useState('2')
+  const format = () => {
+    try {
+      const parsed: unknown = JSON.parse(input)
+      setOutput(JSON.stringify(parsed, null, Number(indent)))
+      setError('')
+    } catch (err) {
+      setOutput('')
+      setError(err instanceof Error ? err.message : 'Invalid JSON')
+    }
+  }
+  const minify = () => {
+    try { setOutput(JSON.stringify(JSON.parse(input))); setError('') }
+    catch (err) { setOutput(''); setError(err instanceof Error ? err.message : 'Invalid JSON') }
+  }
+  return <ToolLayout title="JSON Formatter" description="Format, minify and validate JSON directly in your browser.">
+    <section className="tool-panel">
+      <div className="panel-toolbar"><label htmlFor="json-input">INPUT JSON</label><button className="text-button" type="button" onClick={() => {setInput('');setOutput('');setError('')}}>Clear</button></div>
+      <textarea id="json-input" className="tool-textarea code-textarea" value={input} onChange={event => {setInput(event.target.value);setError('')}} placeholder={'Paste JSON here...\n\n{"hello":"world"}'} spellCheck={false} />
+      <div className="tool-actions"><label className="indent-control">Indent <select value={indent} onChange={event => setIndent(event.target.value)}><option value="2">2 spaces</option><option value="4">4 spaces</option><option value="1">1 space</option></select></label><button className="primary-button" type="button" onClick={format}>Format JSON</button><button className="secondary-button" type="button" onClick={minify}>Minify</button></div>
+      {error && <p className="tool-error" role="alert">Invalid JSON: {error}</p>}
+      {output && <div className="output-section"><div className="panel-toolbar"><span>OUTPUT</span><CopyButton value={output} /></div><pre className="json-output">{output}</pre></div>}
+    </section>
+    <p className="privacy-note">Validation and formatting happen locally. Your JSON is not sent to a server.</p>
+  </ToolLayout>
+}
+
+export function TextCaseConverter() {
+  const [input, setInput] = useState('')
+  const [mode, setMode] = useState<'upper'|'lower'|'title'|'sentence'>('upper')
+  const output = mode === 'upper' ? input.toLocaleUpperCase() : mode === 'lower' ? input.toLocaleLowerCase() : mode === 'title' ? input.toLocaleLowerCase().replace(/(^|\s)\p{L}/gu, match => match.toLocaleUpperCase()) : input.toLocaleLowerCase().replace(/(^\s*\p{L}|[.!?]\s+\p{L})/gu, match => match.toLocaleUpperCase())
+  return <ToolLayout title="Text Case Converter" description="Change text to uppercase, lowercase, title case or sentence case.">
+    <section className="tool-panel">
+      <div className="panel-toolbar"><span>YOUR TEXT</span><button className="text-button" type="button" onClick={() => setInput('')}>Clear</button></div>
+      <textarea className="tool-textarea" value={input} onChange={event => setInput(event.target.value)} placeholder="Type or paste text here..." />
+      <div className="case-options">{(['upper','lower','title','sentence'] as const).map(item=><button type="button" key={item} className={mode===item?'case-option active':'case-option'} onClick={()=>setMode(item)}>{({upper:'UPPERCASE',lower:'lowercase',title:'Title Case',sentence:'Sentence case'})[item]}</button>)}</div>
+      <div className="output-section"><div className="panel-toolbar"><span>RESULT</span><CopyButton value={output} /></div><div className="case-output">{output || 'Your converted text will appear here.'}</div></div>
+    </section>
+    <p className="privacy-note">Text conversion runs locally in your browser.</p>
+  </ToolLayout>
+}
+
+const WORK_MS = 25 * 60 * 1000
+const BREAK_MS = 5 * 60 * 1000
+function timeLabel(ms: number) {
+  const total = Math.max(0, Math.ceil(ms / 1000))
+  return `${String(Math.floor(total/60)).padStart(2,'0')}:${String(total%60).padStart(2,'0')}`
+}
+export function PomodoroTimer() {
+  const [phase, setPhase] = useState<'focus'|'break'>('focus')
+  const [remaining, setRemaining] = useState(WORK_MS)
+  const [running, setRunning] = useState(false)
+  const [completed, setCompleted] = useState(0)
+  const deadline = useRef(0)
+  const duration = phase === 'focus' ? WORK_MS : BREAK_MS
+  useEffect(() => {
+    if (!running) return
+    deadline.current = performance.now() + remaining
+    const interval = window.setInterval(() => {
+      const next = Math.max(0, deadline.current - performance.now())
+      setRemaining(next)
+      if (next <= 0) {
+        window.clearInterval(interval)
+        setRunning(false)
+        if (phase === 'focus') setCompleted(value => value + 1)
+      }
+    }, 200)
+    return () => window.clearInterval(interval)
+  }, [running, phase])
+  const reset = () => { setRunning(false); setRemaining(duration) }
+  const switchPhase = () => { setRunning(false); const next = phase === 'focus' ? 'break' : 'focus'; setPhase(next); setRemaining(next === 'focus' ? WORK_MS : BREAK_MS) }
+  const progress = 1 - remaining / duration
+  return <ToolLayout title="Pomodoro Timer" description="Focus for 25 minutes, then take a short break.">
+    <section className="timer-panel">
+      <div className="timer-tabs"><button type="button" className={phase==='focus'?'active':''} onClick={()=>{setPhase('focus');setRemaining(WORK_MS);setRunning(false)}}>Focus</button><button type="button" className={phase==='break'?'active':''} onClick={()=>{setPhase('break');setRemaining(BREAK_MS);setRunning(false)}}>Short break</button></div>
+      <div className="timer-face"><svg viewBox="0 0 220 220" aria-hidden="true"><circle cx="110" cy="110" r="96" className="timer-track"/><circle cx="110" cy="110" r="96" className="timer-progress" style={{strokeDashoffset: 603*(1-progress)}}/></svg><div className="timer-value"><strong>{timeLabel(remaining)}</strong><span>{running ? 'STAY FOCUSED' : phase === 'focus' ? 'READY TO FOCUS?' : 'TAKE A BREATH'}</span></div></div>
+      <div className="timer-controls"><button type="button" className="primary-button timer-start" onClick={()=>setRunning(value=>!value)}>{running?<Pause size={17}/>:<Play size={17}/>} {running?'Pause':'Start'}</button><button type="button" className="secondary-button" onClick={reset}><RotateCcw size={15}/> Reset</button><button type="button" className="secondary-button" onClick={switchPhase}><SkipForward size={15}/> Skip</button></div>
+      <p className="timer-completed">{completed} focus {completed===1?'session':'sessions'} completed</p>
+    </section>
+    <p className="privacy-note">The timer stays in this tab. Your browser may pause timers in background tabs.</p>
+  </ToolLayout>
+}
