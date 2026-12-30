@@ -15,6 +15,7 @@ try {
     server.ssrLoadModule('/src/toolGuides.ts'),
   ])
   const template = await readFile(path.join(dist, 'index.html'), 'utf8')
+  if (!template.includes('<div id="root"></div>')) throw new Error('The production HTML template is missing the expected React root.')
   const tools = catalogue.flatMap(category => category.tools.filter(tool => tool.status === 'available'))
   const pages = [
     { path: '/', title: 'Free Online Tools for PDF, Images, Text & More | KeepToolkit', description: 'Use free online PDF, image, text and developer tools. Merge PDFs, resize and compress images, format JSON and more. Private browser-based processing with no sign-up.' },
@@ -24,10 +25,19 @@ try {
       description: `${tool.description} Use this free KeepToolkit tool in your browser. No sign-up required.`,
     })),
   ]
-  const siteUrl = process.env.SITE_URL?.replace(/\/$/u, '')
+  const configuredSiteUrl = process.env.SITE_URL?.replace(/\/$/u, '')
+  if (configuredSiteUrl) {
+    const parsedSiteUrl = new URL(configuredSiteUrl)
+    if (parsedSiteUrl.protocol !== 'https:' || parsedSiteUrl.pathname !== '/' || parsedSiteUrl.search || parsedSiteUrl.hash) {
+      throw new Error('SITE_URL must be the HTTPS origin of the production domain, without a path, query or hash.')
+    }
+  }
+  const siteUrl = configuredSiteUrl
   const escapeHtml = value => String(value).replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
   for (const page of pages) {
     const markup = await renderPath(page.path)
+    if (!markup.includes('<h1')) throw new Error(`Prerendered page ${page.path} is missing its main heading.`)
+    if (page.path !== '/' && !markup.includes('Frequently asked questions')) throw new Error(`Prerendered tool page ${page.path} is missing its unique guide and FAQs.`)
     const canonical = siteUrl ? `<link rel="canonical" href="${siteUrl}${page.path}" />` : ''
     const slug = page.path.split('/').at(-1)
     const guide = slug ? toolGuides[slug] : undefined
