@@ -147,3 +147,7 @@ Quality gates: typecheck, lint, unit tests, production build, Playwright smoke t
 Use static hosting initially (Cloudflare Pages, Netlify or equivalent), after checking current plan limits, pricing and build compatibility. Configure HTTPS, prerender/route behavior, cache headers, preview deployments and build checks.
 
 Commit .env.example with safe placeholders only. Never commit secrets. Vite-exposed variables are bundled into client code; never place private API keys in VITE_ variables.
+
+
+## Image OCR
+Image OCR is lazy-loaded on its own route and uses Tesseract.js in the browser. The selected language traineddata is fetched from a public CDN on first use; image files are not uploaded. Keep OCR out of the initial application bundle. The MVP caps source images at 20 MB and 25 million pixels. PDF OCR remains a separate follow-on feature because it needs page rendering, page-level progress, and a searchable-PDF export strategy.
