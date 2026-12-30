@@ -86,7 +86,7 @@ export function BulkImageTools() {
   }
   const downloadZip = async () => {
     const zip = new JSZip()
-    outputs.forEach(output => zip.file(output.name, output.blob))
+    outputs.forEach((output, index) => zip.file(String(index + 1).padStart(2, '0') + '-' + output.name, output.blob))
     const blob = await zip.generateAsync({ type: 'blob' })
     downloadBlob(blob, 'keeptoolkit-images.zip')
   }
@@ -124,7 +124,7 @@ export function ImageFormatConverter() {
     } catch (reason) { setError(reason instanceof Error ? reason.message : 'Conversion failed.'); setOutputs(done) }
     finally { setBusy(false); setProgress('') }
   }
-  const downloadZip = async () => { const zip = new JSZip(); outputs.forEach(output => zip.file(output.name, output.blob)); downloadBlob(await zip.generateAsync({ type: 'blob' }), 'keeptoolkit-converted-images.zip') }
+  const downloadZip = async () => { const zip = new JSZip(); outputs.forEach((output, index) => zip.file(String(index + 1).padStart(2, '0') + '-' + output.name, output.blob)); downloadBlob(await zip.generateAsync({ type: 'blob' }), 'keeptoolkit-converted-images.zip') }
   return <ToolLayout title="JPG, PNG & WebP Converter" description="Convert one or multiple JPG, PNG and WebP images to a chosen format in your browser.">
     <section className="tool-panel image-tool-panel">
       <BatchUpload onFiles={files => { add(files); setOutputs([]) }} disabled={busy}/>
