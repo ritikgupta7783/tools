@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { PDFDocument } from 'pdf-lib'
+import * as pdfjsLib from 'pdfjs-dist'
+import pdfWorker from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
+pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorker
 import { ArrowDownToLine, ArrowUp, FilePlus2, Files, Trash2 } from 'lucide-react'
 import { ToolLayout } from './ToolPages'
 import { downloadBlob, MAX_PDF_FILES, readPdfPageCount, safeFilename, validatePdf } from './pdfUtils'
@@ -54,9 +57,47 @@ function FilePicker({ onFiles, multiple = true, busy }: { onFiles: (files: FileL
   </label>
 }
 
+
+function PdfThumbnail({ file, label }: { file: File; label: string }) {
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const [failed, setFailed] = useState(false)
+  useEffect(() => {
+    let cancelled = false
+    let loadingTask: ReturnType<typeof pdfjsLib.getDocument> | undefined
+    let renderTask: ReturnType<NonNullable<Awaited<ReturnType<ReturnType<typeof pdfjsLib.getDocument>['promise']>>['getPage']>['render']> | undefined
+    const render = async () => {
+      try {
+        loadingTask = pdfjsLib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) })
+        const pdf = await loadingTask.promise
+        const page = await pdf.getPage(1)
+        if (cancelled || !canvasRef.current) return
+        const viewport = page.getViewport({ scale: 0.42 })
+        const canvas = canvasRef.current
+        const context = canvas.getContext('2d')
+        if (!context) { setFailed(true); return }
+        canvas.width = Math.ceil(viewport.width)
+        canvas.height = Math.ceil(viewport.height)
+        renderTask = page.render({ canvas, canvasContext: context, viewport })
+        await renderTask.promise
+      } catch {
+        if (!cancelled) setFailed(true)
+      }
+    }
+    void render()
+    return () => {
+      cancelled = true
+      renderTask?.cancel()
+      void loadingTask?.destroy()
+    }
+  }, [file])
+  return <div className="pdf-thumbnail" aria-label={label}>
+    {failed ? <Files size={20}/> : <canvas ref={canvasRef}/>}
+  </div>
+}
+
 function FileList({ items, onRemove, onMove }: { items: PdfItem[]; onRemove: (id: string) => void; onMove?: (id: string, direction: -1 | 1) => void }) {
   return <div className="pdf-file-list">{items.map((item, index) => <div className="pdf-file-row" key={item.id}>
-    <div className="pdf-file-icon"><Files size={17} /></div>
+    <PdfThumbnail file={item.file} label={`Preview of ${item.file.name}`}/>
     <div className="pdf-file-info"><strong title={item.file.name}>{item.file.name}</strong><span>{item.pages} {item.pages === 1 ? 'page' : 'pages'} · {formatBytes(item.file.size)}</span></div>
     {onMove && <div className="pdf-order"><button type="button" aria-label={`Move ${item.file.name} up`} disabled={index === 0} onClick={() => onMove(item.id, -1)}><ArrowUp size={14}/></button><button type="button" aria-label={`Move ${item.file.name} down`} disabled={index === items.length - 1} onClick={() => onMove(item.id, 1)}><ArrowUp size={14} className="arrow-down"/></button></div>}
     <button className="pdf-remove" type="button" aria-label={`Remove ${item.file.name}`} onClick={() => onRemove(item.id)}><Trash2 size={15}/></button>
@@ -143,7 +184,7 @@ export function SplitPdf() {
   return <ToolLayout title="Split PDF" description="Extract the pages you need into separate PDF files.">
     <section className="tool-panel pdf-panel">
       <FilePicker multiple={false} onFiles={files => { clear(); void addFiles(files); setSuccess(''); setSelection('1') }} busy={busy}/>
-      {item && <div className="pdf-selected-file"><Files size={17}/><div><strong>{item.file.name}</strong><span>{item.pages} pages · {formatBytes(item.file.size)}</span></div><button className="pdf-remove" type="button" onClick={() => { remove(item.id); setSelection('1') }} aria-label="Remove PDF"><Trash2 size={15}/></button></div>}
+      {item && <div className="pdf-selected-file"><PdfThumbnail file={item.file} label={`Preview of ${item.file.name}`}/><div><strong>{item.file.name}</strong><span>{item.pages} pages · {formatBytes(item.file.size)}</span></div><button className="pdf-remove" type="button" onClick={() => { remove(item.id); setSelection('1') }} aria-label="Remove PDF"><Trash2 size={15}/></button></div>}
       {item && <div className="page-range-field"><label htmlFor="page-range">Pages to extract</label><input id="page-range" value={selection} onChange={event => setSelection(event.target.value)} placeholder="e.g. 1, 3-5, 8"/><span>Use commas for separate pages and hyphens for ranges. Example: 1, 3-5.</span><span className="page-range-count">{parsed.pages.length} page(s) selected</span></div>}
       {error && <p className="tool-error" role="alert">{error}</p>}
       {success && <p className="tool-success" role="status">{success}</p>}
