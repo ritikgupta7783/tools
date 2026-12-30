@@ -51,7 +51,7 @@ test('image compressor creates and downloads a real image file', async ({ page }
   const downloadPromise = page.waitForEvent('download')
   await page.getByRole('button', { name: /Download image/ }).click()
   const download = await downloadPromise
-  expect(download.suggestedFilename()).toBe('tiny-optimized.jpg')
+  expect(download.suggestedFilename()).toBe('tiny-png-optimized.jpg')
   const stream = await download.createReadStream()
   if (!stream) throw new Error('Browser did not provide the downloaded image stream.')
   const chunks: Buffer[] = []
@@ -108,4 +108,18 @@ test('other browser-only calculator routes render', async ({ page }) => {
     await page.goto(path)
     await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible()
   }
+})
+
+test('QR code and password generators work in the browser', async ({ page }) => {
+  await page.goto('/tools/qr-code-generator')
+  await expect(page.getByRole('heading', { level: 1, name: 'QR Code Generator' })).toBeVisible()
+  await page.getByRole('button', { name: 'Generate QR code' }).click()
+  await expect(page.getByRole('img', { name: 'Generated QR code' })).toBeVisible()
+
+  await page.goto('/tools/password-generator')
+  await expect(page.getByRole('heading', { level: 1, name: 'Password Generator' })).toBeVisible()
+  await page.getByRole('button', { name: 'Generate password' }).click()
+  const output = page.getByLabel('Generated password')
+  await expect(output).toBeVisible()
+  await expect(output).toHaveText(/^[A-Za-z0-9!@#$%&*_-+=]{16}$/)
 })
