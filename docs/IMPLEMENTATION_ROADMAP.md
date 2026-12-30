@@ -55,7 +55,7 @@ Acceptance per tool: happy path; invalid/unsupported input; output type/bytes ve
 - Passport-photo print sheets, bulk image processing, dedicated JPG/PNG/WebP conversion and image metadata removal are implemented. Initial Node tests cover metadata input validation and safe output filenames; automated browser codec/output-content and malformed-image tests remain pending.
 - Evaluate PDF compression; validate passport/signature presets against official sources and show last-verified dates.
 - Image and PDF OCR MVPs now extract English/Hindi text in the browser; PDF OCR exports editable TXT with page headings, not a searchable PDF. Benchmark on representative scans before claiming accuracy.
-- Add secure PDF redaction only when underlying content is removed and automated copy/search/reopen tests prove it; add metadata viewer/remover.
+- **PDF redaction MVP implemented:** user-drawn opaque rectangles are burned into rasterized page images before export, removing covered content from the output text/vector layer. Enforces 30 MB, 20 pages, per-page and total-pixel limits. This is not a certified forensic workflow; output verification tests and stronger sanitization review remain required. PDF metadata viewer/remover is implemented with documented scope limits.
 - Prototype PDF text and visual comparison as separate modes.
 - Add SRT/VTT conversions for user-provided captions; add regex/JWT decoder with caveat.
 - Implement live fiat currency conversion after selecting a provider based on coverage, freshness, terms, attribution, CORS, quotas and cost.
