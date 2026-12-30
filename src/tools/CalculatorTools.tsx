@@ -1,9 +1,9 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { ArrowLeftRight, Calculator, CalendarDays, Clock3, Scale } from 'lucide-react'
 import { ToolLayout } from './ToolPages'
 
 const Field = ({ label, value, onChange, type = 'number', min, step = 'any' }: { label: string; value: string; onChange: (value: string) => void; type?: string; min?: string; step?: string }) => <label className="calc-field">{label}<input type={type} value={value} min={min} step={step} onChange={event => onChange(event.target.value)} /></label>
-const SelectField = ({ label, value, onChange, children }: { label: string; value: string; onChange: (value: string) => void; children: React.ReactNode }) => <label className="calc-field">{label}<select value={value} onChange={event => onChange(event.target.value)}>{children}</select></label>
+const SelectField = ({ label, value, onChange, children }: { label: string; value: string; onChange: (value: string) => void; children: ReactNode }) => <label className="calc-field">{label}<select value={value} onChange={event => onChange(event.target.value)}>{children}</select></label>
 const Result = ({ label, value, note }: { label: string; value: string; note?: string }) => <div className="calc-result"><span>{label}</span><strong>{value}</strong>{note && <small>{note}</small>}</div>
 const number = (value: string) => Number(value)
 const money = (value: number) => Number.isFinite(value) ? new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2 }).format(value) : '—'
@@ -17,8 +17,7 @@ export function GstCalculator() {
   const tax = valid ? mode === 'exclusive' ? base * number(rate) / 100 : number(amount) - base : 0
   return <ToolLayout title="GST Calculator" description="Calculate GST-inclusive or GST-exclusive amounts with a clear tax breakdown.">
     <section className="tool-panel calc-panel">
-      <div className="calc-grid"><Field label={mode === 'exclusive' ? 'Amount before GST (₹)' : 'Amount including GST (₹)'} value={amount} onChange={setAmount} min="0"/><SelectField label="GST rate" value={rate} onChange={setRate}><option value="0">0%</option><option value="5">5%</option><option value="12">12%</option><option value="18">18%</option><option value="28">28%</option><option value="custom">Custom</option></SelectField></div>
-      {rate === 'custom' && <Field label="Custom GST rate (%)" value={rate === 'custom' ? '18' : rate} onChange={setRate} min="0"/>}
+      <div className="calc-grid"><Field label={mode === 'exclusive' ? 'Amount before GST (₹)' : 'Amount including GST (₹)'} value={amount} onChange={setAmount} min="0"/><SelectField label="GST rate" value={rate} onChange={setRate}><option value="0">0%</option><option value="5">5%</option><option value="12">12%</option><option value="18">18%</option><option value="28">28%</option></SelectField></div>
       <div className="calc-toggle"><button className={mode === 'exclusive' ? 'active' : ''} onClick={() => setMode('exclusive')} type="button">Add GST</button><button className={mode === 'inclusive' ? 'active' : ''} onClick={() => setMode('inclusive')} type="button">Remove GST</button></div>
       {!valid && <p className="tool-error" role="alert">Enter a valid non-negative amount and GST rate.</p>}
       <div className="calc-results"><Result label="Taxable amount" value={valid ? money(base) : '—'}/><Result label="GST amount" value={valid ? money(tax) : '—'} note="For intra-state supplies, CGST and SGST are generally split equally."/><Result label={mode === 'exclusive' ? 'Total including GST' : 'Original total'} value={valid ? money(base + tax) : '—'}/></div>
