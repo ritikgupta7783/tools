@@ -48,6 +48,7 @@ export const catalogue: ToolCategory[] = [
       {name: 'Compress to 50KB', description: 'Try to prepare an image within a 50 KB target.', slug: 'compress-image-50kb', aliases: [], status: 'available'},
       {name: 'Compress to 100KB', description: 'Try to prepare an image within a 100 KB target.', slug: 'compress-image-100kb', aliases: [], status: 'available'},
       {name: 'Passport Photo Print Sheet', description: 'Arrange multiple passport or ID photos on 4×6 inch or A4 paper.', slug: 'passport-photo-print-sheet', aliases: ['passport photo 4x6', 'passport photo sheet', 'photo print sheet'], status: 'available'},
+      {name: 'Passport Photo Studio', description: 'Prepare standard ID photo crops and multi-copy print sheets with fixed pixel dimensions.', slug: 'passport-photo-studio', aliases: ['passport size photo maker', '35x45 photo', '2x2 photo', 'id photo maker'], status: 'available'},
       planned('Signature Resizer', 'Resize a scanned signature for online forms.', 'signature-resizer'),
       planned('Signature Background Cleaner', 'Clean a signature image background.', 'signature-background-cleaner'),
       {name: 'Bulk Image Compressor', description: 'Compress or convert up to 20 images together and download a ZIP.', slug: 'bulk-image-tools', aliases: ['batch image compressor', 'bulk photo compressor', 'compress multiple images'], status: 'available'},
