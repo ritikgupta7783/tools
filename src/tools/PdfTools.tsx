@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { PDFDocument } from 'pdf-lib'
 import * as pdfjsLib from 'pdfjs-dist'
-import pdfWorker from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
-pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorker
+pdfjsLib.GlobalWorkerOptions.workerSrc = new URL('pdfjs-dist/build/pdf.worker.min.mjs', import.meta.url).toString()
 import { ArrowDownToLine, ArrowUp, FilePlus2, Files, Trash2 } from 'lucide-react'
 import { ToolLayout } from './ToolPages'
 import { downloadBlob, MAX_PDF_FILES, readPdfPageCount, safeFilename, validatePdf } from './pdfUtils'
@@ -77,7 +76,7 @@ function PdfThumbnail({ file, label }: { file: File; label: string }) {
         if (!context) { setFailed(true); return }
         canvas.width = Math.ceil(viewport.width)
         canvas.height = Math.ceil(viewport.height)
-        renderTask = page.render({ canvas, canvasContext: context, viewport })
+        renderTask = page.render({ canvasContext: context, viewport })
         await renderTask.promise
       } catch {
         if (!cancelled) setFailed(true)
