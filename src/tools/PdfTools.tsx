@@ -1,0 +1,154 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { PDFDocument } from 'pdf-lib'
+import { ArrowDownToLine, ArrowUp, FilePlus2, Files, Trash2 } from 'lucide-react'
+import { ToolLayout } from './ToolPages'
+import { downloadBlob, MAX_PDF_BYTES, MAX_PDF_FILES, readPdfPageCount, safeFilename, validatePdf } from './pdfUtils'
+
+type PdfItem = { id: string; file: File; pages: number; previewUrl: string }
+const formatBytes = (bytes: number) => bytes < 1024 * 1024 ? `${(bytes / 1024).toFixed(0)} KB` : `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+
+function usePdfFiles() {
+  const [items, setItems] = useState<PdfItem[]>([])
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const urls = useRef(new Set<string>())
+  useEffect(() => () => { urls.current.forEach(url => URL.revokeObjectURL(url)) }, [])
+  const addFiles = async (files: FileList | File[]) => {
+    setError('')
+    const selected = Array.from(files).filter(file => file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf'))
+    if (!selected.length) { setError('Choose one or more PDF files.'); return }
+    if (items.length + selected.length > MAX_PDF_FILES) { setError(`You can work with up to ${MAX_PDF_FILES} files at a time.`); return }
+    setBusy(true)
+    try {
+      const next: PdfItem[] = []
+      for (const file of selected) {
+        const validated = await validatePdf(file)
+        const pages = await readPdfPageCount(validated.bytes)
+        const previewUrl = URL.createObjectURL(file)
+        urls.current.add(previewUrl)
+        next.push({ id: `${file.name}-${file.lastModified}-${Math.random().toString(36).slice(2)}`, file, pages, previewUrl })
+      }
+      setItems(current => [...current, ...next])
+    } catch (err) { setError(err instanceof Error ? err.message : 'Unable to read this PDF.') }
+    finally { setBusy(false) }
+  }
+  const remove = (id: string) => setItems(current => {
+    const item = current.find(entry => entry.id === id)
+    if (item) { URL.revokeObjectURL(item.previewUrl); urls.current.delete(item.previewUrl) }
+    return current.filter(entry => entry.id !== id)
+  })
+  const clear = () => {
+    items.forEach(item => { URL.revokeObjectURL(item.previewUrl); urls.current.delete(item.previewUrl) })
+    setItems([])
+    setError('')
+  }
+  return { items, error, setError, busy, addFiles, remove, clear, setItems }
+}
+
+function FilePicker({ onFiles, multiple = true, busy }: { onFiles: (files: FileList) => void; multiple?: boolean; busy: boolean }) {
+  return <label className={`pdf-dropzone ${busy ? 'is-busy' : ''}`}>
+    <FilePlus2 size={24} strokeWidth={1.5} />
+    <strong>{busy ? 'Reading PDF files…' : 'Choose PDF files'}</strong>
+    <span>PDF only · up to 50 MB per file</span>
+    <input type="file" accept="application/pdf,.pdf" multiple={multiple} disabled={busy} onChange={event => { if (event.target.files?.length) onFiles(event.target.files); event.currentTarget.value = '' }} />
+  </label>
+}
+
+function FileList({ items, onRemove, onMove }: { items: PdfItem[]; onRemove: (id: string) => void; onMove?: (id: string, direction: -1 | 1) => void }) {
+  return <div className="pdf-file-list">{items.map((item, index) => <div className="pdf-file-row" key={item.id}>
+    <div className="pdf-file-icon"><Files size={17} /></div>
+    <div className="pdf-file-info"><strong title={item.file.name}>{item.file.name}</strong><span>{item.pages} {item.pages === 1 ? 'page' : 'pages'} · {formatBytes(item.file.size)}</span></div>
+    {onMove && <div className="pdf-order"><button type="button" aria-label={`Move ${item.file.name} up`} disabled={index === 0} onClick={() => onMove(item.id, -1)}><ArrowUp size={14}/></button><button type="button" aria-label={`Move ${item.file.name} down`} disabled={index === items.length - 1} onClick={() => onMove(item.id, 1)}><ArrowUp size={14} className="arrow-down"/></button></div>}
+    <button className="pdf-remove" type="button" aria-label={`Remove ${item.file.name}`} onClick={() => onRemove(item.id)}><Trash2 size={15}/></button>
+  </div>)}</div>
+}
+
+export function MergePdf() {
+  const { items, error, setError, busy, addFiles, remove, clear, setItems } = usePdfFiles()
+  const [processing, setProcessing] = useState(false)
+  const [success, setSuccess] = useState('')
+  const move = (id: string, direction: -1 | 1) => setItems(current => {
+    const index = current.findIndex(item => item.id === id)
+    const target = index + direction
+    if (index < 0 || target < 0 || target >= current.length) return current
+    const copy = [...current]
+    ;[copy[index], copy[target]] = [copy[target], copy[index]]
+    return copy
+  })
+  const merge = async () => {
+    if (items.length < 2) { setError('Add at least two PDF files to merge.'); return }
+    setProcessing(true); setError(''); setSuccess('')
+    try {
+      const output = await PDFDocument.create()
+      for (const item of items) {
+        const source = await PDFDocument.load(await item.file.arrayBuffer())
+        const pages = await output.copyPages(source, source.getPageIndices())
+        pages.forEach(page => output.addPage(page))
+      }
+      const bytes = await output.save()
+      downloadBlob(new Blob([bytes as BlobPart], { type: 'application/pdf' }), 'merged-document.pdf')
+      setSuccess(`Merged ${items.length} files into one PDF.`)
+    } catch (err) { setError(err instanceof Error ? err.message : 'Could not merge these PDFs.') }
+    finally { setProcessing(false) }
+  }
+  return <ToolLayout title="Merge PDF" description="Combine multiple PDF files into one document. Arrange their order before merging.">
+    <section className="tool-panel pdf-panel">
+      <FilePicker onFiles={files => { void addFiles(files); setSuccess('') }} busy={busy}/>
+      {items.length > 0 && <><div className="pdf-list-heading"><strong>Files to merge</strong><button className="text-button" type="button" onClick={clear}>Remove all</button></div><FileList items={items} onRemove={remove} onMove={move}/></>}
+      {error && <p className="tool-error" role="alert">{error}</p>}
+      {success && <p className="tool-success" role="status">{success}</p>}
+      <button className="primary-button pdf-submit" type="button" disabled={items.length < 2 || busy || processing} onClick={() => void merge()}>{processing ? 'Merging PDFs…' : 'Merge PDF'} <ArrowDownToLine size={15}/></button>
+    </section>
+    <p className="privacy-note">Files are processed locally in your browser. Nothing is uploaded. Encrypted or password-protected PDFs may not be supported.</p>
+  </ToolLayout>
+}
+
+export function SplitPdf() {
+  const { items, error, setError, busy, addFiles, remove, clear } = usePdfFiles()
+  const [selection, setSelection] = useState('1')
+  const [processing, setProcessing] = useState(false)
+  const [success, setSuccess] = useState('')
+  const item = items[0]
+  const parsed = useMemo(() => {
+    if (!item) return { pages: [] as number[], error: '' }
+    const result = new Set<number>()
+    for (const part of selection.split(',')) {
+      const token = part.trim()
+      if (!token) continue
+      const range = /^(\d+)(?:\s*-\s*(\d+))?$/u.exec(token)
+      if (!range) return { pages: [], error: `Invalid page range: ${token}` }
+      const start = Number(range[1]); const end = Number(range[2] ?? range[1])
+      if (start < 1 || end < start || end > item.pages) return { pages: [], error: `Use page numbers between 1 and ${item.pages}.` }
+      for (let page = start; page <= end; page++) result.add(page)
+    }
+    return { pages: [...result].sort((a, b) => a - b), error: '' }
+  }, [selection, item])
+  const split = async () => {
+    if (!item) return
+    if (parsed.error || parsed.pages.length === 0) { setError(parsed.error || 'Enter at least one page number.'); return }
+    setProcessing(true); setError(''); setSuccess('')
+    try {
+      const source = await PDFDocument.load(await item.file.arrayBuffer())
+      for (const pageNumber of parsed.pages) {
+        const output = await PDFDocument.create()
+        const [page] = await output.copyPages(source, [pageNumber - 1])
+        output.addPage(page)
+        const bytes = await output.save()
+        downloadBlob(new Blob([bytes as BlobPart], { type: 'application/pdf' }), `${safeFilename(item.file.name)}-page-${pageNumber}.pdf`)
+      }
+      setSuccess(`Created ${parsed.pages.length} PDF ${parsed.pages.length === 1 ? 'file' : 'files'}.`)
+    } catch (err) { setError(err instanceof Error ? err.message : 'Could not split this PDF.') }
+    finally { setProcessing(false) }
+  }
+  return <ToolLayout title="Split PDF" description="Extract the pages you need into separate PDF files.">
+    <section className="tool-panel pdf-panel">
+      <FilePicker multiple={false} onFiles={files => { clear(); void addFiles(files); setSuccess(''); setSelection('1') }} busy={busy}/>
+      {item && <div className="pdf-selected-file"><Files size={17}/><div><strong>{item.file.name}</strong><span>{item.pages} pages · {formatBytes(item.file.size)}</span></div><button className="pdf-remove" type="button" onClick={() => { remove(item.id); setSelection('1') }} aria-label="Remove PDF"><Trash2 size={15}/></button></div>}
+      {item && <div className="page-range-field"><label htmlFor="page-range">Pages to extract</label><input id="page-range" value={selection} onChange={event => setSelection(event.target.value)} placeholder="e.g. 1, 3-5, 8"/><span>Use commas for separate pages and hyphens for ranges. Example: 1, 3-5.</span><span className="page-range-count">{parsed.pages.length} page(s) selected</span></div>}
+      {error && <p className="tool-error" role="alert">{error}</p>}
+      {success && <p className="tool-success" role="status">{success}</p>}
+      <button className="primary-button pdf-submit" type="button" disabled={!item || busy || processing || !!parsed.error || parsed.pages.length === 0} onClick={() => void split()}>{processing ? 'Splitting PDF…' : 'Extract pages'} <ArrowDownToLine size={15}/></button>
+    </section>
+    <p className="privacy-note">Each selected page is downloaded as its own PDF. Processing happens locally in your browser.</p>
+  </ToolLayout>
+}
