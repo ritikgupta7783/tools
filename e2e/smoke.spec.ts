@@ -272,3 +272,24 @@ test('PDF metadata remover downloads a copy with standard fields cleared', async
   expect(output.getSubject()).toBeUndefined()
   expect(output.getKeywords()).toBeUndefined()
 })
+
+
+test('PDF compressor creates a valid image-based PDF and reports the size', async ({ page }) => {
+  const bytes = await makePdf('Compression test')
+  await page.goto('/tools/compress-pdf')
+  await page.locator('input[type="file"]').setInputFiles({ name: 'compress-me.pdf', mimeType: 'application/pdf', buffer: bytes })
+  await expect(page.getByText('compress-me.pdf')).toBeVisible()
+  await page.getByLabel('Compression level').selectOption('strong')
+  const downloadPromise = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Compress PDF' }).click()
+  const download = await downloadPromise
+  expect(download.suggestedFilename()).toContain('compressed.pdf')
+  const stream = await download.createReadStream()
+  if (!stream) throw new Error('Browser did not provide the PDF download stream.')
+  const chunks: Buffer[] = []
+  for await (const chunk of stream) chunks.push(Buffer.from(chunk))
+  const output = await PDFDocument.load(Buffer.concat(chunks))
+  expect(output.getPageCount()).toBe(1)
+  await expect(page.getByRole('status')).toContainText('Compression complete')
+  await expect(page.locator('.privacy-note')).toContainText('Text will no longer be selectable or searchable')
+})
