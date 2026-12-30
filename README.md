@@ -57,3 +57,7 @@ PDF Metadata Viewer & Remover inspects common PDF document information fields an
 
 ### PDF compression
 The PDF compressor creates an image-based PDF by rasterizing pages and re-encoding them as JPEG. It offers Balanced (120 DPI), Smaller file (96 DPI), and Higher quality (160 DPI) presets, reports actual input/output sizes, and warns when output is not smaller. This is a lossy workflow: text is not selectable/searchable and links, forms, annotations, accessibility structure and vector content are not preserved. It runs locally and currently limits inputs to 100 pages.
+
+
+### Passport Photo Studio
+The Passport Photo Studio creates locally processed multi-copy photo sheets using 35 × 45 mm, 2 × 2 inch or 30 × 40 mm presets, with selectable copy count and JPG/PNG output. It center-crops to the selected aspect ratio and uses pixel dimensions calculated for 300-DPI-sized output. It does not embed guaranteed DPI metadata or validate authority-specific biometric/photo rules; users must check current official requirements and print at actual size.
