@@ -30,7 +30,9 @@ function useBatchFiles() {
   }
   const remove = (id: string) => setItems(current => { const item = current.find(entry => entry.id === id); if (item) URL.revokeObjectURL(item.url); return current.filter(entry => entry.id !== id) })
   const clear = () => { items.forEach(item => URL.revokeObjectURL(item.url)); setItems([]); setError('') }
-  useEffect(() => () => items.forEach(item => URL.revokeObjectURL(item.url)), [items])
+  const itemsRef = useRef(items)
+  itemsRef.current = items
+  useEffect(() => () => itemsRef.current.forEach(item => URL.revokeObjectURL(item.url)), [])
   return { items, setItems, error, setError, add, remove, clear }
 }
 
@@ -54,10 +56,6 @@ async function renderImage(file: File, format: OutputFormat, quality: number, ma
 
 function BatchUpload({ onFiles, disabled }: { onFiles: (files: FileList) => void; disabled: boolean }) {
   return <label className="pdf-dropzone image-upload"><Images size={24} strokeWidth={1.5}/><strong>Add images</strong><span>JPG, PNG or WebP · up to 20 files · 25 MB each</span><input type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={disabled} onChange={event => { if (event.target.files) onFiles(event.target.files); event.currentTarget.value = '' }}/></label>
-}
-
-function BatchResults({ outputs }: { outputs: Output[] }) {
-  return <div className="batch-results">{outputs.map(output => <article className="batch-result" key={output.id}><img src={URL.createObjectURL(output.blob)} alt="" /><div><strong>{output.name}</strong><span>{output.width} × {output.height} · {sizeText(output.blob.size)}</span></div><button className="secondary-button" type="button" onClick={() => downloadBlob(output.blob, output.name)}><ArrowDownToLine size={14}/> Save</button></article>)}</div>
 }
 
 export function BulkImageTools() {
@@ -101,7 +99,7 @@ export function BulkImageTools() {
         <button className="primary-button pdf-submit" type="button" disabled={busy || !items.length} onClick={() => void process()}>{busy ? progress : 'Process ' + items.length + ' images'} <RefreshCw size={15}/></button>
       </>}
       {error && <p className="tool-error" role="alert">{error}</p>}
-      {outputs.length > 0 && <div className="output-section"><div className="batch-toolbar"><strong>{outputs.length} images processed</strong><button className="secondary-button" type="button" onClick={() => void downloadZip()}><Archive size={14}/> Download ZIP</button></div><BatchResults outputs={outputs}/></div>}
+      {outputs.length > 0 && <div className="output-section"><div className="batch-toolbar"><strong>{outputs.length} images processed</strong><button className="secondary-button" type="button" onClick={() => void downloadZip()}><Archive size={14}/> Download ZIP</button></div><div className="batch-results">{outputs.map(output => <article className="batch-result" key={output.id}><div><strong>{output.name}</strong><span>{output.width} × {output.height} · {sizeText(output.blob.size)}</span></div><button className="secondary-button" type="button" onClick={() => downloadBlob(output.blob, output.name)}><ArrowDownToLine size={14}/> Save</button></article>)}</div></div>}
     </section>
     <p className="privacy-note">All images are processed locally in this browser. PNG output is lossless and does not use the quality slider. JPG export fills transparent areas with white. No exact file-size target is promised.</p>
   </ToolLayout>
