@@ -111,8 +111,8 @@ export const catalogue: ToolCategory[] = [
   {
     name: 'QR & Generators', description: 'Create useful codes and everyday values.', icon: 'QrCode',
     tools: [
-      planned('QR Code Generator', 'Create QR codes for links and text.', 'qr-code-generator'),
-      planned('Password Generator', 'Generate strong random passwords in your browser.', 'password-generator'),
+      {name: 'QR Code Generator', description: 'Create and download QR codes for website links or plain text.', slug: 'qr-code-generator', aliases: ['make qr', 'qr maker', 'url to qr'], status: 'available'},
+      {name: 'Password Generator', description: 'Generate strong random passwords locally using cryptographic randomness.', slug: 'password-generator', aliases: ['random password', 'secure password'], status: 'available'},
       planned('Color Picker', 'Choose a color and copy its values.', 'color-picker'),
       planned('Text to Speech', 'Read text aloud using browser voices.', 'text-to-speech'),
     ],
