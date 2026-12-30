@@ -60,7 +60,7 @@ Acceptance per tool: happy path; invalid/unsupported input; output type/bytes ve
 - SRT/VTT conversions for user-provided captions and regex/JWT decoder with caveats are implemented.
 - Live fiat currency conversion implemented with dated Frankfurter reference rates, visible source and network/error states; recheck commercial use terms and provider availability before launch.
 - Add India CTC-to-in-hand and offer comparison with documented financial-year rules and explicit assumptions.
-- Expand QR generation to Wi-Fi, vCard, event, WhatsApp and CSV batch exports (next product feature).
+- **QR formats and bulk generator implemented:** single QR supports URL/text, Wi-Fi, vCard and WhatsApp; bulk tool imports TXT/CSV (100 rows maximum) and downloads PNG files in ZIP. Event QR and direct spreadsheet import remain future additions.
 - Evaluate background removal/summarization providers after privacy/cost review; isolate video experiments until browser support/memory limits known.
 
 Use [User Demand Research](USER_DEMAND_RESEARCH.md) for source links and feature priority. The research is qualitative and must be validated with users and post-launch analytics.
