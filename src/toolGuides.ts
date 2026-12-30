@@ -6,6 +6,16 @@ export type ToolGuide = {
 }
 
 export const toolGuides: Record<string, ToolGuide> = {
+  'pdf-redaction': {
+    intro: 'Draw opaque redaction rectangles over sensitive areas and export a new PDF in which the marks are burned into page pixels. Every page is rasterized so the covered source text and graphics are not retained as hidden selectable content.',
+    steps: ['Upload a PDF up to 30 MB and 20 pages.', 'Drag over each sensitive area on the page preview to add a black redaction rectangle.', 'Review every marked page and clear any incorrect marks.', 'Export the redacted PDF and inspect the downloaded file before sharing.'],
+    tips: ['Cover the complete sensitive value, including nearby labels or partial characters that could identify it.', 'Redaction rasterizes all pages; selectable text, links, forms, vector quality and accessibility structure are lost.', 'Always reopen and inspect the exported PDF. Keep the original unchanged until you verify the redacted copy.'],
+    faqs: [
+      { question: 'Does this permanently remove covered content?', answer: 'The export rasterizes page content and burns black rectangles into the resulting pixels, so the covered source content is not retained as selectable text or hidden vector objects. Inspect the export before sharing.' },
+      { question: 'Will text remain selectable?', answer: 'No. Every page is rasterized to prevent covered text from remaining in the document text layer.' },
+      { question: 'Is this a certified forensic redaction tool?', answer: 'No. It is a browser-based visual redaction utility, not a certified forensic workflow. Follow your organization’s approved document sanitization process for high-risk material.' },
+    ],
+  },
   'pdf-ocr': {
     intro: 'Extract editable text from scanned PDF pages with browser-based OCR. Page order is retained in the text export, with a page heading before each recognized page.',
     steps: ['Upload a PDF up to 50 MB and 30 pages.', 'Choose English, Hindi or English + Hindi.', 'Select Extract text from PDF and wait while pages are processed one at a time.', 'Review and edit the recognized text, then copy it or download a TXT file.'],
