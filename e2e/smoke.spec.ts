@@ -379,3 +379,29 @@ test('PDF OCR exposes English and Hindi recognition controls', async ({ page }) 
   await expect(page.getByRole('button', { name: 'Extract text from PDF' })).toBeEnabled()
   await expect(page.locator('.privacy-note')).toContainText('does not create a searchable PDF')
 })
+
+
+test('new text and developer tools expose functional controls and SEO guides', async ({ page }) => {
+  const routes = [
+    ['/tools/character-counter', 'Character Counter'],
+    ['/tools/duplicate-line-remover', 'Duplicate Line Remover'],
+    ['/tools/text-sorter', 'Text Sorter'],
+    ['/tools/srt-to-txt', 'SRT to TXT Converter'],
+    ['/tools/vtt-to-srt', 'VTT to SRT Converter'],
+    ['/tools/jwt-decoder', 'JWT Decoder'],
+    ['/tools/regex-tester', 'Regex Tester'],
+  ] as const
+  for (const [route, title] of routes) {
+    await page.goto(route)
+    await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Frequently asked questions' })).toBeVisible()
+    await expect(page.locator('title')).toHaveText(new RegExp(title.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')))
+  }
+})
+
+test('currency converter requires a sourced rate and exposes its reference source', async ({ page }) => {
+  await page.goto('/tools/currency-converter')
+  await expect(page.getByRole('heading', { level: 1, name: 'Currency Converter' })).toBeVisible()
+  await expect(page.getByText(/Frankfurter/).first()).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Convert' })).toBeEnabled()
+})
