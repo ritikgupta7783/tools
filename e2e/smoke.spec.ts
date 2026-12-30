@@ -27,6 +27,7 @@ test('metadata remover page renders its local-processing interface', async ({ pa
   await page.goto('/tools/image-metadata-remover')
   await expect(page.getByRole('heading', { level: 1, name: 'Image Metadata Remover' })).toBeVisible()
   await expect(page.getByText('JPG, PNG or WebP · up to 25 MB')).toBeVisible()
+  await expect(page.locator('script#tool-structured-data')).toHaveCount(1)
   await expect(page.getByText(/Files are processed locally/)).toBeVisible()
 })
 
