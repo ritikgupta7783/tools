@@ -56,11 +56,11 @@ Acceptance per tool: happy path; invalid/unsupported input; output type/bytes ve
 - Evaluate PDF compression; validate passport/signature presets against official sources and show last-verified dates.
 - Image and PDF OCR MVPs now extract English/Hindi text in the browser; PDF OCR exports editable TXT with page headings, not a searchable PDF. Benchmark on representative scans before claiming accuracy.
 - **PDF redaction MVP implemented:** user-drawn opaque rectangles are burned into rasterized page images before export, removing covered content from the output text/vector layer. Enforces 30 MB, 20 pages, per-page and total-pixel limits. This is not a certified forensic workflow; output verification tests and stronger sanitization review remain required. PDF metadata viewer/remover is implemented with documented scope limits.
-- Prototype PDF text and visual comparison as separate modes.
-- Add SRT/VTT conversions for user-provided captions; add regex/JWT decoder with caveat.
-- Implement live fiat currency conversion after selecting a provider based on coverage, freshness, terms, attribution, CORS, quotas and cost.
+- **PDF text comparison MVP implemented:** compare two files page by page, identify changed pages, report added/removed tokens and export a TXT report. Visual image/layout comparison remains a separate future mode.
+- SRT/VTT conversions for user-provided captions and regex/JWT decoder with caveats are implemented.
+- Live fiat currency conversion implemented with dated Frankfurter reference rates, visible source and network/error states; recheck commercial use terms and provider availability before launch.
 - Add India CTC-to-in-hand and offer comparison with documented financial-year rules and explicit assumptions.
-- Expand QR generation to Wi-Fi, vCard, event, WhatsApp and CSV batch exports.
+- Expand QR generation to Wi-Fi, vCard, event, WhatsApp and CSV batch exports (next product feature).
 - Evaluate background removal/summarization providers after privacy/cost review; isolate video experiments until browser support/memory limits known.
 
 Use [User Demand Research](USER_DEMAND_RESEARCH.md) for source links and feature priority. The research is qualitative and must be validated with users and post-launch analytics.
