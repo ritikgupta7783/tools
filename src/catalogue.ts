@@ -87,14 +87,14 @@ export const catalogue: ToolCategory[] = [
   {
     name: 'Calculators & Converters', description: 'Quick calculations and useful conversions.', icon: 'Calculator',
     tools: [
-      planned('Percentage Calculator', 'Calculate percentages and percentage changes.', 'percentage-calculator'),
-      planned('Age Calculator', 'Calculate age from a date of birth.', 'age-calculator'),
-      planned('Unit Converter', 'Convert common measurement units.', 'unit-converter'),
+      {name: 'Percentage Calculator', description: 'Calculate a percentage of a number or percentage change.', slug: 'percentage-calculator', aliases: ['percentage increase', 'percentage decrease'], status: 'available'},
+      {name: 'Age Calculator', description: 'Calculate age in years, months and days on a selected date.', slug: 'age-calculator', aliases: ['date of birth calculator'], status: 'available'},
+      {name: 'Unit Converter', description: 'Convert length, weight, volume, area, speed, temperature and digital storage.', slug: 'unit-converter', aliases: ['measurement converter'], status: 'available'},
       planned('Currency Converter', 'Convert supported currencies using sourced rates.', 'currency-converter'),
-      planned('GST Calculator', 'Calculate GST-inclusive and exclusive amounts.', 'gst-calculator'),
-      planned('Salary Calculator', 'Estimate Indian take-home salary from CTC.', 'salary-calculator', ['ctc calculator', 'in hand salary']),
-      planned('Offer Comparison', 'Compare compensation structures and assumptions.', 'offer-comparison'),
-      planned('Meeting Time Calculator', 'Compare meeting times across time zones.', 'meeting-time-calculator'),
+      {name: 'GST Calculator', description: 'Calculate GST-inclusive and GST-exclusive amounts with a tax breakdown.', slug: 'gst-calculator', aliases: ['gst inclusive', 'gst exclusive', 'cgst sgst calculator'], status: 'available'},
+      {name: 'India Salary Calculator', description: 'Estimate monthly take-home from fixed pay, entered tax and deductions.', slug: 'salary-calculator', aliases: ['ctc calculator', 'in hand salary', 'salary in hand'], status: 'available'},
+      {name: 'Job Offer Comparison', description: 'Compare two compensation packages using fixed pay, variable pay and deductions.', slug: 'offer-comparison', aliases: ['compare job offers', 'salary package comparison'], status: 'available'},
+      {name: 'Meeting Time Calculator', description: 'Convert a meeting date and time between common time zones.', slug: 'meeting-time-calculator', aliases: ['time zone converter', 'timezone meeting planner'], status: 'available'},
     ],
   },
   {
