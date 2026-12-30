@@ -50,7 +50,9 @@ Image to PDF; merge; split; rotate/reorder/extract pages; PDF to JPG after memor
 Acceptance per tool: happy path; invalid/unsupported input; output type/bytes verified; download works; reset/retry; mobile test; accurate privacy disclosure; no object URL/resource leaks.
 
 ## Phase 5 — Advanced tools/workflows
-Evaluate PDF compression; build document-preparation workflow after constituent tools are stable; validate passport/signature presets against official sources; add SRT/VTT conversions for user-provided captions; add regex/JWT decoder with caveat; evaluate background removal/summarization providers after privacy/cost review; isolate video experiments until browser support/memory limits known.
+Evaluate PDF compression; build document-preparation workflow after constituent tools are stable; validate passport/signature presets against official sources; add SRT/VTT conversions for user-provided captions; add regex/JWT decoder with caveat; implement live fiat currency conversion after selecting a provider based on coverage, freshness, terms, attribution, CORS, quotas and cost; evaluate background removal/summarization providers after privacy/cost review; isolate video experiments until browser support/memory limits known.
+
+Currency converter acceptance: supported fiat currencies are searchable by name/code; source and target can be swapped; rate and converted amount are correct within documented rounding; source and update timestamp are visible; stale/offline/quota/unsupported states are explicit; provider terms and attribution are satisfied; no secret is shipped to the browser; tests cover representative currencies and failure states.
 
 Acceptance: measured limits; no impossible exact-KB guarantees; no unsupported format promises; provider costs/retention documented.
 
