@@ -1,7 +1,7 @@
 # Product Specification
 
 ## 1. Product summary
-Working name: **Tools** (final brand/domain not confirmed).
+Working brand: **KeepToolkit** (domain and trademark clearance are still pending).
 
 Build a fast, simple, all-in-one utility website for everyday tasks: documents, images, text, productivity, developer utilities and selected media workflows.
 
