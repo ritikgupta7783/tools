@@ -23,6 +23,7 @@ type Asset = {
 const MAX_FILES = 10
 const MAX_FILE_BYTES = 25 * 1024 * 1024
 const MAX_DIMENSION = 12000
+const MAX_PIXELS = 25_000_000
 const kindLabels: Record<AssetKind, string> = {
   photo: 'Photograph',
   signature: 'Signature',
@@ -59,7 +60,7 @@ export function DocumentPreparation() {
         if (!(file.type.startsWith('image/') || /\.(jpe?g|png|webp)$/iu.test(file.name))) throw new Error(`${file.name}: choose a JPG, PNG or WebP image.`)
         if (file.size > MAX_FILE_BYTES) throw new Error(`${file.name}: files must be 25 MB or smaller.`)
         const bitmap = await createImageBitmap(file)
-        if (bitmap.width > MAX_DIMENSION || bitmap.height > MAX_DIMENSION) { bitmap.close(); throw new Error(`${file.name}: dimensions exceed 12,000 pixels.`) }
+        if (bitmap.width > MAX_DIMENSION || bitmap.height > MAX_DIMENSION || bitmap.width * bitmap.height > MAX_PIXELS) { bitmap.close(); throw new Error(`${file.name}: image dimensions exceed the supported pixel limit.`) }
         const previewUrl = URL.createObjectURL(file)
         urls.current.add(previewUrl)
         added.push({
@@ -95,6 +96,10 @@ export function DocumentPreparation() {
     const height = Number(asset.height)
     if (!Number.isInteger(width) || !Number.isInteger(height) || width < 1 || height < 1 || width > MAX_DIMENSION || height > MAX_DIMENSION) {
       updateAsset(asset.id, { error: 'Enter whole-number dimensions from 1 to 12,000 pixels.' })
+      return false
+    }
+    if (width * height > MAX_PIXELS) {
+      updateAsset(asset.id, { error: 'The output image is too large. Keep the total pixel count at or below 25 million.' })
       return false
     }
     if (!Number.isInteger(asset.maxKb) || asset.maxKb < 0 || asset.maxKb > 25000) {
