@@ -178,12 +178,13 @@ export const toolGuides: Record<string, ToolGuide> = {
     ],
   },
   'qr-code-generator': {
-    intro: 'Generate a downloadable PNG QR code for a website or text, Wi-Fi network credentials, a vCard contact, or a WhatsApp chat link with an optional prefilled message.',
-    steps: ['Choose the QR code type.', 'Enter the requested link, text, Wi-Fi or contact details.', 'Choose image size and error-correction level.', 'Generate the QR code and download the PNG after reviewing its contents.'],
-    tips: ['Test the QR code with a phone before printing or distributing it.', 'Wi-Fi QR codes encode the password; share them only with people you trust.', 'Use the full international country code for WhatsApp numbers, without the plus sign or spaces.'],
+    intro: 'Generate a downloadable PNG QR code for a website or text, Wi-Fi network credentials, a vCard contact, a WhatsApp chat link, or a calendar event.',
+    steps: ['Choose the QR code type.', 'Enter the requested link, text, Wi-Fi, contact, WhatsApp or event details.', 'Choose image size and error-correction level.', 'Generate the QR code and download the PNG after reviewing its contents.'],
+    tips: ['Test the QR code with a phone before printing or distributing it.', 'Wi-Fi QR codes encode the password; share them only with people you trust.', 'Use the full international country code for WhatsApp numbers, without the plus sign or spaces. Calendar event times are converted to UTC when encoded; check the event after scanning.'],
     faqs: [
       { question: 'Can I make a QR code for Wi-Fi?', answer: 'Yes. Enter the network name, security type and password, or select the no-password option.' },
       { question: 'Can I create a WhatsApp QR code?', answer: 'Yes. Enter a WhatsApp phone number with its country code and optionally add a prefilled message.' },
+      { question: 'Can I create a calendar event QR code?', answer: 'Yes. Enter an event title, start and end times, and optional location and description. The QR contains a calendar event payload.' },
       { question: 'Are QR codes created online?', answer: 'No. The QR image is generated locally in your browser.' },
     ],
   },
