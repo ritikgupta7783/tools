@@ -430,3 +430,9 @@ kbd { display: flex; align-items: center; gap: 3px; padding: 4px 6px; border: 1p
 .pdf-compare-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:0 0 16px}
 .pdf-compare-details pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto;padding:12px;background:var(--surface,#f7f7f7);border-radius:8px;font-size:12px}
 @media(max-width:640px){.pdf-compare-grid,.pdf-compare-details{grid-template-columns:1fr}.pdf-compare-summary{gap:6px}.pdf-compare-summary>div{padding:10px}.pdf-compare-summary strong{font-size:20px}.pdf-compare-toggle{gap:8px}}
+
+.qr-batch-list{margin:16px 0;border-top:1px solid var(--line,#e5e5e5)}
+.qr-batch-list>div{display:flex;gap:12px;justify-content:space-between;padding:10px 2px;border-bottom:1px solid var(--line,#e5e5e5);font-size:13px}
+.qr-batch-list>div strong{flex:0 0 28%;overflow-wrap:anywhere}
+.qr-batch-list>div span{color:var(--muted,#777);text-align:right;overflow-wrap:anywhere}
+@media(max-width:560px){.qr-batch-list>div{display:block}.qr-batch-list>div span{display:block;text-align:left;margin-top:4px}}
