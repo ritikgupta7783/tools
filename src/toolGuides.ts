@@ -6,6 +6,16 @@ export type ToolGuide = {
 }
 
 export const toolGuides: Record<string, ToolGuide> = {
+  'pdf-ocr': {
+    intro: 'Extract editable text from scanned PDF pages with browser-based OCR. Page order is retained in the text export, with a page heading before each recognized page.',
+    steps: ['Upload a PDF up to 50 MB and 30 pages.', 'Choose English, Hindi or English + Hindi.', 'Select Extract text from PDF and wait while pages are processed one at a time.', 'Review and edit the recognized text, then copy it or download a TXT file.'],
+    tips: ['Use clear, high-resolution scans with straight pages and strong contrast.', 'The first run downloads OCR engine and language data; later runs may be faster.', 'Large pages are limited to control browser memory use. Split oversized PDFs and process them in smaller batches.', 'Proofread names, numbers, tables and handwriting before using the extracted text.'],
+    faqs: [
+      { question: 'Does PDF OCR create a searchable PDF?', answer: 'No. This version extracts editable text to the screen or a TXT file. It does not add a searchable text layer to the original PDF.' },
+      { question: 'Are my PDF pages uploaded?', answer: 'No. PDF rendering and OCR happen locally in your browser. The OCR engine and language data are downloaded from a public CDN on first use.' },
+      { question: 'Can it recognize Hindi?', answer: 'Yes. Choose Hindi or English + Hindi before starting OCR.' },
+    ],
+  },
   'image-ocr': {
     intro: 'Extract editable text from JPG, PNG, WebP and BMP images using Tesseract.js in your browser. English, Hindi and combined recognition are available.',
     steps: ['Upload a supported image up to 20 MB.', 'Choose English, Hindi or English + Hindi.', 'Select Extract text and wait for the OCR engine and language data to load.', 'Review and correct the recognized text, then copy it or download a TXT file.'],
