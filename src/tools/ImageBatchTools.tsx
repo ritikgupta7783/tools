@@ -31,7 +31,7 @@ function useBatchFiles() {
   const remove = (id: string) => setItems(current => { const item = current.find(entry => entry.id === id); if (item) URL.revokeObjectURL(item.url); return current.filter(entry => entry.id !== id) })
   const clear = () => { items.forEach(item => URL.revokeObjectURL(item.url)); setItems([]); setError('') }
   const itemsRef = useRef(items)
-  itemsRef.current = items
+  useEffect(() => { itemsRef.current = items }, [items])
   useEffect(() => () => itemsRef.current.forEach(item => URL.revokeObjectURL(item.url)), [])
   return { items, setItems, error, setError, add, remove, clear }
 }
