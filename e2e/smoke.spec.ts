@@ -293,3 +293,16 @@ test('PDF compressor creates a valid image-based PDF and reports the size', asyn
   await expect(page.getByRole('status')).toContainText('Compression complete')
   await expect(page.locator('.privacy-note')).toContainText('Text will no longer be selectable or searchable')
 })
+
+
+test('document preparation resizes an uploaded application image and reports target size', async ({ page }) => {
+  await page.goto('/tools/document-preparation')
+  await page.locator('input[type="file"]').setInputFiles({ name: 'application-photo.png', mimeType: 'image/png', buffer: tinyPng })
+  await expect(page.getByText('application-photo.png')).toBeVisible()
+  await page.getByLabel('Width (px)').fill('120')
+  await page.getByLabel('Height (px)').fill('160')
+  await page.getByLabel('Maximum size (KB, 0 = no limit)').fill('0')
+  await page.getByRole('button', { name: 'Prepare this image' }).click()
+  await expect(page.getByText(/120 × 160px/)).toBeVisible()
+  await expect(page.getByText('File-size range met')).toBeVisible()
+})
