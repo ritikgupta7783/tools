@@ -315,3 +315,96 @@ export function PdfToJpg() {
     <p className="privacy-note">Each page is exported as a separate JPG file. Conversion happens locally in your browser; large PDFs may take longer and use more memory.</p>
   </ToolLayout>
 }
+
+
+function parsePageSelection(selection: string, pageCount: number) {
+  const result = new Set<number>()
+  for (const part of selection.split(',')) {
+    const token = part.trim()
+    if (!token) continue
+    const range = /^(\d+)(?:\s*-\s*(\d+))?$/u.exec(token)
+    if (!range) throw new Error(`Invalid page range: ${token}`)
+    const start = Number(range[1])
+    const end = Number(range[2] ?? range[1])
+    if (start < 1 || end < start || end > pageCount) throw new Error(`Use page numbers between 1 and ${pageCount}.`)
+    for (let page = start; page <= end; page++) result.add(page - 1)
+  }
+  return [...result].sort((a, b) => a - b)
+}
+
+export function DeletePdfPages() {
+  const { items, error, setError, busy, addFiles, remove, clear } = usePdfFiles()
+  const [selection, setSelection] = useState('')
+  const [processing, setProcessing] = useState(false)
+  const [success, setSuccess] = useState('')
+  const item = items[0]
+  const removePages = async () => {
+    if (!item) return
+    setProcessing(true); setError(''); setSuccess('')
+    try {
+      const selected = parsePageSelection(selection, item.pages)
+      if (!selected.length) throw new Error('Enter the page numbers you want to delete.')
+      if (selected.length >= item.pages) throw new Error('You cannot delete every page. Keep at least one page.')
+      const source = await PDFDocument.load(await item.file.arrayBuffer())
+      const output = await PDFDocument.create()
+      const keep = source.getPageIndices().filter(index => !selected.includes(index))
+      const pages = await output.copyPages(source, keep)
+      pages.forEach(page => output.addPage(page))
+      const bytes = await output.save()
+      downloadBlob(new Blob([bytes as BlobPart], { type: 'application/pdf' }), `${safeFilename(item.file.name)}-pages-removed.pdf`)
+      setSuccess(`Removed ${selected.length} pages. The new PDF has ${keep.length} pages.`)
+    } catch (err) { setError(err instanceof Error ? err.message : 'Could not remove these pages.') }
+    finally { setProcessing(false) }
+  }
+  return <ToolLayout title="Delete PDF Pages" description="Remove selected pages from a PDF and download a new document.">
+    <section className="tool-panel pdf-panel">
+      <FilePicker multiple={false} onFiles={files => { clear(); void addFiles(files); setSelection(''); setSuccess('') }} busy={busy}/>
+      {item && <div className="pdf-selected-file"><PdfThumbnail file={item.file} label={`Preview of ${item.file.name}`}/><div><strong>{item.file.name}</strong><span>{item.pages} pages · {formatBytes(item.file.size)}</span></div><button className="pdf-remove" type="button" onClick={() => { remove(item.id); setSelection('') }} aria-label="Remove PDF"><Trash2 size={15}/></button></div>}
+      {item && <div className="page-range-field"><label htmlFor="delete-page-range">Pages to delete</label><input id="delete-page-range" value={selection} onChange={event => setSelection(event.target.value)} placeholder="e.g. 2, 4-6"/><span>Use commas and ranges. At least one page must remain.</span></div>}
+      {error && <p className="tool-error" role="alert">{error}</p>}
+      {success && <p className="tool-success" role="status">{success}</p>}
+      <button className="primary-button pdf-submit" type="button" disabled={!item || busy || processing} onClick={() => void removePages()}>{processing ? 'Removing pages…' : 'Delete selected pages'} <ArrowDownToLine size={15}/></button>
+    </section>
+    <p className="privacy-note">A new PDF is created locally in your browser. Your original file remains unchanged.</p>
+  </ToolLayout>
+}
+
+export function AddPdfPageNumbers() {
+  const { items, error, setError, busy, addFiles, remove, clear } = usePdfFiles()
+  const [start, setStart] = useState('1')
+  const [processing, setProcessing] = useState(false)
+  const [success, setSuccess] = useState('')
+  const item = items[0]
+  const addNumbers = async () => {
+    if (!item) return
+    setProcessing(true); setError(''); setSuccess('')
+    try {
+      const firstNumber = Number(start)
+      if (!Number.isInteger(firstNumber) || firstNumber < 0 || firstNumber > 999999) throw new Error('Enter a starting page number from 0 to 999999.')
+      const document = await PDFDocument.load(await item.file.arrayBuffer())
+      const font = await document.embedFont('Helvetica')
+      document.getPages().forEach((page, index) => {
+        const { width } = page.getSize()
+        const label = String(firstNumber + index)
+        const fontSize = 10
+        const textWidth = font.widthOfTextAtSize(label, fontSize)
+        page.drawText(label, { x: (width - textWidth) / 2, y: 18, size: fontSize, font, color: { type: 'RGB', red: 0.25, green: 0.25, blue: 0.25 } as never })
+      })
+      const bytes = await document.save()
+      downloadBlob(new Blob([bytes as BlobPart], { type: 'application/pdf' }), `${safeFilename(item.file.name)}-numbered.pdf`)
+      setSuccess(`Added page numbers to ${document.getPageCount()} pages.`)
+    } catch (err) { setError(err instanceof Error ? err.message : 'Could not add page numbers to this PDF.') }
+    finally { setProcessing(false) }
+  }
+  return <ToolLayout title="Add PDF Page Numbers" description="Add centered page numbers at the bottom of each PDF page.">
+    <section className="tool-panel pdf-panel">
+      <FilePicker multiple={false} onFiles={files => { clear(); void addFiles(files); setSuccess('') }} busy={busy}/>
+      {item && <div className="pdf-selected-file"><PdfThumbnail file={item.file} label={`Preview of ${item.file.name}`}/><div><strong>{item.file.name}</strong><span>{item.pages} pages · {formatBytes(item.file.size)}</span></div><button className="pdf-remove" type="button" onClick={() => remove(item.id)} aria-label="Remove PDF"><Trash2 size={15}/></button></div>}
+      {item && <div className="page-range-field"><label htmlFor="starting-page-number">Starting number</label><input id="starting-page-number" type="number" min="0" max="999999" value={start} onChange={event => setStart(event.target.value)}/><span>Numbers are centered at the bottom of every page.</span></div>}
+      {error && <p className="tool-error" role="alert">{error}</p>}
+      {success && <p className="tool-success" role="status">{success}</p>}
+      <button className="primary-button pdf-submit" type="button" disabled={!item || busy || processing} onClick={() => void addNumbers()}>{processing ? 'Adding page numbers…' : 'Add page numbers'} <ArrowDownToLine size={15}/></button>
+    </section>
+    <p className="privacy-note">Page numbers are added locally using a standard PDF font. The original document is not modified.</p>
+  </ToolLayout>
+}
