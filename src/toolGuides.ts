@@ -6,6 +6,33 @@ export type ToolGuide = {
 }
 
 export const toolGuides: Record<string, ToolGuide> = {
+  'html-formatter': {
+    intro: 'Format HTML markup with consistent indentation using Prettier in your browser. Your source stays on your device.',
+    steps: ['Paste HTML into the input editor.', 'Select Format HTML.', 'Copy the formatted markup or download it as an HTML file.'],
+    tips: ['Formatting improves readability but does not validate application behavior.', 'Review embedded scripts and template syntax after formatting.'],
+    faqs: [
+      { question: 'Is my HTML uploaded?', answer: 'No. Formatting runs locally in your browser.' },
+      { question: 'Does formatting change how the page works?', answer: 'It changes whitespace and indentation, not the intended HTML structure. Review output when using non-standard template syntax.' },
+    ],
+  },
+  'css-minifier': {
+    intro: 'Minify CSS with esbuild in your browser. The tool parses CSS and removes unnecessary whitespace and syntax while preserving stylesheet rules.',
+    steps: ['Paste CSS into the input editor.', 'Select Minify CSS.', 'Review, copy or download the minified stylesheet.'],
+    tips: ['Keep an unminified source file in version control.', 'Test the minified stylesheet in the target browsers before publishing.'],
+    faqs: [
+      { question: 'Is my CSS uploaded?', answer: 'No. CSS minification runs locally in your browser.' },
+      { question: 'Does minification guarantee a smaller file?', answer: 'It usually reduces formatting overhead, but the result depends on the source code.' },
+    ],
+  },
+  'javascript-minifier': {
+    intro: 'Minify JavaScript with esbuild in your browser. The compiler parses JavaScript and removes unnecessary formatting and code where safe under its default minification settings.',
+    steps: ['Paste JavaScript into the input editor.', 'Select Minify JavaScript.', 'Review, copy or download the minified output.'],
+    tips: ['Keep the original source and source maps in your build workflow.', 'Test the output before deploying, especially when code depends on unusual runtime behavior.'],
+    faqs: [
+      { question: 'Is my JavaScript uploaded?', answer: 'No. Minification runs locally in your browser.' },
+      { question: 'Does this replace a production build pipeline?', answer: 'No. It is a convenient browser utility; use your project build pipeline for production bundling, dependency handling and source maps.' },
+    ],
+  },
   'base64': {
     intro: 'Encode text into standard Base64 or decode Base64 back into UTF-8 text. The conversion happens locally in your browser.',
     steps: ['Choose Encode or Decode.', 'Paste or type text in the input area.', 'Select the action and copy the result.'],
