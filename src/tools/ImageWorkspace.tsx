@@ -74,10 +74,13 @@ export function ImageCropper() {
     if (ratio !== 'free') {
       const rect = stageRef.current?.getBoundingClientRect()
       const target = ratios[ratio] * ((rect?.height ?? 1) / (rect?.width ?? 1))
-      if (width / Math.max(height, 0.001) > target) width = height * target
-      else height = width / target
-      width = Math.min(width, dx >= 0 ? 100 - anchor.x : anchor.x)
-      height = Math.min(height, dy >= 0 ? 100 - anchor.y : anchor.y)
+      if (width > height * target) height = width / target
+      else width = height * target
+      const maxWidth = dx >= 0 ? 100 - anchor.x : anchor.x
+      const maxHeight = dy >= 0 ? 100 - anchor.y : anchor.y
+      const scale = Math.min(1, maxWidth / Math.max(width, 0.001), maxHeight / Math.max(height, 0.001))
+      width *= scale
+      height *= scale
     }
     setSelection({ x: dx < 0 ? anchor.x - width : anchor.x, y: dy < 0 ? anchor.y - height : anchor.y, width, height })
   }
