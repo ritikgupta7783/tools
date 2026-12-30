@@ -503,3 +503,15 @@ test('visual PDF comparison highlights rendered page differences', async ({ page
   await expect(page.getByText('Visual difference', { exact: true })).toBeVisible()
   await expect(page.getByRole('img', { name: 'Visual difference map for page 1' })).toBeVisible()
 })
+
+
+test('QR generator validates and creates calendar event QR codes', async ({ page }) => {
+  await page.goto('/tools/qr-code-generator')
+  await page.getByLabel('QR code type').selectOption('event')
+  await page.getByLabel('Event title').fill('Project review')
+  await page.getByLabel('Starts').fill('2027-01-12T10:00')
+  await page.getByLabel('Ends').fill('2027-01-12T11:00')
+  await page.getByLabel('Location (optional)').fill('NIT Silchar')
+  await page.getByRole('button', { name: 'Generate QR code' }).click()
+  await expect(page.getByRole('img', { name: 'Generated QR code' })).toBeVisible()
+})
