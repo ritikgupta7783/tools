@@ -36,7 +36,7 @@ function uploadLabel(onChange: (file?: File) => void) {
 }
 
 export function ImageCropper() {
-  const { file, error, setError, choose, clear } = useLocalImage()
+  const { file, url, error, setError, choose, clear } = useLocalImage()
   const [ratio, setRatio] = useState<Ratio>('free')
   const [selection, setSelection] = useState<Selection>({ x: 12, y: 12, width: 76, height: 76 })
   const [dragStart, setDragStart] = useState<Point | null>(null)
@@ -211,7 +211,7 @@ const photoPresetDetails: Record<PhotoPreset, { label: string; width: number; he
   '30x40': { label: '30 × 40 mm', width: 354, height: 472 },
 }
 export function PassportPhotoStudio() {
-  const { file, url, error, setError, choose, clear } = useLocalImage()
+  const { file, error, setError, choose, clear } = useLocalImage()
   const [preset, setPreset] = useState<PhotoPreset>('35x45')
   const [copies, setCopies] = useState(1)
   const [format, setFormat] = useState<'image/jpeg' | 'image/png'>('image/jpeg')
