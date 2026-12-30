@@ -6,6 +6,15 @@ export type ToolGuide = {
 }
 
 export const toolGuides: Record<string, ToolGuide> = {
+  'pdf-metadata': {
+    intro: 'Inspect common PDF document information fields and create a copy with standard fields cleared. Processing happens locally in your browser.',
+    steps: ['Choose a PDF file.', 'Select View metadata to inspect title, author, subject, keywords, creator, producer and date fields.', 'Select Remove standard metadata to download a new PDF with those information dictionary entries removed.'],
+    tips: ['Keep your original PDF if you may need its document information later.', 'This tool does not remove all possible identifying data, attachments, annotations, embedded files or revision history.'],
+    faqs: [
+      { question: 'Does this remove every trace of metadata?', answer: 'No. It clears common PDF document information dictionary fields only. It is not a forensic scrubber and cannot guarantee that all identifying information is removed.' },
+      { question: 'Is my PDF uploaded?', answer: 'No. Inspection and editing run locally in your browser.' },
+    ],
+  },
   'delete-pdf-pages': {
     intro: 'Remove selected pages from a PDF and save a new copy. Page selection and PDF editing happen locally in your browser.',
     steps: ['Choose a PDF file.', 'Enter page numbers or ranges, such as 2, 4-6.', 'Select Delete selected pages and download the new PDF.'],
