@@ -10,7 +10,27 @@ export function ToolLayout({ title, description, children }: ToolLayoutProps) {
   const slug = location.pathname.split('/').filter(Boolean).at(-1) ?? ''
   const guide = toolGuides[slug]
   const category = catalogue.find(item => item.tools.some(tool => tool.slug === slug))
-  const related = [...(category?.tools ?? []), ...catalogue.flatMap(item => item.tools)].filter((tool, index, all) => tool.status === 'available' && tool.slug !== slug && all.findIndex(candidate => candidate.slug === tool.slug) === index).slice(0, 4)
+  const relatedPriority: Record<string, string[]> = {
+    'merge-pdf': ['split-pdf', 'compress-pdf', 'pdf-to-jpg', 'pdf-ocr'],
+    'split-pdf': ['merge-pdf', 'delete-pdf-pages', 'reorder-pdf', 'compress-pdf'],
+    'compress-pdf': ['merge-pdf', 'pdf-to-jpg', 'pdf-ocr', 'pdf-metadata'],
+    'pdf-ocr': ['image-ocr', 'pdf-to-jpg', 'merge-pdf', 'compress-pdf'],
+    'pdf-redaction': ['pdf-metadata', 'pdf-compare', 'pdf-visual-compare', 'pdf-ocr'],
+    'image-compressor': ['image-resizer', 'compress-image-20kb', 'bulk-image-tools', 'image-format-converter'],
+    'image-resizer': ['image-compressor', 'image-cropper', 'passport-photo-studio', 'compress-image-20kb'],
+    'image-cropper': ['image-resizer', 'passport-photo-studio', 'image-compressor', 'image-to-pdf'],
+    'image-ocr': ['pdf-ocr', 'image-metadata-remover', 'image-format-converter', 'image-compressor'],
+    'passport-photo-studio': ['passport-photo-print-sheet', 'image-resizer', 'image-compressor', 'document-preparation'],
+    'document-preparation': ['signature-thumb-studio', 'passport-photo-studio', 'image-resizer', 'image-compressor'],
+    'json-formatter': ['html-formatter', 'css-minifier', 'javascript-minifier', 'base64'],
+    'gst-calculator': ['percentage-calculator', 'salary-calculator', 'offer-comparison', 'age-calculator'],
+    'salary-calculator': ['offer-comparison', 'gst-calculator', 'percentage-calculator', 'meeting-time-calculator'],
+    'qr-code-generator': ['qr-batch-generator', 'password-generator', 'uuid-generator', 'url-encoder-decoder'],
+  }
+  const allTools = catalogue.flatMap(item => item.tools)
+  const availableBySlug = new Map(allTools.filter(tool => tool.status === 'available').map(tool => [tool.slug, tool]))
+  const curatedRelated = (relatedPriority[slug] ?? []).map(item => availableBySlug.get(item)).filter((tool): tool is NonNullable<typeof tool> => Boolean(tool))
+  const related = (curatedRelated.length ? curatedRelated : [...(category?.tools ?? []), ...allTools].filter(tool => tool.status === 'available' && tool.slug !== slug).slice(0, 4)).filter(tool => tool.slug !== slug).slice(0, 4)
   useLayoutEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
   }, [location.pathname])
@@ -38,6 +58,10 @@ export function ToolLayout({ title, description, children }: ToolLayoutProps) {
     const structuredData = {
       '@context': 'https://schema.org',
       '@graph': [
+        { '@type': 'BreadcrumbList', itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: canonicalOrigin + '/' },
+          { '@type': 'ListItem', position: 2, name: title, item: canonicalUrl },
+        ] },
         {
           '@type': 'SoftwareApplication',
           name: `${title} — KeepToolkit`,
@@ -64,6 +88,7 @@ export function ToolLayout({ title, description, children }: ToolLayoutProps) {
   return <div className="tool-page-shell">
     <a className="skip-link" href="#main-content">Skip to main content</a>
     <header className="topbar"><Link className="brand" to="/"><span className="brand-mark">k</span><span>keep<span>toolkit</span></span></Link><Link className="back-link" to="/"><ArrowLeft size={15} /> All tools</Link></header>
+    <nav className="breadcrumbs" aria-label="Breadcrumb"><ol><li><Link to="/">Home</Link></li><li aria-current="page">{title}</li></ol></nav>
     <main id="main-content" className="tool-main"><div className="tool-page-heading"><p className="eyebrow">KEEPTOOLKIT TOOL</p><h1>{title}</h1><p>{description}</p></div>{children}{guide && <article className="tool-guide"><h2>About {title}</h2><p>{guide.intro}</p><h2>How to use {title.toLowerCase()}</h2><ol>{guide.steps.map(step => <li key={step}>{step}</li>)}</ol><h2>Tips for better results</h2><ul>{guide.tips.map(tip => <li key={tip}>{tip}</li>)}</ul><h2>Frequently asked questions</h2><div className="tool-faqs">{guide.faqs.map(faq => <section key={faq.question}><h3>{faq.question}</h3><p>{faq.answer}</p></section>)}</div></article>}</main>
     {related.length > 0 && <nav className="related-tools" aria-label="Related tools"><h2>Related tools</h2><div>{related.map(tool => <Link key={tool.slug} to={`/tools/${tool.slug}`}><strong>{tool.name}</strong><span>{tool.description}</span></Link>)}</div><Link className="all-tools-link" to="/">Explore all KeepToolkit tools</Link></nav>}<footer className="tool-page-footer"><Link to="/">KeepToolkit</Link><span>Check each tool's privacy note for its processing details.</span></footer>
   </div>
