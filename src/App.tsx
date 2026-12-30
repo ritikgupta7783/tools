@@ -43,7 +43,13 @@ function ToolCard({ tool }: { tool: Tool }) {
 function CategorySection({ category, tools }: { category: ToolCategory; tools: Tool[] }) {
   const Icon = icons[category.icon as keyof typeof icons]
   if (!tools.length) return null
-  return <section className="category-section" aria-labelledby={`category-${category.name}`}><div className="category-heading"><div className="category-icon" aria-hidden="true"><Icon size={18} strokeWidth={1.8} /></div><div className="category-title"><h2 id={`category-${category.name}`}>{category.name}</h2><p>{category.description}</p></div><span className="category-count">{tools.length}</span></div><div className="tool-grid">{tools.map(tool => <ToolCard key={tool.slug} tool={tool} />)}</div></section>
+  return <section id={`category-${category.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`} className="category-section" aria-labelledby={`category-${category.name}`}><div className="category-heading"><div className="category-icon" aria-hidden="true"><Icon size={18} strokeWidth={1.8} /></div><div className="category-title"><h2 id={`category-${category.name}`}>{category.name}</h2><p>{category.description}</p></div><span className="category-count">{tools.length}</span></div><div className="tool-grid">{tools.map(tool => <ToolCard key={tool.slug} tool={tool} />)}</div></section>
+}
+function CategoryRail({ side, categories }: { side: 'left' | 'right'; categories: ToolCategory[] }) {
+  return <nav className={`category-rail category-rail-${side}`} aria-label={side === 'left' ? 'Tool categories, left' : 'Tool categories, right'}>
+    <span className="category-rail-label">CATEGORIES</span>
+    {categories.map(category => <a key={category.name} href={`#category-${category.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`} title={category.name}>{category.name}</a>)}
+  </nav>
 }
 function HomePage() {
   const [query, setQuery] = useState('')
@@ -82,7 +88,11 @@ function HomePage() {
   return <div className="app-shell">
     <header className="topbar"><Link className="brand" to="/" aria-label="KeepToolkit home"><span className="brand-mark" aria-hidden="true">k</span><span>keep<span>toolkit</span></span></Link><div className="topbar-note"><ShieldCheck size={15} aria-hidden="true" /> Private by design</div></header>
     <main><section className="intro" aria-labelledby="page-title"><p className="eyebrow"><span className="eyebrow-dot" /> YOUR EVERYDAY DIGITAL TOOLKIT</p><h1 id="page-title">Useful tools.<br /><span>Simply done.</span></h1><p className="intro-copy">Small tools for everyday tasks. No fuss.</p><label className="search-wrap"><Search size={19} className="search-icon" aria-hidden="true" /><input ref={inputRef} value={query} onChange={event => setQuery(event.target.value)} placeholder="Search for a tool..." aria-label="Search tools" type="search" autoComplete="off" spellCheck={false} />{query ? <button className="clear-search" type="button" onClick={() => setQuery('')} aria-label="Clear search"><X size={17} /></button> : <kbd aria-label="Keyboard shortcut Control K"><Command size={12} aria-hidden="true" /> K</kbd>}</label><p className="search-meta" aria-live="polite">{query ? <>{visibleCount} {visibleCount === 1 ? 'tool' : 'tools'} found <button type="button" onClick={() => setQuery('')}>Clear</button></> : <>{totalCount} tools <span>·</span> {catalogue.length} categories</>}</p></section>
-    <div className="catalogue">{visibleCategories.map(({ category, tools }) => <CategorySection key={category.name} category={category} tools={tools} />)}{visibleCount === 0 && <div className="empty-state"><Search size={22} aria-hidden="true" /><h2>No tools found</h2><p>Try a different search.</p><button type="button" onClick={() => setQuery('')}>Show all tools</button></div>}</div></main>
+    <div className="catalogue-layout">
+      {!query && <CategoryRail side="left" categories={catalogue.slice(0, 4)} />}
+      <div className="catalogue">{visibleCategories.map(({ category, tools }) => <CategorySection key={category.name} category={category} tools={tools} />)}{visibleCount === 0 && <div className="empty-state"><Search size={22} aria-hidden="true" /><h2>No tools found</h2><p>Try a different search.</p><button type="button" onClick={() => setQuery('')}>Show all tools</button></div>}</div>
+      {!query && <CategoryRail side="right" categories={catalogue.slice(4)} />}
+    </div></main>
     <footer className="footer"><div className="footer-brand"><span className="brand-mark" aria-hidden="true">k</span><strong>keeptoolkit</strong><span>Useful tools. Less effort.</span></div><div className="footer-bottom"><span>© {new Date().getFullYear()} KeepToolkit</span><span>Made for everyday tasks.</span></div></footer>
   </div>
 }
