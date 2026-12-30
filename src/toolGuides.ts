@@ -6,6 +6,16 @@ export type ToolGuide = {
 }
 
 export const toolGuides: Record<string, ToolGuide> = {
+  'image-ocr': {
+    intro: 'Extract editable text from JPG, PNG, WebP and BMP images using Tesseract.js in your browser. English, Hindi and combined recognition are available.',
+    steps: ['Upload a supported image up to 20 MB.', 'Choose English, Hindi or English + Hindi.', 'Select Extract text and wait for the OCR engine and language data to load.', 'Review and correct the recognized text, then copy it or download a TXT file.'],
+    tips: ['Use sharp, well-lit images with straight text and good contrast.', 'The first run downloads language data and can take longer than later runs.', 'OCR is not perfect with handwriting, decorative fonts, tables or low-resolution scans; proofread the output.'],
+    faqs: [
+      { question: 'Does this support Hindi?', answer: 'Yes. Select Hindi or English + Hindi before starting recognition.' },
+      { question: 'Is my image uploaded?', answer: 'No. OCR runs locally in your browser. The OCR engine and language data are downloaded from a public CDN, but the image is not sent to that CDN.' },
+      { question: 'Can it recognize handwriting?', answer: 'It may recognize some clear handwriting, but results are less reliable than printed text. Review all output.' },
+    ],
+  },
   'signature-thumb-studio': {
     intro: 'Prepare signature and thumb-impression images with custom pixel dimensions and minimum/maximum file-size targets. Signature cleanup can remove a light paper background and export a transparent PNG.',
     steps: ['Choose Signature or Thumb impression as the asset type.', 'Upload one or more JPG, PNG or WebP images.', 'Set required width, height, minimum and maximum file size, and output format.', 'For signatures, optionally enable transparent background cleanup and adjust its strength.', 'Prepare each image or all images, inspect the preview and download files individually or as a ZIP.'],
