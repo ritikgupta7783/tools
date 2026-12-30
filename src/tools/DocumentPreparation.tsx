@@ -1,0 +1,191 @@
+import { useEffect, useRef, useState } from 'react'
+import JSZip from 'jszip'
+import { Archive, ArrowDownToLine, ImagePlus, Trash2 } from 'lucide-react'
+import { ToolLayout } from './ToolPages'
+import { downloadBlob, safeFilename } from './pdfUtils'
+
+type AssetKind = 'photo' | 'signature' | 'thumb' | 'document'
+type OutputFormat = 'image/jpeg' | 'image/png'
+type Asset = {
+  id: string
+  file: File
+  previewUrl: string
+  kind: AssetKind
+  width: number
+  height: number
+  maxKb: number
+  format: OutputFormat
+  result?: Blob
+  resultUrl?: string
+  reachedTarget?: boolean
+  error?: string
+}
+const MAX_FILES = 10
+const MAX_FILE_BYTES = 25 * 1024 * 1024
+const MAX_DIMENSION = 12000
+const kindLabels: Record<AssetKind, string> = {
+  photo: 'Photograph',
+  signature: 'Signature',
+  thumb: 'Thumb impression',
+  document: 'Document image',
+}
+const formatBytes = (bytes: number) => bytes < 1024 ? `${bytes} B` : bytes < 1024 * 1024 ? `${(bytes / 1024).toFixed(1)} KB` : `${(bytes / (1024 * 1024)).toFixed(2)} MB`
+const extensionFor = (format: OutputFormat) => format === 'image/jpeg' ? 'jpg' : 'png'
+
+async function encodeCanvas(canvas: HTMLCanvasElement, format: OutputFormat, quality: number) {
+  return new Promise<Blob>((resolve, reject) => {
+    canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('The browser could not export this image.')), format, quality)
+  })
+}
+
+export function DocumentPreparation() {
+  const [assets, setAssets] = useState<Asset[]>([])
+  const [kind, setKind] = useState<AssetKind>('photo')
+  const [busy, setBusy] = useState(false)
+  const [zipBusy, setZipBusy] = useState(false)
+  const [message, setMessage] = useState('')
+  const [error, setError] = useState('')
+  const urls = useRef(new Set<string>())
+  useEffect(() => () => { urls.current.forEach(url => URL.revokeObjectURL(url)) }, [])
+
+  const addFiles = async (files: FileList | File[]) => {
+    setError(''); setMessage('')
+    const selected = Array.from(files)
+    if (assets.length + selected.length > MAX_FILES) { setError(`Add up to ${MAX_FILES} images per workspace.`); return }
+    setBusy(true)
+    const added: Asset[] = []
+    try {
+      for (const file of selected) {
+        if (!(file.type.startsWith('image/') || /\.(jpe?g|png|webp)$/iu.test(file.name))) throw new Error(`${file.name}: choose a JPG, PNG or WebP image.`)
+        if (file.size > MAX_FILE_BYTES) throw new Error(`${file.name}: files must be 25 MB or smaller.`)
+        const bitmap = await createImageBitmap(file)
+        if (bitmap.width > MAX_DIMENSION || bitmap.height > MAX_DIMENSION) { bitmap.close(); throw new Error(`${file.name}: dimensions exceed 12,000 pixels.`) }
+        const previewUrl = URL.createObjectURL(file)
+        urls.current.add(previewUrl)
+        added.push({
+          id: `${file.name}-${file.lastModified}-${Math.random().toString(36).slice(2)}`,
+          file, previewUrl, kind, width: bitmap.width, height: bitmap.height,
+          maxKb: 100, format: 'image/jpeg',
+        })
+        bitmap.close()
+      }
+      setAssets(current => [...current, ...added])
+    } catch (err) {
+      added.forEach(asset => { URL.revokeObjectURL(asset.previewUrl); urls.current.delete(asset.previewUrl) })
+      setError(err instanceof Error ? err.message : 'Could not read the selected image files.')
+    } finally { setBusy(false) }
+  }
+
+  const clearResult = (asset: Asset) => {
+    if (asset.resultUrl) { URL.revokeObjectURL(asset.resultUrl); urls.current.delete(asset.resultUrl) }
+    return { result: undefined, resultUrl: undefined, reachedTarget: undefined, error: undefined }
+  }
+  const updateAsset = (id: string, patch: Partial<Asset>) => setAssets(current => current.map(asset => {
+    if (asset.id !== id) return asset
+    const reset = clearResult(asset)
+    return { ...asset, ...reset, ...patch }
+  }))
+  const removeAsset = (asset: Asset) => {
+    URL.revokeObjectURL(asset.previewUrl); urls.current.delete(asset.previewUrl)
+    if (asset.resultUrl) { URL.revokeObjectURL(asset.resultUrl); urls.current.delete(asset.resultUrl) }
+    setAssets(current => current.filter(item => item.id !== asset.id))
+  }
+
+  const prepareAsset = async (asset: Asset) => {
+    const width = Number(asset.width)
+    const height = Number(asset.height)
+    if (!Number.isInteger(width) || !Number.isInteger(height) || width < 1 || height < 1 || width > MAX_DIMENSION || height > MAX_DIMENSION) {
+      updateAsset(asset.id, { error: 'Enter whole-number dimensions from 1 to 12,000 pixels.' })
+      return false
+    }
+    if (!Number.isInteger(asset.maxKb) || asset.maxKb < 0 || asset.maxKb > 25000) {
+      updateAsset(asset.id, { error: 'Maximum file size must be 0 (no limit) or a whole number up to 25,000 KB.' })
+      return false
+    }
+    let bitmap: ImageBitmap | undefined
+    try {
+      bitmap = await createImageBitmap(asset.file)
+      const canvas = document.createElement('canvas')
+      canvas.width = width; canvas.height = height
+      const context = canvas.getContext('2d')
+      if (!context) throw new Error('Canvas processing is unavailable in this browser.')
+      if (asset.format === 'image/jpeg') { context.fillStyle = '#fff'; context.fillRect(0, 0, width, height) }
+      context.drawImage(bitmap, 0, 0, width, height)
+      let quality = 0.92
+      let blob = await encodeCanvas(canvas, asset.format, quality)
+      const limit = asset.maxKb * 1024
+      if (asset.maxKb > 0 && asset.format === 'image/jpeg') {
+        for (let attempt = 0; attempt < 10 && blob.size > limit && quality > 0.25; attempt++) {
+          quality = Math.max(0.25, quality - 0.08)
+          blob = await encodeCanvas(canvas, asset.format, quality)
+        }
+      }
+      const reachedTarget = asset.maxKb === 0 || blob.size <= limit
+      const resultUrl = URL.createObjectURL(blob)
+      urls.current.add(resultUrl)
+      setAssets(current => current.map(item => {
+        if (item.id !== asset.id) return item
+        if (item.resultUrl) { URL.revokeObjectURL(item.resultUrl); urls.current.delete(item.resultUrl) }
+        return { ...item, result: blob, resultUrl, reachedTarget, error: undefined }
+      }))
+      return reachedTarget
+    } catch (err) {
+      updateAsset(asset.id, { error: err instanceof Error ? err.message : 'Could not prepare this image.' })
+      return false
+    } finally { bitmap?.close() }
+  }
+
+  const prepareAll = async () => {
+    setBusy(true); setError(''); setMessage('')
+    let succeeded = 0
+    for (const asset of assets) {
+      const reached = await prepareAsset(asset)
+      if (reached) succeeded++
+    }
+    setMessage(`Prepared ${assets.length} image(s). ${succeeded} met the requested file-size limits.`)
+    setBusy(false)
+  }
+
+  const downloadZip = async () => {
+    const ready = assets.filter(asset => asset.result)
+    if (!ready.length) return
+    setZipBusy(true); setError('')
+    try {
+      const zip = new JSZip()
+      ready.forEach(asset => {
+        const filename = `${safeFilename(asset.file.name)}-${asset.kind}-${asset.width}x${asset.height}.${extensionFor(asset.format)}`
+        zip.file(filename, asset.result as Blob)
+      })
+      const archive = await zip.generateAsync({ type: 'blob' })
+      downloadBlob(archive, 'keeptoolkit-prepared-documents.zip')
+      setMessage(`Downloaded ${ready.length} prepared file(s) in one ZIP archive.`)
+    } catch (err) { setError(err instanceof Error ? err.message : 'Could not create the ZIP archive.') }
+    finally { setZipBusy(false) }
+  }
+
+  return <ToolLayout title="Document Preparation Workspace" description="Prepare application photos, signatures and document images to custom pixel dimensions and file-size limits.">
+    <section className="tool-panel prep-panel">
+      <div className="prep-intro"><strong>Custom requirements</strong><span>No unverified exam or portal presets are included. Enter the exact dimensions and file-size limits from your application instructions.</span></div>
+      <label className="format-select prep-kind">Asset type<select value={kind} onChange={event => setKind(event.target.value as AssetKind)}><option value="photo">Photograph</option><option value="signature">Signature</option><option value="thumb">Thumb impression</option><option value="document">Document image</option></select></label>
+      <label className={`pdf-dropzone image-upload ${busy ? 'is-busy' : ''}`}>
+        <ImagePlus size={24} strokeWidth={1.5}/><strong>{busy ? 'Preparing workspace…' : 'Add document images'}</strong><span>JPG, PNG or WebP · up to 25 MB each · maximum {MAX_FILES} files</span>
+        <input type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={busy} onChange={event => { if (event.target.files?.length) void addFiles(event.target.files); event.currentTarget.value = '' }}/>
+      </label>
+      {assets.length > 0 && <div className="prep-toolbar"><strong>{assets.length} image(s) in workspace</strong><div><button className="text-button" type="button" disabled={busy} onClick={() => { assets.forEach(removeAsset); setMessage(''); setError('') }}>Clear all</button><button className="primary-button" type="button" disabled={busy} onClick={() => void prepareAll()}>{busy ? 'Preparing…' : 'Prepare all images'}</button></div></div>}
+      <div className="prep-grid">{assets.map(asset => <article className="prep-card" key={asset.id}>
+        <div className="prep-card-heading"><span>{kindLabels[asset.kind]}</span><button type="button" className="pdf-remove" aria-label={`Remove ${asset.file.name}`} onClick={() => removeAsset(asset)}><Trash2 size={15}/></button></div>
+        <div className="prep-original"><img src={asset.previewUrl} alt={`Original ${kindLabels[asset.kind]}: ${asset.file.name}`}/><div><strong title={asset.file.name}>{asset.file.name}</strong><span>{formatBytes(asset.file.size)} · {asset.width} × {asset.height} px</span></div></div>
+        <label className="format-select">Asset type<select value={asset.kind} onChange={event => updateAsset(asset.id, { kind: event.target.value as AssetKind })}><option value="photo">Photograph</option><option value="signature">Signature</option><option value="thumb">Thumb impression</option><option value="document">Document image</option></select></label>
+        <div className="prep-dimensions"><label>Width (px)<input type="number" min="1" max={MAX_DIMENSION} value={asset.width} onChange={event => updateAsset(asset.id, { width: Number(event.target.value) })}/></label><label>Height (px)<input type="number" min="1" max={MAX_DIMENSION} value={asset.height} onChange={event => updateAsset(asset.id, { height: Number(event.target.value) })}/></label></div>
+        <div className="prep-dimensions"><label>Maximum size (KB)<input type="number" min="0" max="25000" value={asset.maxKb} onChange={event => updateAsset(asset.id, { maxKb: Number(event.target.value) })}/></label><label>Format<select value={asset.format} onChange={event => updateAsset(asset.id, { format: event.target.value as OutputFormat })}><option value="image/jpeg">JPG</option><option value="image/png">PNG</option></select></label></div>
+        <button className="secondary-button prep-single" type="button" disabled={busy} onClick={() => void prepareAsset(asset)}>Prepare this image</button>
+        {asset.error && <p className="tool-error" role="alert">{asset.error}</p>}
+        {asset.result && asset.resultUrl && <div className="prep-result"><img src={asset.resultUrl} alt={`Prepared ${kindLabels[asset.kind]} preview`}/><div><strong>{formatBytes(asset.result.size)} · {asset.width} × {asset.height}px</strong><span>{asset.reachedTarget ? 'File-size target met' : 'File-size target not reached'}</span><button className="secondary-button" type="button" onClick={() => downloadBlob(asset.result as Blob, `${safeFilename(asset.file.name)}-${asset.kind}-${asset.width}x${asset.height}.${extensionFor(asset.format)}`)}><ArrowDownToLine size={14}/> Download</button></div></div>}
+      </article>)}</div>
+      {error && <p className="tool-error" role="alert">{error}</p>}
+      {message && <p className="tool-success" role="status">{message}</p>}
+      {assets.some(asset => asset.result) && <button className="primary-button prep-zip" type="button" disabled={zipBusy} onClick={() => void downloadZip()}>{zipBusy ? 'Creating ZIP…' : 'Download prepared files as ZIP'} <Archive size={15}/></button>}
+    </section>
+    <p className="privacy-note">Images are processed locally in your browser. Original files are not changed or uploaded. JPG export flattens transparent areas onto white. Dimensions are kept exactly as entered; resizing may stretch an image if its aspect ratio changes.</p>
+  </ToolLayout>
+}
