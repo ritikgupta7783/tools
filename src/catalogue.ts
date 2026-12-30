@@ -27,7 +27,7 @@ export const catalogue: ToolCategory[] = [
       {name: 'Document Preparation Workspace', description: 'Prepare application photos, signatures and thumb impressions with exam-cycle presets, custom dimensions and transparent signature background cleaning.', slug: 'document-preparation', aliases: ['photo signature resize', 'application photo', 'document image prep', 'signature background cleaner', 'exam photo resizer', 'thumb impression resize'], status: 'available'},
       {name: 'Merge PDF', description: 'Combine multiple PDF files into one document.', slug: 'merge-pdf', aliases: ['join pdf', 'combine pdf'], status: 'available'},
       {name: 'Split PDF', description: 'Extract selected pages into separate PDF files.', slug: 'split-pdf', aliases: ['extract pdf'], status: 'available'},
-      planned('Compress PDF', 'Reduce PDF file size for easier sharing.', 'compress-pdf', ['reduce pdf size']),
+      {name: 'Compress PDF', description: 'Create a smaller image-based PDF with selectable quality and honest size comparison.', slug: 'compress-pdf', aliases: ['reduce pdf size', 'shrink pdf'], status: 'available'},
       {name: 'Image to PDF', description: 'Turn JPG, PNG or WebP images into a single PDF.', slug: 'image-to-pdf', aliases: ['jpg to pdf', 'png to pdf'], status: 'available'},
       {name: 'PDF to JPG', description: 'Convert each PDF page into a downloadable JPG image.', slug: 'pdf-to-jpg', aliases: ['pdf to image', 'convert pdf to jpg'], status: 'available'},
       {name: 'Rotate PDF', description: 'Rotate all pages and save an updated PDF.', slug: 'rotate-pdf', aliases: [], status: 'available'},
