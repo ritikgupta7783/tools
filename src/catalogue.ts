@@ -1,0 +1,130 @@
+export type ToolStatus = 'planned' | 'restricted'
+export type Tool = {
+  name: string
+  description: string
+  slug: string
+  aliases: string[]
+  status: ToolStatus
+}
+
+export type ToolCategory = {
+  name: string
+  description: string
+  icon: string
+  tools: Tool[]
+}
+
+const planned = (name: string, description: string, slug: string, aliases: string[] = []): Tool =>
+  ({ name, description, slug, aliases, status: 'planned' })
+
+const restricted = (name: string, description: string, slug: string, aliases: string[] = []): Tool =>
+  ({ name, description, slug, aliases, status: 'restricted' })
+
+export const catalogue: ToolCategory[] = [
+  {
+    name: 'PDF & Documents', description: 'Prepare, organize and convert documents.', icon: 'FileText',
+    tools: [
+      planned('Merge PDF', 'Combine multiple PDF files into one document.', 'merge-pdf', ['join pdf', 'combine pdf']),
+      planned('Split PDF', 'Separate selected pages into individual files.', 'split-pdf', ['extract pdf']),
+      planned('Compress PDF', 'Reduce PDF file size for easier sharing.', 'compress-pdf', ['reduce pdf size']),
+      planned('Image to PDF', 'Turn images into a single PDF document.', 'image-to-pdf', ['jpg to pdf', 'png to pdf']),
+      planned('PDF to JPG', 'Convert PDF pages into images.', 'pdf-to-jpg'),
+      planned('Rotate PDF', 'Rotate pages and save an updated PDF.', 'rotate-pdf'),
+      planned('Reorder PDF Pages', 'Arrange PDF pages in the order you need.', 'reorder-pdf'),
+      planned('Add Page Numbers', 'Add page numbers to a PDF.', 'add-pdf-page-numbers'),
+      planned('PDF Metadata', 'Inspect or remove document metadata.', 'pdf-metadata'),
+      planned('PDF OCR', 'Make scanned documents searchable.', 'pdf-ocr'),
+      planned('PDF Redaction', 'Permanently remove sensitive document content.', 'pdf-redaction'),
+    ],
+  },
+  {
+    name: 'Image Tools', description: 'Resize, compress and convert images.', icon: 'Image',
+    tools: [
+      planned('Image Compressor', 'Make image files smaller while balancing quality.', 'image-compressor', ['compress photo']),
+      planned('Image Resizer', 'Resize images to custom dimensions.', 'image-resizer'),
+      planned('Compress to 20KB', 'Prepare an image for a maximum 20KB target.', 'compress-image-20kb'),
+      planned('Compress to 50KB', 'Prepare an image for a maximum 50KB target.', 'compress-image-50kb'),
+      planned('Compress to 100KB', 'Prepare an image for a maximum 100KB target.', 'compress-image-100kb'),
+      planned('Passport Photo Resizer', 'Prepare a passport-style photo to chosen dimensions.', 'passport-photo-resizer'),
+      planned('Signature Resizer', 'Resize a scanned signature for online forms.', 'signature-resizer'),
+      planned('Signature Background Cleaner', 'Clean a signature image background.', 'signature-background-cleaner'),
+      planned('Passport Photo Print Sheet', 'Arrange multiple photos on a print-ready sheet.', 'passport-photo-print-sheet', ['4x6 photo sheet']),
+      planned('Bulk Image Tools', 'Resize or compress multiple images together.', 'bulk-image-tools'),
+      planned('Image Cropper', 'Crop an image to the area you need.', 'image-cropper'),
+      planned('JPG to PNG', 'Convert JPG images to PNG.', 'jpg-to-png'),
+      planned('PNG to JPG', 'Convert PNG images to JPG.', 'png-to-jpg'),
+      planned('JPG to WebP', 'Convert JPG images to WebP.', 'jpg-to-webp'),
+      planned('Image Metadata Remover', 'Remove metadata from image files.', 'image-metadata-remover'),
+    ],
+  },
+  {
+    name: 'Text & Writing', description: 'Small text utilities for everyday work.', icon: 'Type',
+    tools: [
+      planned('Word Counter', 'Count words, characters and paragraphs.', 'word-counter'),
+      planned('Character Counter', 'Count characters with and without spaces.', 'character-counter'),
+      planned('Text Case Converter', 'Change text to upper, lower or title case.', 'text-case-converter'),
+      planned('Duplicate Line Remover', 'Remove repeated lines from text.', 'duplicate-line-remover'),
+      planned('Text Sorter', 'Sort lines alphabetically or numerically.', 'text-sorter'),
+      planned('SRT to TXT', 'Extract readable text from subtitle files.', 'srt-to-txt'),
+      planned('VTT to SRT', 'Convert WebVTT subtitles into SRT format.', 'vtt-to-srt'),
+    ],
+  },
+  {
+    name: 'Developer Tools', description: 'Format, inspect and encode data locally.', icon: 'Code2',
+    tools: [
+      planned('JSON Formatter', 'Format and validate JSON data.', 'json-formatter', ['json beautifier', 'json validator']),
+      planned('HTML Formatter', 'Format HTML markup for readability.', 'html-formatter'),
+      planned('CSS Minifier', 'Minify CSS code.', 'css-minifier'),
+      planned('JavaScript Minifier', 'Minify JavaScript code.', 'javascript-minifier', ['js minifier']),
+      planned('Base64 Encoder / Decoder', 'Encode or decode Base64 strings.', 'base64'),
+      planned('URL Encoder / Decoder', 'Encode or decode URL components.', 'url-encoder-decoder'),
+      planned('JWT Decoder', 'Inspect JWT header and payload locally.', 'jwt-decoder'),
+      planned('UUID Generator', 'Generate random UUID identifiers.', 'uuid-generator'),
+      planned('Regex Tester', 'Test regular expressions against sample text.', 'regex-tester'),
+    ],
+  },
+  {
+    name: 'Calculators & Converters', description: 'Quick calculations and useful conversions.', icon: 'Calculator',
+    tools: [
+      planned('Percentage Calculator', 'Calculate percentages and percentage changes.', 'percentage-calculator'),
+      planned('Age Calculator', 'Calculate age from a date of birth.', 'age-calculator'),
+      planned('Unit Converter', 'Convert common measurement units.', 'unit-converter'),
+      planned('Currency Converter', 'Convert supported currencies using sourced rates.', 'currency-converter'),
+      planned('GST Calculator', 'Calculate GST-inclusive and exclusive amounts.', 'gst-calculator'),
+      planned('Salary Calculator', 'Estimate Indian take-home salary from CTC.', 'salary-calculator', ['ctc calculator', 'in hand salary']),
+      planned('Offer Comparison', 'Compare compensation structures and assumptions.', 'offer-comparison'),
+      planned('Meeting Time Calculator', 'Compare meeting times across time zones.', 'meeting-time-calculator'),
+    ],
+  },
+  {
+    name: 'Productivity', description: 'Simple tools to help plan and focus.', icon: 'Clock3',
+    tools: [
+      planned('Pomodoro Timer', 'Work in focused intervals with breaks.', 'pomodoro-timer', ['focus timer']),
+      planned('Countdown Timer', 'Start a simple countdown.', 'countdown-timer'),
+      planned('Stopwatch', 'Measure elapsed time.', 'stopwatch'),
+      planned('Daily Planner', 'Organize tasks for the day.', 'daily-planner'),
+      planned('Habit Tracker', 'Track daily habits on your device.', 'habit-tracker'),
+      planned('Random Number Generator', 'Generate a number within a chosen range.', 'random-number-generator'),
+    ],
+  },
+  {
+    name: 'QR & Generators', description: 'Create useful codes and everyday values.', icon: 'QrCode',
+    tools: [
+      planned('QR Code Generator', 'Create QR codes for links and text.', 'qr-code-generator'),
+      planned('Password Generator', 'Generate strong random passwords in your browser.', 'password-generator'),
+      planned('Color Picker', 'Choose a color and copy its values.', 'color-picker'),
+      planned('Text to Speech', 'Read text aloud using browser voices.', 'text-to-speech'),
+    ],
+  },
+  {
+    name: 'Video & Captions', description: 'Work with media you own or are authorized to use.', icon: 'Clapperboard',
+    tools: [
+      planned('Video Compressor', 'Compress a video file you provide.', 'video-compressor'),
+      planned('Video to MP3', 'Extract audio from an authorized video file.', 'video-to-mp3'),
+      planned('Video Metadata Viewer', 'Inspect basic video file metadata.', 'video-metadata-viewer'),
+      restricted('YouTube Video Downloader', 'Unavailable while a compliant, approved method is not established.', 'youtube-downloader'),
+      restricted('Instagram Downloader', 'Unavailable while a compliant, approved method is not established.', 'instagram-downloader'),
+      restricted('YouTube Transcript', 'Public-video transcript extraction is not offered without an authorized workflow.', 'youtube-transcript'),
+    ],
+  },
+]
