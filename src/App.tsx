@@ -1,134 +1,44 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { Link, Route, Routes } from 'react-router-dom'
 import { Search, X, FileText, Image, Type, Code2, Calculator, Clock3, QrCode, Clapperboard, ShieldCheck, Command } from 'lucide-react'
 import { catalogue, type Tool, type ToolCategory } from './catalogue'
+import { JsonFormatter, PomodoroTimer, TextCaseConverter, WordCounter, ToolLayout } from './tools/ToolPages'
 
 const icons = { FileText, Image, Type, Code2, Calculator, Clock3, QrCode, Clapperboard }
-
-const searchableCatalogue = catalogue.map(category => ({
-  ...category,
-  searchableTools: category.tools.map(tool => ({
-    tool,
-    searchText: [tool.name, tool.description, category.name, ...tool.aliases].join(' ').toLocaleLowerCase(),
-  })),
-}))
+const searchableCatalogue = catalogue.map(category => ({ ...category, searchableTools: category.tools.map(tool => ({ tool, searchText: [tool.name, tool.description, category.name, ...tool.aliases].join(' ').toLocaleLowerCase() })) }))
 
 function ToolCard({ tool }: { tool: Tool }) {
-  return (
-    <article className="tool-card">
-      <div className="tool-card-copy">
-        <h3 className="tool-name">{tool.name}</h3>
-        <p className="tool-description">{tool.description}</p>
-      </div>
-      <span className={`status status-${tool.status}`}>
-        {tool.status === 'restricted' ? 'Restricted' : 'Coming soon'}
-      </span>
-    </article>
-  )
+  const content = <><div className="tool-card-copy"><h3 className="tool-name">{tool.name}</h3><p className="tool-description">{tool.description}</p></div><span className={`status status-${tool.status}`}>{tool.status === 'restricted' ? 'Restricted' : tool.status === 'available' ? 'Open tool' : 'Coming soon'}</span></>
+  return tool.status === 'available' ? <Link className="tool-card tool-card-link" to={`/tools/${tool.slug}`}>{content}</Link> : <article className="tool-card">{content}</article>
 }
-
 function CategorySection({ category, tools }: { category: ToolCategory; tools: Tool[] }) {
   const Icon = icons[category.icon as keyof typeof icons]
   if (!tools.length) return null
-
-  return (
-    <section className="category-section" aria-labelledby={`category-${category.name}`}>
-      <div className="category-heading">
-        <div className="category-icon" aria-hidden="true"><Icon size={18} strokeWidth={1.8} /></div>
-        <div className="category-title">
-          <h2 id={`category-${category.name}`}>{category.name}</h2>
-          <p>{category.description}</p>
-        </div>
-        <span className="category-count">{tools.length}</span>
-      </div>
-      <div className="tool-grid">{tools.map(tool => <ToolCard key={tool.slug} tool={tool} />)}</div>
-    </section>
-  )
+  return <section className="category-section" aria-labelledby={`category-${category.name}`}><div className="category-heading"><div className="category-icon" aria-hidden="true"><Icon size={18} strokeWidth={1.8} /></div><div className="category-title"><h2 id={`category-${category.name}`}>{category.name}</h2><p>{category.description}</p></div><span className="category-count">{tools.length}</span></div><div className="tool-grid">{tools.map(tool => <ToolCard key={tool.slug} tool={tool} />)}</div></section>
 }
-
-export default function App() {
+function HomePage() {
   const [query, setQuery] = useState('')
   const inputRef = useRef<HTMLInputElement>(null)
   const normalizedQuery = query.trim().toLocaleLowerCase()
-
-  const visibleCategories = useMemo(() => searchableCatalogue.map(category => ({
-    category,
-    tools: category.searchableTools
-      .filter(item => !normalizedQuery || item.searchText.includes(normalizedQuery))
-      .map(item => item.tool),
-  })).filter(item => item.tools.length), [normalizedQuery])
-
+  const visibleCategories = useMemo(() => searchableCatalogue.map(category => ({ category, tools: category.searchableTools.filter(item => !normalizedQuery || item.searchText.includes(normalizedQuery)).map(item => item.tool) })).filter(item => item.tools.length), [normalizedQuery])
   const visibleCount = visibleCategories.reduce((total, item) => total + item.tools.length, 0)
   const totalCount = catalogue.reduce((total, category) => total + category.tools.length, 0)
-
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
-        event.preventDefault()
-        inputRef.current?.focus()
-      }
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); inputRef.current?.focus() }
       if (event.key === 'Escape' && query) setQuery('')
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [query])
-
-  return (
-    <div className="app-shell">
-      <header className="topbar">
-        <a className="brand" href="/" aria-label="KeepToolkit home">
-          <span className="brand-mark" aria-hidden="true">k</span>
-          <span>keep<span>toolkit</span></span>
-        </a>
-        <div className="topbar-note"><ShieldCheck size={15} aria-hidden="true" /> Private by design</div>
-      </header>
-
-      <main>
-        <section className="intro" aria-labelledby="page-title">
-          <p className="eyebrow"><span className="eyebrow-dot" /> YOUR EVERYDAY DIGITAL TOOLKIT</p>
-          <h1 id="page-title">Useful tools.<br /><span>Simply done.</span></h1>
-          <p className="intro-copy">Small tools for everyday tasks. No fuss.</p>
-          <label className="search-wrap">
-            <Search size={19} className="search-icon" aria-hidden="true" />
-            <input
-              ref={inputRef}
-              value={query}
-              onChange={event => setQuery(event.target.value)}
-              placeholder="Search for a tool..."
-              aria-label="Search tools"
-              type="search"
-              autoComplete="off"
-              spellCheck={false}
-            />
-            {query ? (
-              <button className="clear-search" type="button" onClick={() => setQuery('')} aria-label="Clear search"><X size={17} /></button>
-            ) : (
-              <kbd aria-label="Keyboard shortcut Control K"><Command size={12} aria-hidden="true" /> K</kbd>
-            )}
-          </label>
-          <p className="search-meta" aria-live="polite">
-            {query ? <>{visibleCount} {visibleCount === 1 ? 'tool' : 'tools'} found <button type="button" onClick={() => setQuery('')}>Clear</button></> : <>{totalCount} tools <span>·</span> {catalogue.length} categories</>}
-          </p>
-        </section>
-
-        <div className="catalogue">
-          {visibleCategories.map(({ category, tools }) => (
-            <CategorySection key={category.name} category={category} tools={tools} />
-          ))}
-          {visibleCount === 0 && (
-            <div className="empty-state">
-              <Search size={22} aria-hidden="true" />
-              <h2>No tools found</h2>
-              <p>Try a different search.</p>
-              <button type="button" onClick={() => setQuery('')}>Show all tools</button>
-            </div>
-          )}
-        </div>
-      </main>
-
-      <footer className="footer">
-        <div className="footer-brand"><span className="brand-mark" aria-hidden="true">k</span><strong>keeptoolkit</strong><span>Useful tools. Less effort.</span></div>
-        <div className="footer-bottom"><span>© {new Date().getFullYear()} KeepToolkit</span><span>Made for everyday tasks.</span></div>
-      </footer>
-    </div>
-  )
+  return <div className="app-shell">
+    <header className="topbar"><Link className="brand" to="/" aria-label="KeepToolkit home"><span className="brand-mark" aria-hidden="true">k</span><span>keep<span>toolkit</span></span></Link><div className="topbar-note"><ShieldCheck size={15} aria-hidden="true" /> Private by design</div></header>
+    <main><section className="intro" aria-labelledby="page-title"><p className="eyebrow"><span className="eyebrow-dot" /> YOUR EVERYDAY DIGITAL TOOLKIT</p><h1 id="page-title">Useful tools.<br /><span>Simply done.</span></h1><p className="intro-copy">Small tools for everyday tasks. No fuss.</p><label className="search-wrap"><Search size={19} className="search-icon" aria-hidden="true" /><input ref={inputRef} value={query} onChange={event => setQuery(event.target.value)} placeholder="Search for a tool..." aria-label="Search tools" type="search" autoComplete="off" spellCheck={false} />{query ? <button className="clear-search" type="button" onClick={() => setQuery('')} aria-label="Clear search"><X size={17} /></button> : <kbd aria-label="Keyboard shortcut Control K"><Command size={12} aria-hidden="true" /> K</kbd>}</label><p className="search-meta" aria-live="polite">{query ? <>{visibleCount} {visibleCount === 1 ? 'tool' : 'tools'} found <button type="button" onClick={() => setQuery('')}>Clear</button></> : <>{totalCount} tools <span>·</span> {catalogue.length} categories</>}</p></section>
+    <div className="catalogue">{visibleCategories.map(({ category, tools }) => <CategorySection key={category.name} category={category} tools={tools} />)}{visibleCount === 0 && <div className="empty-state"><Search size={22} aria-hidden="true" /><h2>No tools found</h2><p>Try a different search.</p><button type="button" onClick={() => setQuery('')}>Show all tools</button></div>}</div></main>
+    <footer className="footer"><div className="footer-brand"><span className="brand-mark" aria-hidden="true">k</span><strong>keeptoolkit</strong><span>Useful tools. Less effort.</span></div><div className="footer-bottom"><span>© {new Date().getFullYear()} KeepToolkit</span><span>Made for everyday tasks.</span></div></footer>
+  </div>
+}
+function NotFound() { return <ToolLayout title="Page not found" description="This page does not exist."><p>We couldn't find that page.</p><Link className="primary-button inline-button" to="/">Back to all tools</Link></ToolLayout> }
+export default function App() {
+  return <Routes><Route path="/" element={<HomePage />} /><Route path="/tools/word-counter" element={<WordCounter />} /><Route path="/tools/json-formatter" element={<JsonFormatter />} /><Route path="/tools/text-case-converter" element={<TextCaseConverter />} /><Route path="/tools/pomodoro-timer" element={<PomodoroTimer />} /><Route path="*" element={<NotFound />} /></Routes>
 }
