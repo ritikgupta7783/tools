@@ -74,9 +74,9 @@ export const catalogue: ToolCategory[] = [
     name: 'Developer Tools', description: 'Format, inspect and encode data locally.', icon: 'Code2',
     tools: [
       {name: 'JSON Formatter', description: 'Format and validate JSON data.', slug: 'json-formatter', aliases: ['json beautifier', 'json validator'], status: 'available'},
-      planned('HTML Formatter', 'Format HTML markup for readability.', 'html-formatter'),
-      planned('CSS Minifier', 'Minify CSS code.', 'css-minifier'),
-      planned('JavaScript Minifier', 'Minify JavaScript code.', 'javascript-minifier', ['js minifier']),
+      {name: 'HTML Formatter', description: 'Format HTML markup with consistent indentation and readable structure.', slug: 'html-formatter', aliases: ['html beautifier', 'pretty html'], status: 'available'},
+      {name: 'CSS Minifier', description: 'Minify CSS code with a standards-aware compiler.', slug: 'css-minifier', aliases: ['compress css'], status: 'available'},
+      {name: 'JavaScript Minifier', description: 'Minify JavaScript code with a standards-aware compiler.', slug: 'javascript-minifier', aliases: ['js minifier', 'compress javascript'], status: 'available'},
       {name: 'Base64 Encoder / Decoder', description: 'Encode text to Base64 or decode Base64 to readable text.', slug: 'base64', aliases: ['base64 encode', 'base64 decode'], status: 'available'},
       {name: 'URL Encoder / Decoder', description: 'Encode or decode URL components and complete URI strings.', slug: 'url-encoder-decoder', aliases: ['url encode', 'url decode', 'percent encoding'], status: 'available'},
       planned('JWT Decoder', 'Inspect JWT header and payload locally.', 'jwt-decoder'),
