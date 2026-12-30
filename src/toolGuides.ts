@@ -168,15 +168,6 @@ export const toolGuides: Record<string, ToolGuide> = {
     ],
   },
   'password-generator': {
-    intro: 'Create a downloadable QR code from a website URL or plain text. The QR image is generated locally in your browser.',
-    steps: ['Enter a website link or text.', 'Choose an output size and error-correction level.', 'Select Generate QR code, scan the preview to verify its contents, then download the PNG.'],
-    tips: ['Keep the encoded text concise for a simpler QR code that is easier to scan.', 'Test the downloaded code with a phone camera before printing or sharing.', 'A QR code does not make a link trustworthy; check the destination before opening it.'],
-    faqs: [
-      { question: 'Can I create a QR code for a website?', answer: 'Yes. Paste the complete website URL, including https://, and generate a QR code.' },
-      { question: 'Are QR codes generated on a server?', answer: 'No. QR generation runs locally in your browser.' },
-    ],
-  },
-  'password-generator': {
     intro: 'Generate random passwords in your browser with the Web Crypto API. Choose a length and include lowercase letters, uppercase letters, numbers and symbols.',
     steps: ['Choose a password length from 8 to 64 characters.', 'Select the character types to include.', 'Generate a password and copy it into a trusted password manager.'],
     tips: ['Use a unique password for every account.', 'Longer passwords provide more possible combinations; use a password manager to store them.', 'Never share a generated password in a message or screenshot.'],
