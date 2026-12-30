@@ -128,7 +128,7 @@ export function ImageCropper() {
 }
 
 export function PassportPhotoSheet() {
-  const { file, url, error, setError, choose, clear } = useLocalImage()
+  const { file, error, setError, choose, clear } = useLocalImage()
   const [paper, setPaper] = useState<'4x6' | 'a4'>('4x6')
   const [photo, setPhoto] = useState<'35x45' | '2x2'>('35x45')
   const [copies, setCopies] = useState(6)
