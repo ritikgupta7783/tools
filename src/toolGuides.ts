@@ -6,6 +6,16 @@ export type ToolGuide = {
 }
 
 export const toolGuides: Record<string, ToolGuide> = {
+  'signature-thumb-studio': {
+    intro: 'Prepare signature and thumb-impression images with custom pixel dimensions and minimum/maximum file-size targets. Signature cleanup can remove a light paper background and export a transparent PNG.',
+    steps: ['Choose Signature or Thumb impression as the asset type.', 'Upload one or more JPG, PNG or WebP images.', 'Set required width, height, minimum and maximum file size, and output format.', 'For signatures, optionally enable transparent background cleanup and adjust its strength.', 'Prepare each image or all images, inspect the preview and download files individually or as a ZIP.'],
+    tips: ['Use a dark, clear signature on evenly lit white paper for better background cleanup.', 'Inspect thin strokes and faint ink after cleanup; the threshold can remove pale ink along with the paper.', 'A file-size target is not guaranteed. The tool reports whether the actual output meets the requested range.', 'Use official application instructions for exact dimensions and file limits.'],
+    faqs: [
+      { question: 'Can I make the signature background transparent?', answer: 'Yes. Enable the signature background cleanup option. The result is exported as PNG with transparency.' },
+      { question: 'Can I prepare thumb impressions?', answer: 'Yes. Select Thumb impression and enter the dimensions and file-size limits specified by the application.' },
+      { question: 'Are my images uploaded?', answer: 'No. Image processing is performed locally in your browser.' },
+    ],
+  },
   'passport-photo-studio': {
     intro: 'Create a print sheet containing standard ID photo crops. The tool uses fixed pixel dimensions calculated for 300-DPI-sized output and processes the image locally.',
     steps: ['Upload a clear source photograph.', 'Choose 35 × 45 mm, 2 × 2 inch or 30 × 40 mm.', 'Choose the number of copies and JPG or PNG output.', 'Generate, inspect and download the print sheet.'],
