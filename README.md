@@ -5,7 +5,7 @@ KeepToolkit is a minimalist, privacy-conscious online utility platform. The home
 **Product promise:** Open → Find → Use → Download.
 
 ## Project status
-The dashboard and sixteen working browser-based tools are implemented. PDF merge and split use pdf-lib; PDF first-page previews use PDF.js; Image to PDF converts JPG, PNG and WebP locally; image compression includes 20KB, 50KB and 100KB target attempts plus a general compressor; Image Resizer supports custom pixel dimensions; Rotate PDF rotates all pages; Reorder PDF Pages changes page order; PDF to JPG exports each page as an image. Production deployment and hosting fallback configuration remain outstanding.
+The dashboard and sixteen working browser-based tools are implemented, including a custom Document Preparation Workspace for application photos, signatures and document images. PDF merge and split use pdf-lib; PDF first-page previews use PDF.js; Image to PDF converts JPG, PNG and WebP locally; image compression includes 20KB, 50KB and 100KB target attempts plus a general compressor; Image Resizer supports custom pixel dimensions; Rotate PDF rotates all pages; Reorder PDF Pages changes page order; PDF to JPG exports each page as an image. Production deployment, final-domain canonical configuration and hosting-specific fallback verification remain outstanding.
 
 ## Read first
 1. [Product specification](docs/PRODUCT_SPEC.md) — users, positioning, homepage, full catalogue and MVP.
