@@ -547,7 +547,7 @@ export function CompressPdf() {
         if (!context) throw new Error('Your browser could not create a canvas for PDF compression.')
         context.fillStyle = '#ffffff'
         context.fillRect(0, 0, canvas.width, canvas.height)
-        await page.render({ canvas, canvasContext: context, viewport, background: '#ffffff' }).promise
+        await page.render({ canvasContext: context, viewport, background: '#ffffff' }).promise
         const jpeg = await canvasToJpeg(canvas, settings.quality)
         const embedded = await output.embedJpg(jpeg)
         const outputPage = output.addPage([baseViewport.width, baseViewport.height])
@@ -572,7 +572,7 @@ export function CompressPdf() {
   return <ToolLayout title="Compress PDF" description="Create a smaller, image-based PDF by rendering pages and re-encoding them. Choose a balance between file size and visual quality.">
     <section className="tool-panel pdf-panel">
       <FilePicker multiple={false} onFiles={files => { clear(); void addFiles(files); setResult(null); setProgress('') }} busy={busy || processing}/>
-      {item && <div className="pdf-selected-file"><PdfThumbnail file={item.file} label={`Preview of ${item.file.name}`}/><div><strong>{item.file.name}</strong><span>{item.pages} pages · Original ${formatBytes(item.file.size)}</span></div><button className="pdf-remove" type="button" onClick={() => { remove(item.id); setResult(null) }} aria-label="Remove PDF"><Trash2 size={15}/></button></div>}
+      {item && <div className="pdf-selected-file"><PdfThumbnail file={item.file} label={`Preview of ${item.file.name}`}/><div><strong>{item.file.name}</strong><span>{item.pages} pages · Original {formatBytes(item.file.size)}</span></div><button className="pdf-remove" type="button" onClick={() => { remove(item.id); setResult(null) }} aria-label="Remove PDF"><Trash2 size={15}/></button></div>}
       {item && <div className="page-range-field"><label htmlFor="pdf-compression-preset">Compression level</label><select id="pdf-compression-preset" value={preset} onChange={event => setPreset(event.target.value as PdfCompressionPreset)}><option value="balanced">Balanced · 120 DPI</option><option value="strong">Smaller file · 96 DPI</option><option value="quality">Higher quality · 160 DPI</option></select><span>{compressionPresets[preset].description}</span></div>}
       {error && <p className="tool-error" role="alert">{error}</p>}
       {progress && <p className="tool-progress" role="status">{progress}</p>}
