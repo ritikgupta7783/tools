@@ -27,7 +27,7 @@ try {
   const siteUrl = process.env.SITE_URL?.replace(/\/$/u, '')
   const escapeHtml = value => String(value).replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
   for (const page of pages) {
-    const markup = renderPath(page.path)
+    const markup = await renderPath(page.path)
     const canonical = siteUrl ? `<link rel="canonical" href="${siteUrl}${page.path}" />` : ''
     const slug = page.path.split('/').at(-1)
     const guide = slug ? toolGuides[slug] : undefined
