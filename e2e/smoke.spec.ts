@@ -84,3 +84,28 @@ test('PDF merge creates a valid two-page PDF download', async ({ page }) => {
   const merged = await PDFDocument.load(output)
   expect(merged.getPageCount()).toBe(2)
 })
+
+test('browser-only calculator routes render and calculate GST and percentages', async ({ page }) => {
+  await page.goto('/tools/gst-calculator')
+  await expect(page.getByRole('heading', { level: 1, name: 'GST Calculator' })).toBeVisible()
+  await expect(page.getByText('₹180.00')).toBeVisible()
+  await expect(page.getByText('₹1,180.00')).toBeVisible()
+
+  await page.goto('/tools/percentage-calculator')
+  await expect(page.getByRole('heading', { level: 1, name: 'Percentage Calculator' })).toBeVisible()
+  await expect(page.getByText('30', { exact: true })).toBeVisible()
+})
+
+test('other browser-only calculator routes render', async ({ page }) => {
+  const routes = [
+    ['/tools/age-calculator', 'Age Calculator'],
+    ['/tools/unit-converter', 'Unit Converter'],
+    ['/tools/salary-calculator', 'India Salary Calculator'],
+    ['/tools/offer-comparison', 'Job Offer Comparison'],
+    ['/tools/meeting-time-calculator', 'Meeting Time Calculator'],
+  ] as const
+  for (const [path, heading] of routes) {
+    await page.goto(path)
+    await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible()
+  }
+})
