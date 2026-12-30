@@ -435,3 +435,22 @@ test('video to MP3 page has local-processing guidance and SEO FAQ content', asyn
   await expect(page.getByText(/processed locally in your browser/i).first()).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Frequently asked questions' })).toBeVisible()
 })
+
+
+test('PDF comparison identifies changed pages and exports a report', async ({ page }) => {
+  await page.goto('/tools/pdf-compare')
+  await expect(page.getByRole('heading', { level: 1, name: 'Compare PDF Files' })).toBeVisible()
+  const original = await makePdf('Original contract amount 100')
+  const updated = await makePdf('Updated contract amount 150')
+  const inputs = page.locator('input[type="file"]')
+  await inputs.nth(0).setInputFiles({ name: 'original.pdf', mimeType: 'application/pdf', buffer: original })
+  await inputs.nth(1).setInputFiles({ name: 'updated.pdf', mimeType: 'application/pdf', buffer: updated })
+  await page.getByRole('button', { name: 'Compare PDFs' }).click()
+  await expect(page.getByText('1', { exact: true }).first()).toBeVisible()
+  await expect(page.getByText('Text changed')).toBeVisible()
+  await expect(page.getByText(/150/)).toBeVisible()
+  const downloadPromise = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Download comparison report' }).click()
+  const download = await downloadPromise
+  expect(download.suggestedFilename()).toContain('comparison.txt')
+})
