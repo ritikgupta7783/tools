@@ -89,6 +89,7 @@ export function ImageCropper() {
     let bitmap: ImageBitmap | undefined
     try {
       bitmap = await createImageBitmap(file)
+      if (bitmap.width * bitmap.height > MAX_PIXELS) throw new Error('The source image exceeds the supported 25-million-pixel limit.')
       const sx = Math.round(selection.x / 100 * bitmap.width)
       const sy = Math.round(selection.y / 100 * bitmap.height)
       const sw = Math.max(1, Math.min(bitmap.width - sx, Math.round(selection.width / 100 * bitmap.width)))
