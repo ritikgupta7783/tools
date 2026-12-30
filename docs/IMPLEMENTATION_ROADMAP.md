@@ -42,7 +42,7 @@ Word/character counter; text case converter; JSON formatter/validator; Base64; U
 Pomodoro; stopwatch; countdown; then local to-do list.
 
 ### 4C Image
-**Implemented in the current repository:** image resizer with custom dimensions/aspect-ratio lock; general image compressor; 20KB/50KB/100KB target attempts that report when a target cannot be reached; local JPG/PNG/WebP output selection. Automated image codec and output verification tests remain pending. Next: cropper, dedicated conversion workflows and bulk processing.
+**Implemented in the current repository:** image resizer with custom dimensions/aspect-ratio lock; general image compressor; 20KB/50KB/100KB target attempts that report when a target cannot be reached; local JPG/PNG/WebP output selection. Automated image codec and output verification tests remain pending. **Implemented next:** interactive image cropper with freeform and common aspect-ratio selections; passport/ID photo sheet generator for 4×6 and A4 with 35×45 mm or 2×2 inch photo cells. Bulk processing and dedicated conversion workflows remain outstanding.
 
 ### 4D PDF
 **Implemented in the current repository:** image to PDF; merge; split/extract selected pages; rotate all pages; PDF first-page thumbnails. **Implemented in the current repository:** PDF page reordering and PDF-to-JPG conversion. The converter exports each page as an individual JPG at a selectable render scale. Automated output-content and malformed-file tests remain pending. Automated output-content and malformed-file tests remain pending.
