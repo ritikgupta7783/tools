@@ -11,9 +11,10 @@ Planning/foundation stage. The repository was empty at the start of this work. T
 1. [Product specification](docs/PRODUCT_SPEC.md) — users, positioning, homepage, full catalogue and MVP.
 2. [Technical architecture](docs/TECHNICAL_ARCHITECTURE.md) — stack, routing, processing, structure, tests and deployment.
 3. [Research and decisions](docs/RESEARCH_AND_DECISIONS.md) — competitor landscape, technical feasibility, platform constraints and primary sources.
-4. [Privacy, security and compliance](docs/PRIVACY_SECURITY_COMPLIANCE.md) — file handling, platform terms, analytics and launch safeguards.
-5. [SEO and growth](docs/SEO_AND_GROWTH.md) — indexation, prerendering, content quality and measurement.
-6. [Implementation roadmap](docs/IMPLEMENTATION_ROADMAP.md) — phases, dependencies, milestones and acceptance gates.
+4. [User-demand research](docs/USER_DEMAND_RESEARCH.md) — social listening signals, ranked opportunities and next priorities.
+5. [Privacy, security and compliance](docs/PRIVACY_SECURITY_COMPLIANCE.md) — file handling, platform terms, analytics and launch safeguards.
+6. [SEO and growth](docs/SEO_AND_GROWTH.md) — indexation, prerendering, content quality and measurement.
+7. [Implementation roadmap](docs/IMPLEMENTATION_ROADMAP.md) — phases, dependencies, milestones and acceptance gates.
 
 ## Non-negotiable principles
 - The homepage displays every category and tool link directly. Do not make category pages or a mega-menu the primary discovery method.
