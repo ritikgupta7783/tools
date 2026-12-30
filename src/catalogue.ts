@@ -36,6 +36,7 @@ export const catalogue: ToolCategory[] = [
       {name: 'Image to Text (OCR)', description: 'Extract editable English or Hindi text from images locally in your browser.', slug: 'image-ocr', aliases: ['ocr', 'photo to text', 'jpg to text', 'image text extractor', 'hindi ocr', 'english ocr'], status: 'available'},
       {name:'PDF Redaction',description:'Cover selected PDF page areas in a new rasterized PDF with permanent pixel-level redaction marks.',slug:'pdf-redaction',aliases:['black out pdf text','redact pdf online','hide pdf information'],status:'available'},
       {name:'Compare PDF Files',description:'Compare extractable text in two PDF files page by page and review changes.',slug:'pdf-compare',aliases:['pdf diff','compare two pdfs','pdf comparison tool','find pdf differences'],status:'available'},
+      {name:'Visual PDF Comparison',description:'Compare rendered PDF pages pixel by pixel to highlight visual changes in text, images and layout.',slug:'pdf-visual-compare',aliases:['visual pdf diff','pdf image compare','compare pdf appearance','pdf pixel difference'],status:'available'},
     ],
   },
   {
