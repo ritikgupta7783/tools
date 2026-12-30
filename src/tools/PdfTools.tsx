@@ -64,7 +64,7 @@ function PdfThumbnail({ file, label }: { file: File; label: string }) {
   useEffect(() => {
     let cancelled = false
     let loadingTask: ReturnType<typeof pdfjsLib.getDocument> | undefined
-    let renderTask: ReturnType<NonNullable<Awaited<ReturnType<ReturnType<typeof pdfjsLib.getDocument>['promise']>>['getPage']>['render']> | undefined
+    let renderTask: { promise: Promise<void>; cancel: () => void } | undefined
     const render = async () => {
       try {
         loadingTask = pdfjsLib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) })
