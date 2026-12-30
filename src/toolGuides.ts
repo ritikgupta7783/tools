@@ -157,6 +157,16 @@ export const toolGuides: Record<string, ToolGuide> = {
       { question: 'Are UUIDs generated on a server?', answer: 'No. The browser generates them locally using cryptographically secure randomness.' },
     ],
   },
+  'qr-batch-generator': {
+    intro: 'Generate up to 100 individual PNG QR codes from a plain-text list or CSV file, then download all generated images together in a ZIP archive.',
+    steps: ['Prepare a TXT file with one QR value per line, or a CSV file with label and value columns.', 'Upload the file and review the detected rows.', 'Select Generate QR batch and wait for the local browser processing to finish.', 'Download the ZIP containing one PNG per row and a short readme.'],
+    tips: ['Use short, clear labels so ZIP filenames are easy to identify.', 'Use standard CSV quoting for commas, quotes and line breaks inside fields.', 'Test sample QR codes before printing a large batch. Do not include secrets or private information unless you intend to share them.'],
+    faqs: [
+      { question: 'How many QR codes can I generate at once?', answer: 'The current batch limit is 100 QR codes per TXT or CSV file.' },
+      { question: 'What CSV format is supported?', answer: 'Use columns named label and value, or name and content. If no header is present, the first column is used as a label and the second as the QR value.' },
+      { question: 'Are my CSV or TXT files uploaded?', answer: 'No. The browser reads the file and generates the QR images and ZIP locally.' },
+    ],
+  },
   'qr-code-generator': {
     intro: 'Generate a downloadable PNG QR code for a website or text, Wi-Fi network credentials, a vCard contact, or a WhatsApp chat link with an optional prefilled message.',
     steps: ['Choose the QR code type.', 'Enter the requested link, text, Wi-Fi or contact details.', 'Choose image size and error-correction level.', 'Generate the QR code and download the PNG after reviewing its contents.'],
