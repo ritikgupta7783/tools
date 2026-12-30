@@ -187,3 +187,47 @@ test('CSS and JavaScript minifiers process code in the browser', async ({ page }
   await expect(page.locator('.code-tool-output')).toContainText('function greet')
   await expect(page.locator('.code-tool-output')).not.toContainText('return "Hello " + name;')
 })
+
+
+test('delete PDF pages creates a new PDF with selected pages removed', async ({ page }) => {
+  const pdf = await makePdf('Delete page test')
+  const document = await PDFDocument.load(pdf)
+  document.addPage([300, 200]).drawText('Second page', { x: 30, y: 100 })
+  document.addPage([300, 200]).drawText('Third page', { x: 30, y: 100 })
+  const threePages = Buffer.from(await document.save())
+  await page.goto('/tools/delete-pdf-pages')
+  await page.locator('input[type="file"]').setInputFiles({ name: 'three-pages.pdf', mimeType: 'application/pdf', buffer: threePages })
+  await expect(page.getByText('three-pages.pdf')).toBeVisible()
+  await page.getByLabel('Pages to delete').fill('2')
+  const downloadPromise = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Delete selected pages' }).click()
+  const download = await downloadPromise
+  expect(download.suggestedFilename()).toContain('pages-removed.pdf')
+  const stream = await download.createReadStream()
+  if (!stream) throw new Error('Browser did not provide the PDF download stream.')
+  const chunks: Buffer[] = []
+  for await (const chunk of stream) chunks.push(Buffer.from(chunk))
+  const output = await PDFDocument.load(Buffer.concat(chunks))
+  expect(output.getPageCount()).toBe(2)
+})
+
+test('add PDF page numbers creates a numbered PDF with the same page count', async ({ page }) => {
+  const pdf = await makePdf('Page numbering test')
+  const document = await PDFDocument.load(pdf)
+  document.addPage([300, 200]).drawText('Second page', { x: 30, y: 100 })
+  const twoPages = Buffer.from(await document.save())
+  await page.goto('/tools/add-pdf-page-numbers')
+  await page.locator('input[type="file"]').setInputFiles({ name: 'two-pages.pdf', mimeType: 'application/pdf', buffer: twoPages })
+  await expect(page.getByText('two-pages.pdf')).toBeVisible()
+  await page.getByLabel('Starting number').fill('5')
+  const downloadPromise = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Add page numbers' }).click()
+  const download = await downloadPromise
+  expect(download.suggestedFilename()).toContain('numbered.pdf')
+  const stream = await download.createReadStream()
+  if (!stream) throw new Error('Browser did not provide the PDF download stream.')
+  const chunks: Buffer[] = []
+  for await (const chunk of stream) chunks.push(Buffer.from(chunk))
+  const output = await PDFDocument.load(Buffer.concat(chunks))
+  expect(output.getPageCount()).toBe(2)
+})
