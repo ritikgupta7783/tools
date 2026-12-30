@@ -6,6 +6,17 @@ export type ToolGuide = {
 }
 
 export const toolGuides: Record<string, ToolGuide> = {
+  'document-preparation': {
+    intro: 'Prepare application photographs, signatures, thumb impressions and document images in one browser-based workspace. Set exact pixel dimensions, choose JPG or PNG, enter a maximum file size and export individual files or a ZIP archive.',
+    steps: ['Choose the asset type and add up to 10 JPG, PNG or WebP images.', 'For each image, enter the required width, height and maximum file size from the application instructions.', 'Choose JPG or PNG and prepare one image or all images in sequence.', 'Review each output preview and validation result, then download files individually or together as a ZIP.'],
+    tips: ['Use Custom requirements until you have verified the exact dimensions and file-size limits from the official application portal.', 'Changing width and height independently can stretch a photo or signature; use matching aspect ratios when the original proportions matter.', 'A PNG file cannot be reduced with JPEG quality settings. If it remains above the requested size, consider whether JPG is allowed by the destination portal.'],
+    faqs: [
+      { question: 'Does this workspace include official exam photo presets?', answer: 'Not yet. It uses custom requirements so it does not present unverified portal rules as official presets. Enter the exact requirements shown by your application.' },
+      { question: 'Can every image be compressed below the selected KB limit?', answer: 'No. The workspace keeps the exact pixel dimensions you enter. If the image cannot meet the limit at the available encoding quality, it reports that the target was not reached.' },
+      { question: 'Are my photos and signatures uploaded?', answer: 'No. Image preparation and ZIP creation happen locally in your browser. Original files are not modified.' },
+    ],
+  },
+
   'word-counter': {
     intro: 'Use this free word counter to check the length of an essay, assignment, article, email or social media caption. Counts update as you type and include words, characters, characters without spaces, sentences and paragraphs.',
     steps: ['Type or paste your text into the editor.', 'Review the live word and character totals below the editor.', 'Use Clear text when you want to start a fresh count.'],
