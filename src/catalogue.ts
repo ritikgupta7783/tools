@@ -14,9 +14,6 @@ export type ToolCategory = {
   tools: Tool[]
 }
 
-const planned = (name: string, description: string, slug: string, aliases: string[] = []): Tool =>
-  ({ name, description, slug, aliases, status: 'planned' })
-
 const restricted = (name: string, description: string, slug: string, aliases: string[] = []): Tool =>
   ({ name, description, slug, aliases, status: 'restricted' })
 
