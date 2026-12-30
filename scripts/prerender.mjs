@@ -1,15 +1,16 @@
 import { createServer } from 'vite'
 import React from 'react'
 import { renderToString } from 'react-dom/server'
-import { MemoryRouter } from 'react-router-dom'
+import routerDom from 'react-router-dom'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import process from 'node:process'
 import console from 'node:console'
 
+const { MemoryRouter } = routerDom
 const root = process.cwd()
 const dist = path.join(root, 'dist')
-const server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'error' })
+const server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'error', ssr: { noExternal: ['react-router-dom', 'react-router'] } })
 
 try {
   const [{ default: App }, { catalogue }, { toolGuides }] = await Promise.all([
