@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { degrees as pdfDegrees, PDFDocument, rgb } from 'pdf-lib'
+import { degrees as pdfDegrees, PDFDict, PDFDocument, PDFName, rgb } from 'pdf-lib'
 import * as pdfjsLib from 'pdfjs-dist'
 import pdfWorker from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
 import { ArrowDownToLine, ArrowUp, FilePlus2, Files, Trash2 } from 'lucide-react'
@@ -463,14 +463,15 @@ export function PdfMetadataTool() {
     setProcessing(true); setError(''); setSuccess('')
     try {
       const document = await PDFDocument.load(await item.file.arrayBuffer())
-      document.setTitle('')
-      document.setAuthor('')
-      document.setSubject('')
-      document.setKeywords([])
-      document.setCreator('')
-      document.setProducer('')
-      document.setCreationDate(undefined)
-      document.setModificationDate(undefined)
+      const infoRef = document.context.trailerInfo.Info
+      if (infoRef) {
+        const info = document.context.lookup(infoRef)
+        if (info instanceof PDFDict) {
+          for (const key of ['Title', 'Author', 'Subject', 'Keywords', 'Creator', 'Producer', 'CreationDate', 'ModDate']) {
+            info.delete(PDFName.of(key))
+          }
+        }
+      }
       const bytes = await document.save({ updateFieldAppearances: false })
       downloadBlob(new Blob([bytes as BlobPart], { type: 'application/pdf' }), `${safeFilename(item.file.name)}-metadata-removed.pdf`)
       setMetadata(readPdfMetadata(document))
