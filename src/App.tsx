@@ -23,9 +23,20 @@ const ImageMetadataRemover = lazy(() => import('./tools/ImageMetadataRemover').t
 const icons = { FileText, Image, Type, Code2, Calculator, Clock3, QrCode, Clapperboard }
 const searchableCatalogue = catalogue.map(category => ({ ...category, searchableTools: category.tools.map(tool => ({ tool, searchText: [tool.name, tool.description, category.name, ...tool.aliases].join(' ').toLocaleLowerCase() })) }))
 
+const featuredSlugs = new Set(['document-preparation', 'image-compressor', 'merge-pdf', 'compress-image-20kb', 'image-resizer', 'image-cropper'])
+const preloadTool = (slug: string) => {
+  if (['merge-pdf', 'split-pdf', 'rotate-pdf', 'reorder-pdf', 'pdf-to-jpg'].includes(slug)) void import('./tools/PdfTools')
+  else if (slug === 'image-to-pdf') void import('./tools/ImageToPdf')
+  else if (['image-compressor', 'compress-image-20kb', 'compress-image-50kb', 'compress-image-100kb', 'image-resizer'].includes(slug)) void import('./tools/ImageTools')
+  else if (slug === 'document-preparation') void import('./tools/DocumentPreparation')
+  else if (['image-cropper', 'passport-photo-print-sheet'].includes(slug)) void import('./tools/ImageWorkspace')
+  else if (['bulk-image-tools', 'image-format-converter'].includes(slug)) void import('./tools/ImageBatchTools')
+  else if (slug === 'image-metadata-remover') void import('./tools/ImageMetadataRemover')
+}
 function ToolCard({ tool }: { tool: Tool }) {
-  const content = <><div className="tool-card-copy"><h3 className="tool-name">{tool.name}</h3><p className="tool-description">{tool.description}</p></div><span className={`status status-${tool.status}`}>{tool.status === 'restricted' ? 'Restricted' : tool.status === 'available' ? 'Open tool' : 'Coming soon'}</span></>
-  return tool.status === 'available' ? <Link className="tool-card tool-card-link" to={`/tools/${tool.slug}`}>{content}</Link> : <article className="tool-card">{content}</article>
+  const featured = featuredSlugs.has(tool.slug)
+  const content = <><div className="tool-card-copy"><h3 className="tool-name">{tool.name}{featured && <span className="featured-label">Popular</span>}</h3><p className="tool-description">{tool.description}</p></div><span className={`status status-${tool.status}`}>{tool.status === 'restricted' ? 'Restricted' : tool.status === 'available' ? 'Open tool' : 'Coming soon'}</span></>
+  return tool.status === 'available' ? <Link className={`tool-card tool-card-link${featured ? ' tool-card-featured' : ''}`} to={`/tools/${tool.slug}`} onMouseEnter={() => preloadTool(tool.slug)} onFocus={() => preloadTool(tool.slug)}>{content}</Link> : <article className="tool-card">{content}</article>
 }
 function CategorySection({ category, tools }: { category: ToolCategory; tools: Tool[] }) {
   const Icon = icons[category.icon as keyof typeof icons]
@@ -36,7 +47,9 @@ function HomePage() {
   const [query, setQuery] = useState('')
   const inputRef = useRef<HTMLInputElement>(null)
   const normalizedQuery = query.trim().toLocaleLowerCase()
-  const visibleCategories = useMemo(() => searchableCatalogue.map(category => ({ category, tools: category.searchableTools.filter(item => !normalizedQuery || item.searchText.includes(normalizedQuery)).map(item => item.tool) })).filter(item => item.tools.length), [normalizedQuery])
+  const categoryPriority = ['Image Tools', 'PDF & Documents', 'Calculators & Converters', 'Developer Tools', 'Text & Writing', 'Productivity', 'QR & Generators', 'Video & Captions']
+  const toolPriority = ['document-preparation', 'image-compressor', 'merge-pdf', 'compress-image-20kb', 'image-resizer', 'image-cropper', 'image-to-pdf', 'pdf-to-jpg', 'passport-photo-print-sheet', 'bulk-image-tools']
+  const visibleCategories = useMemo(() => searchableCatalogue.map(category => ({ category, tools: category.searchableTools.filter(item => !normalizedQuery || item.searchText.includes(normalizedQuery)).map(item => item.tool).sort((a, b) => { const ai = toolPriority.indexOf(a.slug); const bi = toolPriority.indexOf(b.slug); return (ai < 0 ? 999 : ai) - (bi < 0 ? 999 : bi) }) })).filter(item => item.tools.length).sort((a, b) => categoryPriority.indexOf(a.category.name) - categoryPriority.indexOf(b.category.name)), [normalizedQuery])
   const visibleCount = visibleCategories.reduce((total, item) => total + item.tools.length, 0)
   const totalCount = catalogue.reduce((total, category) => total + category.tools.length, 0)
   useEffect(() => {
