@@ -114,3 +114,12 @@ Maintain dependencies; run vulnerability/secret checks; protect GitHub/deploymen
 - [ ] Production secrets outside client bundles.
 - [ ] HTTPS and secure headers configured.
 - [ ] Dependency/build checks pass.
+
+
+## Document Preparation Workspace: presets and signature cleanup
+- Application presets must name the exact exam and cycle and link directly to the official notice. Do not imply that a previous cycle's requirements apply to a newer cycle.
+- Record the date the official source was checked. Recheck each preset when a new notice is released; remove or mark stale presets rather than silently carrying them forward.
+- Do not infer pixel dimensions unless the official notice provides them. If converting physical dimensions and DPI to pixels, label the result as an approximation and show the calculation basis.
+- Signature background cleanup runs locally on the selected image. It derives alpha from pixel darkness, exports PNG, and can affect faint ink, paper texture or shadows. Always show a preview and require the user to inspect it before use.
+- Never guarantee portal acceptance. File size, dimensions, format, signature legibility, photo framing and live-capture rules may all matter independently.
+- Do not send source images or generated outputs to analytics or a server. Keep object URL cleanup and file size/pixel limits in place.
