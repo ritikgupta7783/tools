@@ -140,3 +140,11 @@ Assign calendar dates after the first environment sprint reveals actual pace. Av
 - **Implemented when configured:** absolute canonical URLs and XML sitemap generated from the available-tool registry when `SITE_URL` is supplied to the production build.
 - **Still required before launch:** set the actual production domain; verify canonical host and HTTPS redirects; submit sitemap in Google Search Console and Bing Webmaster Tools; add useful, tool-specific how-to content and FAQs only where they answer real user questions; test rendered HTML, mobile usability and Core Web Vitals.
 - **Ranking expectation:** SEO implementation improves crawlability and relevance but cannot guarantee first position. Search position depends on competition, user satisfaction, links, reputation and time.
+
+
+## Analytics setup (deployment action required)
+- [x] Add `@vercel/analytics` and mount the React `<Analytics />` component once at the app root.
+- [ ] Enable Web Analytics in the Vercel project dashboard.
+- [ ] Deploy the reviewed branch/merge and confirm requests reach the Vercel insights endpoint.
+- [ ] Verify privacy notice and ensure tool inputs/files are never sent as analytics properties.
+- [ ] Decide whether a supported route-aware pageview implementation is needed for React Router; the generic React component alone does not provide automatic SPA route support.
