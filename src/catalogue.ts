@@ -24,8 +24,8 @@ export const catalogue: ToolCategory[] = [
   {
     name: 'PDF & Documents', description: 'Prepare, organize and convert documents.', icon: 'FileText',
     tools: [
-      planned('Merge PDF', 'Combine multiple PDF files into one document.', 'merge-pdf', ['join pdf', 'combine pdf']),
-      planned('Split PDF', 'Separate selected pages into individual files.', 'split-pdf', ['extract pdf']),
+      {name: 'Merge PDF', description: 'Combine multiple PDF files into one document.', slug: 'merge-pdf', aliases: ['join pdf', 'combine pdf'], status: 'available'},
+      {name: 'Split PDF', description: 'Extract selected pages into separate PDF files.', slug: 'split-pdf', aliases: ['extract pdf'], status: 'available'},
       planned('Compress PDF', 'Reduce PDF file size for easier sharing.', 'compress-pdf', ['reduce pdf size']),
       planned('Image to PDF', 'Turn images into a single PDF document.', 'image-to-pdf', ['jpg to pdf', 'png to pdf']),
       planned('PDF to JPG', 'Convert PDF pages into images.', 'pdf-to-jpg'),
