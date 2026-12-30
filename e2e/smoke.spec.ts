@@ -470,3 +470,21 @@ test('QR generator creates Wi-Fi and contact QR codes', async ({ page }) => {
   await page.getByRole('button', { name: 'Generate QR code' }).click()
   await expect(page.getByRole('img', { name: 'Generated QR code' })).toBeVisible()
 })
+
+
+test('bulk QR generator reads CSV and downloads a ZIP of PNG codes', async ({ page }) => {
+  await page.goto('/tools/qr-batch-generator')
+  await expect(page.getByRole('heading', { level: 1, name: 'Bulk QR Code Generator' })).toBeVisible()
+  await page.locator('input[type="file"]').setInputFiles({
+    name: 'links.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from('label,value\\nWebsite,https://example.com\\nSupport,https://example.com/help'),
+  })
+  await expect(page.getByText('links.csv · 2 QR codes queued')).toBeVisible()
+  await page.getByRole('button', { name: 'Generate QR batch' }).click()
+  await expect(page.getByText('2 QR codes generated')).toBeVisible()
+  const downloadPromise = page.waitForEvent('download')
+  await page.getByRole('button', { name: /Download all PNGs/ }).click()
+  const download = await downloadPromise
+  expect(download.suggestedFilename()).toBe('keeptoolkit-qr-batch.zip')
+})
