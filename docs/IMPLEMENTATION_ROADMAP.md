@@ -45,7 +45,7 @@ Pomodoro; stopwatch; countdown; then local to-do list.
 **Implemented in the current repository:** image resizer with custom dimensions/aspect-ratio lock; general image compressor; 20KB/50KB/100KB target attempts that report when a target cannot be reached; local JPG/PNG/WebP output selection. Automated image codec and output verification tests remain pending. Next: cropper, dedicated conversion workflows and bulk processing.
 
 ### 4D PDF
-**Implemented in the current repository:** image to PDF; merge; split/extract selected pages; rotate all pages; PDF first-page thumbnails. PDF page reorder and PDF-to-JPG remain pending. Automated output-content and malformed-file tests remain pending.
+**Implemented in the current repository:** image to PDF; merge; split/extract selected pages; rotate all pages; PDF first-page thumbnails. **Implemented in the current repository:** PDF page reordering and PDF-to-JPG conversion. The converter exports each page as an individual JPG at a selectable render scale. Automated output-content and malformed-file tests remain pending. Automated output-content and malformed-file tests remain pending.
 
 Acceptance per tool: happy path; invalid/unsupported input; output type/bytes verified; download works; reset/retry; mobile test; accurate privacy disclosure; no object URL/resource leaks.
 
@@ -132,3 +132,10 @@ Assign calendar dates after the first environment sprint reveals actual pace. Av
 - [ ] Legal pages published.
 - [ ] HTTPS/deployment routing verified.
 - [ ] Rollback procedure documented.
+
+
+## Current SEO implementation status
+- **Implemented:** build-time static HTML prerendering for the homepage and every available tool route; unique title and meta description; H1 and working tool UI in initial HTML; Open Graph and Twitter summary metadata; SoftwareApplication/WebSite JSON-LD; crawlable tool links; robots.txt.
+- **Implemented when configured:** absolute canonical URLs and XML sitemap generated from the available-tool registry when `SITE_URL` is supplied to the production build.
+- **Still required before launch:** set the actual production domain; verify canonical host and HTTPS redirects; submit sitemap in Google Search Console and Bing Webmaster Tools; add useful, tool-specific how-to content and FAQs only where they answer real user questions; test rendered HTML, mobile usability and Core Web Vitals.
+- **Ranking expectation:** SEO implementation improves crawlability and relevance but cannot guarantee first position. Search position depends on competition, user satisfaction, links, reputation and time.
