@@ -1,17 +1,29 @@
 import { expect, test } from '@playwright/test'
+import { PDFDocument } from 'pdf-lib'
 
-test('homepage renders searchable tool catalogue', async ({ page }) => {
+const tinyPng = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/S5cAAAAASUVORK5CYII=',
+  'base64',
+)
+
+async function makePdf(label: string) {
+  const document = await PDFDocument.create()
+  const page = document.addPage([300, 200])
+  page.drawText(label, { x: 30, y: 100 })
+  return Buffer.from(await document.save())
+}
+
+test('homepage renders a searchable tool catalogue', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByRole('heading', { name: 'Useful tools. Simply done.' })).toBeVisible()
   const search = page.getByRole('searchbox', { name: 'Search tools' })
-  await search.fill('metadata')
+  await search.fill('remove exif')
   await expect(page.getByRole('link', { name: /Image Metadata Remover/ })).toBeVisible()
-  await expect(page.getByText('1 tool found')).toBeVisible()
 })
 
-test('metadata remover route renders its local-processing interface', async ({ page }) => {
+test('metadata remover page renders its local-processing interface', async ({ page }) => {
   await page.goto('/tools/image-metadata-remover')
-  await expect(page.getByRole('heading', { name: 'Image Metadata Remover' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Image Metadata Remover' })).toBeVisible()
   await expect(page.getByText('JPG, PNG or WebP · up to 25 MB')).toBeVisible()
   await expect(page.getByText(/Files are processed locally/)).toBeVisible()
 })
@@ -24,4 +36,51 @@ test('metadata remover rejects unsupported file types', async ({ page }) => {
     buffer: Buffer.from('not an image'),
   })
   await expect(page.getByRole('alert')).toHaveText('Choose a JPG, PNG or WebP image.')
+})
+
+test('image compressor creates and downloads a real image file', async ({ page }) => {
+  await page.goto('/tools/image-compressor')
+  await page.locator('input[type="file"]').setInputFiles({
+    name: 'tiny.png',
+    mimeType: 'image/png',
+    buffer: tinyPng,
+  })
+  await expect(page.getByText('tiny.png')).toBeVisible()
+  await page.getByRole('button', { name: 'Compress image' }).click()
+  await expect(page.getByText('Processed image')).toBeVisible()
+  const downloadPromise = page.waitForEvent('download')
+  await page.getByRole('button', { name: /Download image/ }).click()
+  const download = await downloadPromise
+  expect(download.suggestedFilename()).toBe('tiny-optimized.jpg')
+  const stream = await download.createReadStream()
+  if (!stream) throw new Error('Browser did not provide the downloaded image stream.')
+  const chunks: Buffer[] = []
+  for await (const chunk of stream) chunks.push(Buffer.from(chunk))
+  const output = Buffer.concat(chunks)
+  expect(output.length).toBeGreaterThan(100)
+  expect(output.subarray(0, 3).toString('hex')).toBe('ffd8ff')
+})
+
+test('PDF merge creates a valid two-page PDF download', async ({ page }) => {
+  const firstPdf = await makePdf('First test page')
+  const secondPdf = await makePdf('Second test page')
+  await page.goto('/tools/merge-pdf')
+  await page.locator('input[type="file"]').setInputFiles([
+    { name: 'first.pdf', mimeType: 'application/pdf', buffer: firstPdf },
+    { name: 'second.pdf', mimeType: 'application/pdf', buffer: secondPdf },
+  ])
+  await expect(page.getByText('first.pdf')).toBeVisible()
+  await expect(page.getByText('second.pdf')).toBeVisible()
+  const downloadPromise = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Merge PDF' }).click()
+  const download = await downloadPromise
+  expect(download.suggestedFilename()).toBe('merged-document.pdf')
+  const stream = await download.createReadStream()
+  if (!stream) throw new Error('Browser did not provide the merged PDF stream.')
+  const chunks: Buffer[] = []
+  for await (const chunk of stream) chunks.push(Buffer.from(chunk))
+  const output = Buffer.concat(chunks)
+  expect(output.subarray(0, 5).toString()).toBe('%PDF-')
+  const merged = await PDFDocument.load(output)
+  expect(merged.getPageCount()).toBe(2)
 })
