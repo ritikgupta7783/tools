@@ -55,7 +55,7 @@ export const catalogue: ToolCategory[] = [
       planned('JPG to PNG', 'Convert JPG images to PNG.', 'jpg-to-png'),
       planned('PNG to JPG', 'Convert PNG images to JPG.', 'png-to-jpg'),
       planned('JPG to WebP', 'Convert JPG images to WebP.', 'jpg-to-webp'),
-      planned('Image Metadata Remover', 'Remove metadata from image files.', 'image-metadata-remover'),
+      {name: 'Image Metadata Remover', description: 'Remove common EXIF, GPS, camera and comment metadata by re-encoding an image locally.', slug: 'image-metadata-remover', aliases: ['remove exif', 'remove gps from photo', 'strip image metadata', 'photo privacy', 'remove camera data'], status: 'available'},
     ],
   },
   {
