@@ -6,6 +6,27 @@ export type ToolGuide = {
 }
 
 export const toolGuides: Record<string, ToolGuide> = {
+  'bulk-image-tools': {
+    intro: 'Compress or convert up to 20 JPG, PNG and WebP images in one batch. Choose an output format, quality and maximum longest edge, then save each result or download the batch as a ZIP archive. Processing runs locally in your browser.',
+    steps: ['Add up to 20 JPG, PNG or WebP images, each no larger than 25 MB.', 'Choose JPG, PNG or WebP output and set quality for lossy formats.', 'Set the maximum longest edge in pixels, then process the batch.', 'Review each output size and download files individually or as one ZIP.'],
+    tips: ['PNG is lossless and ignores the quality slider; JPG and WebP use lossy quality settings.', 'Transparent pixels are filled with white when exporting JPG.', 'The maximum edge setting can downscale images but does not upscale smaller images.'],
+    faqs: [
+      { question: 'How many images can I process at once?', answer: 'You can add up to 20 images, with a maximum input size of 25 MB per file.' },
+      { question: 'Are images uploaded?', answer: 'No. Image decoding, conversion and ZIP creation happen locally in your browser.' },
+      { question: 'Does bulk compression guarantee a target KB size?', answer: 'No. This workflow applies shared output settings and does not promise an exact file-size target.' },
+    ],
+  },
+  'image-format-converter': {
+    intro: 'Convert JPG, PNG and WebP images to a selected output format. Add multiple files for batch conversion, preview file details and download individual images or a ZIP archive. The conversion runs in your browser.',
+    steps: ['Add one or more JPG, PNG or WebP images.', 'Choose JPG, PNG or WebP as the output format.', 'Select Convert images and wait for the batch to finish.', 'Download converted files individually or together in a ZIP archive.'],
+    tips: ['JPG is a lossy format and cannot preserve transparency; transparent areas are filled white.', 'PNG preserves transparency and uses lossless encoding, but files can be larger.', 'WebP can offer smaller files, but check that the destination application accepts it.'],
+    faqs: [
+      { question: 'Which formats can I convert?', answer: 'The converter accepts JPG, PNG and WebP input and exports to JPG, PNG or WebP.' },
+      { question: 'Can I convert several images together?', answer: 'Yes. Add up to 20 images and download the converted results as a ZIP.' },
+      { question: 'Are my files sent to a server?', answer: 'No. Conversion takes place locally in your browser.' },
+    ],
+  },
+
   'image-cropper': {
     intro: 'Crop JPG, PNG and WebP images online with a freeform selection or common aspect ratios, including square, portrait, landscape, widescreen and ID-photo proportions. The crop is rendered locally in your browser and can be downloaded in JPG, PNG or WebP format.',
     steps: ['Choose a JPG, PNG or WebP image from your device.', 'Select Freeform or a common aspect ratio such as 1:1, 3:4, 4:3, 16:9 or 3.5:4.5.', 'Drag across the image to mark the area to keep. Review the crop selection.', 'Choose JPG, PNG or WebP and select Crop image, then download the result.'],
