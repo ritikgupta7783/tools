@@ -20,11 +20,11 @@ try {
   const tools = catalogue.flatMap(category => category.tools.filter(tool => tool.status === 'available'))
   const pages = [
     { path: '/', title: 'Free Online Tools for PDF, Images, Text & More | KeepToolkit', description: 'Use free online PDF, image, text and developer tools. Merge PDFs, resize and compress images, format JSON and more. Private browser-based processing with no sign-up.' },
-    ...tools.map(tool => ({
-      path: `/tools/${tool.slug}`,
-      title: `${tool.name} Online — Free, Private Tool | KeepToolkit`,
-      description: `${tool.description} Use this free KeepToolkit tool in your browser. No sign-up required.`,
-    })),
+    ...tools.map(tool => {
+      const rawDescription = `${tool.description} Free browser tool. No sign-up required.`.replace(/\\s+/gu, ' ').trim()
+      const description = rawDescription.length <= 155 ? rawDescription : `${rawDescription.slice(0, 152).replace(/\\s+\\S*$/u, '')}…`
+      return { path: `/tools/${tool.slug}`, title: `${tool.name} | KeepToolkit`, description }
+    }),
   ]
   const configuredSiteUrl = (process.env.SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : 'https://tools-theta-neon.vercel.app')).replace(/\/$/u, '')
   if (configuredSiteUrl) {
@@ -47,8 +47,8 @@ try {
       : {
           '@context': 'https://schema.org',
           '@graph': [
-            { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: siteUrl ? siteUrl + '/' : undefined }, { '@type': 'ListItem', position: 2, name: page.title.replace(' Online — Free, Private Tool | KeepToolkit', ''), item: siteUrl ? siteUrl + page.path : undefined }] },
-            { '@type': 'SoftwareApplication', name: page.title.replace(' Online — Free, Private Tool | KeepToolkit', ''), applicationCategory: 'UtilitiesApplication', operatingSystem: 'Web', description: page.description, offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' }, url: siteUrl ? siteUrl + page.path : undefined },
+            { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: siteUrl ? siteUrl + '/' : undefined }, { '@type': 'ListItem', position: 2, name: page.title.replace(' | KeepToolkit', ''), item: siteUrl ? siteUrl + page.path : undefined }] },
+            { '@type': 'SoftwareApplication', name: page.title.replace(' | KeepToolkit', ''), applicationCategory: 'UtilitiesApplication', operatingSystem: 'Web', description: page.description, offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' }, url: siteUrl ? siteUrl + page.path : undefined },
             ...(guide ? [{ '@type': 'FAQPage', mainEntity: guide.faqs.map(faq => ({ '@type': 'Question', name: faq.question, acceptedAnswer: { '@type': 'Answer', text: faq.answer } })) }] : []),
           ],
         }
