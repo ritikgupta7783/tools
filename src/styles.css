@@ -218,3 +218,16 @@ kbd { display: flex; align-items: center; gap: 3px; padding: 4px 6px; border: 1p
 .lock-ratio.active { border-color: #aaa; color: #222; }
 .format-select { margin-top: 14px; }
 @media (max-width: 520px) { .image-controls { grid-template-columns: 1fr; } .resize-dimensions { grid-template-columns: 1fr 1fr; } .lock-ratio { grid-column: span 2; grid-row: 2; } }
+
+
+/* Tool-specific helpful content for search visitors */
+.tool-guide { margin-top: 34px; padding-top: 26px; border-top: 1px solid var(--line); color: #555; }
+.tool-guide h2 { margin: 24px 0 9px; color: #242424; font-size: 15px; font-weight: 650; letter-spacing: -.2px; }
+.tool-guide h2:first-child { margin-top: 0; }
+.tool-guide p, .tool-guide li { font-size: 12px; line-height: 1.8; }
+.tool-guide p { margin: 0 0 10px; }
+.tool-guide ol, .tool-guide ul { display: grid; gap: 7px; margin: 8px 0 0; padding-left: 20px; }
+.tool-faqs { display: grid; gap: 14px; }
+.tool-faqs section { padding-bottom: 13px; border-bottom: 1px solid #eee; }
+.tool-faqs h3 { margin: 0 0 5px; color: #333; font-size: 12px; font-weight: 650; }
+.tool-faqs p { margin: 0; color: #777; }
