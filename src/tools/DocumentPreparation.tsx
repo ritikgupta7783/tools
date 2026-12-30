@@ -229,7 +229,7 @@ export function DocumentPreparation() {
     finally { setZipBusy(false) }
   }
 
-  return <ToolLayout title="Document Preparation Workspace" description="Prepare application photos, signatures and document images to custom pixel dimensions and file-size limits.">
+  return <ToolLayout title="Document Preparation Workspace" description="Prepare application photos, signatures and thumb impressions with exam-specific file-size presets, custom dimensions and transparent signature background cleaning.">
     <section className="tool-panel prep-panel">
       <div className="prep-intro"><strong>Application presets and custom requirements</strong><span>Presets are tied to a named exam cycle and official notice. Always reopen the linked notice and portal before submitting; requirements can change between cycles.</span></div>
       <label className="format-select">Verified application preset<select value={selectedPresetId} onChange={event => { setSelectedPresetId(event.target.value); const preset = applicationPresets.find(item => item.id === event.target.value); if (preset) setKind(preset.kind) }}><option value="">Custom requirements</option>{applicationPresets.map(preset => <option key={preset.id} value={preset.id}>{preset.name}</option>)}</select></label>
