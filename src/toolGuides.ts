@@ -6,6 +6,24 @@ export type ToolGuide = {
 }
 
 export const toolGuides: Record<string, ToolGuide> = {
+  'qr-code-generator': {
+    intro: 'Create a downloadable QR code from a website URL or plain text. The QR image is generated locally in your browser.',
+    steps: ['Enter a website link or text.', 'Choose an output size and error-correction level.', 'Select Generate QR code, scan the preview to verify its contents, then download the PNG.'],
+    tips: ['Keep the encoded text concise for a simpler QR code that is easier to scan.', 'Test the downloaded code with a phone camera before printing or sharing.', 'A QR code does not make a link trustworthy; check the destination before opening it.'],
+    faqs: [
+      { question: 'Can I create a QR code for a website?', answer: 'Yes. Paste the complete website URL, including https://, and generate a QR code.' },
+      { question: 'Are QR codes generated on a server?', answer: 'No. QR generation runs locally in your browser.' },
+    ],
+  },
+  'password-generator': {
+    intro: 'Generate random passwords in your browser with the Web Crypto API. Choose a length and include lowercase letters, uppercase letters, numbers and symbols.',
+    steps: ['Choose a password length from 8 to 64 characters.', 'Select the character types to include.', 'Generate a password and copy it into a trusted password manager.'],
+    tips: ['Use a unique password for every account.', 'Longer passwords provide more possible combinations; use a password manager to store them.', 'Never share a generated password in a message or screenshot.'],
+    faqs: [
+      { question: 'Is the password generated securely?', answer: 'The generator uses the browser Web Crypto API for cryptographically secure random bytes.' },
+      { question: 'Is my password uploaded or stored by KeepToolkit?', answer: 'No. Password generation happens locally and the tool does not send or save the password.' },
+    ],
+  },
   'image-metadata-remover': {
     intro: 'Remove common embedded image metadata by decoding and re-encoding a JPG, PNG or WebP image in your browser. This can reduce exposure of EXIF camera details, GPS coordinates, timestamps, XMP/IPTC fields and comments when sharing an image.',
     steps: ['Choose a JPG, PNG or WebP image up to 25 MB.', 'Select Remove metadata and wait for the browser to re-encode the image.', 'Review the cleaned preview and output size, then download the new file.'],
