@@ -36,7 +36,7 @@ Acceptance: direct routes and refresh work; initial HTML has title/H1/descriptio
 Build each as a vertical slice with UI, logic and tests.
 
 ### 4A Text/developer
-Word/character counter; text case converter; JSON formatter/validator; Base64; URL encode/decode; UUID; QR code.
+Word/character counter; text case converter; JSON formatter/validator; Base64; URL encode/decode; UUID; QR code. QR Code Generator and Password Generator are now implemented as browser-only tools with downloadable QR PNG and Web Crypto password generation.
 
 ### 4B Productivity
 Pomodoro; stopwatch; countdown; then local to-do list.
