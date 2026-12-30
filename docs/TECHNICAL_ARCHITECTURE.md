@@ -115,6 +115,19 @@ Use Web Workers for CPU-heavy operations; OffscreenCanvas can move supported can
 
 Planning targets: LCP <= 2.5s, INP <= 200ms, CLS <= 0.1. Keep initial homepage JS small; use ~200KB compressed JS as a starting budget guardrail, not a universal rule. Measure real devices.
 
+### Live currency-rate integration
+Currency conversion requires a time-stamped external rate source; it is not a static client-side calculation. Keep the converter UI and amount arithmetic client-side, but retrieve rate snapshots from a vetted provider through its supported public endpoint or a small server-side proxy if credentials/CORS/quotas require one.
+
+- Normalize provider responses into a typed snapshot: base currency, quote rates, provider, fetched-at timestamp, provider as-of timestamp when supplied, and stale/estimated status.
+- Use ISO 4217 currency codes as stable identifiers; keep display names/symbols in a maintained metadata list and show codes to disambiguate symbols.
+- Cache snapshots briefly with a documented TTL and respect provider rate limits. Avoid polling aggressively; refresh on user request and modestly while the page is active.
+- Never fabricate missing rates or silently fall back to a stale quote without labeling it. Show last updated, loading, offline, provider error, quota and unsupported-currency states.
+- Validate numeric input, reject non-finite/negative values if the UX does not support them, and use decimal-safe arithmetic/appropriate rounding for display. Preserve sufficient precision in the underlying rate.
+- Keep provider secrets server-side. Do not put private keys in VITE_ variables. If a proxy is added, apply caching, rate limits, timeouts, response validation and secret management.
+- Check currency coverage, update cadence, historical-data availability (if later added), attribution requirements, redistribution rights, commercial terms, CORS, uptime and pricing before choosing a provider.
+- State that reference/mid-market rates are indicative and may differ from bank/card/remittance/cash rates due to spreads and fees. The tool does not execute payments or transfers.
+- Fiat currencies are in scope; crypto assets require a separate data source and product decision.
+
 ## 9. Future backend boundary
 Backend is not part of MVP. Add only for an approved third-party API requiring secret credentials, server-side processing that cannot run reliably in browser, rate-limited paid compute, or future account/cloud-sync feature.
 
