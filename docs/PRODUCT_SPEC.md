@@ -86,10 +86,10 @@ Each tool has one status:
 Only Available and intentionally disclosed Beta tools may be promoted as usable. Planned/restricted items must not lead to fake forms or broken pages.
 
 ### A. PDF & Documents
-Merge PDF; Split PDF; Compress PDF; Image to PDF; PDF to JPG; JPG to PDF; Rotate PDF; Delete PDF pages; Reorder PDF pages; Add page numbers; Extract PDF pages.
+Merge PDF; Split PDF; Compress PDF; Image to PDF; PDF to JPG; JPG to PDF; Rotate PDF; Delete PDF pages; Reorder PDF pages; Add page numbers; Extract PDF pages; PDF metadata viewer/remover; PDF OCR/searchable PDF; PDF redaction (secure content removal); PDF compare (text and visual).
 
 ### B. Image Tools
-Image compressor; Image resizer; Compress image to 20KB; Compress image to 50KB; Compress image to 100KB; Passport photo resizer; Signature resizer; Background remover; JPG to PNG; PNG to JPG; JPG to WebP; WebP to JPG; Image cropper; Image metadata remover.
+Image compressor; Image resizer; Compress image to 20KB; Compress image to 50KB; Compress image to 100KB; Passport photo resizer; Signature resizer; Signature background cleaner; Thumb impression cleaner; Passport photo print-sheet maker (4x6/A4); Bulk image resizer/compressor; Background remover; JPG to PNG; PNG to JPG; JPG to WebP; WebP to JPG; Image cropper; Image metadata remover.
 
 For target-KB tools, treat the target as a maximum/goal, not a guaranteed exact byte count. Use iterative encoding and report when the target cannot be met without unacceptable quality or dimension changes. Let users choose whether dimensions may change.
 
@@ -99,7 +99,7 @@ Instagram Reel downloader (Restricted pending approved method); Instagram video 
 Do not build scrapers, undocumented endpoint integrations or access-control bypasses. Video processing must be tested against actual browser codec support and memory limits.
 
 ### D. Transcript & Text
-YouTube transcript generator (Restricted/conditional); Timestamped transcript; Subtitle downloader for captions the user owns or is authorized to retrieve; SRT to TXT; VTT to SRT; Word counter; Character counter; Text case converter; Duplicate-line remover; Text summarizer (requires approved provider or local model and disclosure); Text formatter.
+YouTube transcript generator (Restricted/conditional); Timestamped transcript; Subtitle downloader for captions the user owns or is authorized to retrieve; SRT to TXT; VTT to SRT; OCR text extraction (English/Hindi benchmark first); Word counter; Character counter; Text case converter; Duplicate-line remover; Text summarizer (requires approved provider or local model and disclosure); Text formatter.
 
 Official YouTube caption download is not a general public-video transcript endpoint. It requires permission to edit the caption track.
 
@@ -112,7 +112,7 @@ Alarm reliability is limited by browser/device power, notification permissions a
 JSON formatter; JSON validator; HTML formatter; CSS minifier; JavaScript minifier; Base64 encoder/decoder; URL encoder/decoder; JWT decoder (decode locally; not signature verification); UUID generator; Regex tester.
 
 ### G. Everyday Utilities
-QR code generator; Password generator (Web Crypto); Age calculator; Percentage calculator; **Live currency converter (worldwide supported fiat currencies)**; Unit converter; Image color picker; Timezone converter; GST calculator (rate/date source caveat); Text to speech; Speech to text (browser/provider support and privacy vary).
+QR code generator (URL, Wi-Fi, vCard, email, phone, WhatsApp, event and location; CSV batch export); Password generator (Web Crypto); Age calculator; Percentage calculator; India CTC-to-in-hand salary calculator and offer comparison; **Live currency converter (worldwide supported fiat currencies)**; Unit converter; Image color picker; Timezone converter; GST calculator (rate/date source caveat); Text to speech; Speech to text (browser/provider support and privacy vary).
 
 #### Live currency converter requirements
 - Support conversion between all fiat currencies actually supplied by the selected rate provider; show a searchable currency picker with ISO 4217 code, currency name and symbol. Do not claim literally every currency if the provider excludes unsupported, obsolete, restricted or illiquid currencies.
@@ -122,6 +122,20 @@ QR code generator; Password generator (Web Crypto); Age calculator; Percentage c
 - Explain that displayed mid-market/reference rates may differ from bank, card, remittance and cash-exchange rates because of spreads and fees. No financial transaction is performed.
 - Do not hardcode exchange rates. Keep provider credentials server-side if required; never expose private API keys in frontend variables. Select provider only after checking coverage, update frequency, attribution, CORS, terms, reliability and free-tier limits.
 - MVP scope is fiat currencies. Cryptocurrency prices are a separate product/data-source decision, not part of the fiat converter.
+
+### Document Preparation Workspace (priority product workflow)
+Combine photo, signature, thumb impression and supporting-document preparation in one guided flow. Users select a verified exam/application preset or enter custom requirements, crop/resize, set dimensions and maximum file size, preview outputs, validate format/size and export individually or as a ZIP. Each official preset must link to its current official source and show a last-verified date. Never guarantee portal acceptance. Keep originals unchanged and process locally wherever possible.
+
+### Additional high-priority opportunities from user research
+- Passport photo print sheets for 4x6/A4 paper with multiple copies and cut guides.
+- Bulk image resize/compress/convert and ordered image-to-PDF with sequential filenames.
+- PDF OCR/searchable PDF and text extraction, initially benchmarked for English and Hindi.
+- Secure PDF redaction that removes underlying content, plus metadata inspection/removal.
+- PDF text/visual comparison.
+- India CTC-to-in-hand calculator with editable PF, gratuity, HRA, variable pay and tax-year assumptions.
+- Batch QR generation for Wi-Fi, vCard, events, WhatsApp and contact details.
+
+See [User Demand Research](USER_DEMAND_RESEARCH.md) for evidence, limitations and prioritization rationale.
 
 ## 7. MVP priority
 Do not attempt the whole catalogue in one sprint.
