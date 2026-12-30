@@ -66,9 +66,9 @@ async function encodeCanvas(canvas: HTMLCanvasElement, format: OutputFormat, qua
   })
 }
 
-export function DocumentPreparation() {
+export function DocumentPreparation({ initialKind = 'photo', standalone = false }: { initialKind?: AssetKind; standalone?: boolean } = {}) {
   const [assets, setAssets] = useState<Asset[]>([])
-  const [kind, setKind] = useState<AssetKind>('photo')
+  const [kind, setKind] = useState<AssetKind>(initialKind)
   const [selectedPresetId, setSelectedPresetId] = useState('')
   const selectedPreset = applicationPresets.find(preset => preset.id === selectedPresetId)
   const [busy, setBusy] = useState(false)
@@ -259,7 +259,7 @@ export function DocumentPreparation() {
     finally { setZipBusy(false) }
   }
 
-  return <ToolLayout title="Document Preparation Workspace" description="Prepare application photos, signatures and thumb impressions with exam-specific file-size presets, custom dimensions and transparent signature background cleaning.">
+  return <ToolLayout title={standalone ? "Signature & Thumb Impression Studio" : "Document Preparation Workspace"} description={standalone ? "Resize signatures and thumb impressions, meet custom file-size limits and clean light paper backgrounds into transparent PNGs." : "Prepare application photos, signatures and thumb impressions with exam-specific file-size presets, custom dimensions and transparent signature background cleaning."}>
     <section className="tool-panel prep-panel">
       <div className="prep-intro"><strong>Application presets and custom requirements</strong><span>Presets are tied to a named exam cycle and official notice. Always reopen the linked notice and portal before submitting; requirements can change between cycles.</span></div>
       <label className="format-select">Verified application preset<select value={selectedPresetId} onChange={event => { setSelectedPresetId(event.target.value); const preset = applicationPresets.find(item => item.id === event.target.value); if (preset) setKind(preset.kind) }}><option value="">Custom requirements</option>{applicationPresets.map(preset => <option key={preset.id} value={preset.id}>{preset.name}</option>)}</select></label>
@@ -289,4 +289,9 @@ export function DocumentPreparation() {
     </section>
     <p className="privacy-note">Images are processed locally in your browser. Original files are not changed or uploaded. JPG export flattens transparent areas onto white. Signature cleanup removes light backgrounds and creates a transparent PNG; inspect the result carefully because paper texture, faint ink or shadows can affect the output. Dimensions are kept exactly as entered; resizing may stretch an image if its aspect ratio changes. Presets are guidance based on the linked notice, not a guarantee of portal acceptance.</p>
   </ToolLayout>
+}
+
+
+export function SignatureThumbStudio() {
+  return <DocumentPreparation initialKind="signature" standalone />
 }
