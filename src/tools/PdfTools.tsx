@@ -496,3 +496,89 @@ export function PdfMetadataTool() {
     <p className="privacy-note">Processing stays in your browser. This clears common document information fields; it is not a forensic metadata scrubber and does not guarantee removal of every embedded object, attachment, annotation, revision or identifying trace.</p>
   </ToolLayout>
 }
+
+
+type PdfCompressionPreset = 'balanced' | 'strong' | 'quality'
+const compressionPresets: Record<PdfCompressionPreset, { label: string; dpi: number; quality: number; description: string }> = {
+  balanced: { label: 'Balanced', dpi: 120, quality: 0.76, description: 'Good balance of readability and smaller files.' },
+  strong: { label: 'Smaller file', dpi: 96, quality: 0.66, description: 'Prioritizes a smaller file; fine text may look softer.' },
+  quality: { label: 'Higher quality', dpi: 160, quality: 0.86, description: 'Keeps more detail but may produce a larger file.' },
+}
+function canvasToJpeg(canvas: HTMLCanvasElement, quality: number): Promise<Uint8Array> {
+  return new Promise((resolve, reject) => {
+    canvas.toBlob(blob => {
+      if (!blob) { reject(new Error('The browser could not encode this PDF page.')); return }
+      void blob.arrayBuffer().then(buffer => resolve(new Uint8Array(buffer)), reject)
+    }, 'image/jpeg', quality)
+  })
+}
+export function CompressPdf() {
+  const { items, error, setError, busy, addFiles, remove, clear } = usePdfFiles()
+  const [preset, setPreset] = useState<PdfCompressionPreset>('balanced')
+  const [processing, setProcessing] = useState(false)
+  const [progress, setProgress] = useState('')
+  const [result, setResult] = useState<{ original: number; compressed: number; pages: number } | null>(null)
+  const item = items[0]
+  const compress = async () => {
+    if (!item) return
+    setProcessing(true); setError(''); setResult(null); setProgress('Opening PDF…')
+    let loadingTask: ReturnType<typeof pdfjsLib.getDocument> | undefined
+    try {
+      const sourceBytes = new Uint8Array(await item.file.arrayBuffer())
+      loadingTask = pdfjsLib.getDocument({ data: sourceBytes })
+      const source = await loadingTask.promise
+      if (source.numPages > 100) throw new Error('For browser stability, this tool currently supports up to 100 pages per PDF.')
+      const settings = compressionPresets[preset]
+      const output = await PDFDocument.create()
+      for (let index = 1; index <= source.numPages; index++) {
+        setProgress(`Compressing page ${index} of ${source.numPages}…`)
+        const page = await source.getPage(index)
+        const baseViewport = page.getViewport({ scale: 1 })
+        const desiredScale = settings.dpi / 72
+        const desiredWidth = baseViewport.width * desiredScale
+        const desiredHeight = baseViewport.height * desiredScale
+        const pixelCapScale = Math.sqrt(18_000_000 / Math.max(1, desiredWidth * desiredHeight))
+        const scale = Math.min(desiredScale, pixelCapScale)
+        const viewport = page.getViewport({ scale })
+        const canvas = document.createElement('canvas')
+        canvas.width = Math.max(1, Math.ceil(viewport.width))
+        canvas.height = Math.max(1, Math.ceil(viewport.height))
+        const context = canvas.getContext('2d', { alpha: false })
+        if (!context) throw new Error('Your browser could not create a canvas for PDF compression.')
+        context.fillStyle = '#ffffff'
+        context.fillRect(0, 0, canvas.width, canvas.height)
+        await page.render({ canvas, canvasContext: context, viewport, background: '#ffffff' }).promise
+        const jpeg = await canvasToJpeg(canvas, settings.quality)
+        const embedded = await output.embedJpg(jpeg)
+        const outputPage = output.addPage([baseViewport.width, baseViewport.height])
+        outputPage.drawImage(embedded, { x: 0, y: 0, width: baseViewport.width, height: baseViewport.height })
+        canvas.width = 0; canvas.height = 0
+        page.cleanup()
+      }
+      const bytes = await output.save({ useObjectStreams: true })
+      const blob = new Blob([bytes as BlobPart], { type: 'application/pdf' })
+      downloadBlob(blob, `${safeFilename(item.file.name)}-compressed.pdf`)
+      setResult({ original: item.file.size, compressed: blob.size, pages: source.numPages })
+      setProgress('')
+      await source.destroy()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not compress this PDF. Try a smaller file.')
+      setProgress('')
+      await loadingTask?.destroy()
+    } finally { setProcessing(false) }
+  }
+  const difference = result ? result.original - result.compressed : 0
+  const percent = result && result.original > 0 ? Math.round((difference / result.original) * 100) : 0
+  return <ToolLayout title="Compress PDF" description="Create a smaller, image-based PDF by rendering pages and re-encoding them. Choose a balance between file size and visual quality.">
+    <section className="tool-panel pdf-panel">
+      <FilePicker multiple={false} onFiles={files => { clear(); void addFiles(files); setResult(null); setProgress('') }} busy={busy || processing}/>
+      {item && <div className="pdf-selected-file"><PdfThumbnail file={item.file} label={`Preview of ${item.file.name}`}/><div><strong>{item.file.name}</strong><span>{item.pages} pages · Original ${formatBytes(item.file.size)}</span></div><button className="pdf-remove" type="button" onClick={() => { remove(item.id); setResult(null) }} aria-label="Remove PDF"><Trash2 size={15}/></button></div>}
+      {item && <div className="page-range-field"><label htmlFor="pdf-compression-preset">Compression level</label><select id="pdf-compression-preset" value={preset} onChange={event => setPreset(event.target.value as PdfCompressionPreset)}><option value="balanced">Balanced · 120 DPI</option><option value="strong">Smaller file · 96 DPI</option><option value="quality">Higher quality · 160 DPI</option></select><span>{compressionPresets[preset].description}</span></div>}
+      {error && <p className="tool-error" role="alert">{error}</p>}
+      {progress && <p className="tool-progress" role="status">{progress}</p>}
+      {result && <div className="pdf-compression-result" role="status"><strong>Compression complete</strong><span>Original: {formatBytes(result.original)} · Output: {formatBytes(result.compressed)}</span><span>{difference > 0 ? `${percent}% smaller` : difference < 0 ? `${Math.abs(percent)}% larger` : 'Same file size'} · {result.pages} pages</span>{difference <= 0 && <small>This PDF did not become smaller with the selected settings. Try the Smaller file preset or keep the original.</small>}</div>}
+      <button className="primary-button pdf-submit" type="button" disabled={!item || busy || processing} onClick={() => void compress()}>{processing ? 'Compressing PDF…' : 'Compress PDF'} <ArrowDownToLine size={15}/></button>
+    </section>
+    <p className="privacy-note">Important: this method converts each page into a JPEG image. Text will no longer be selectable or searchable, and links, forms, annotations, accessibility structure and vector content are not preserved. Results vary; compression is not guaranteed. Processing is local in your browser. Files over 100 pages are not supported.</p>
+  </ToolLayout>
+}
