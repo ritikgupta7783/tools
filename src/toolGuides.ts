@@ -5,7 +5,8 @@ export type ToolGuide = {
   faqs: { question: string; answer: string }[]
 }
 
-export const toolGuides: Record<string, ToolGuide> = {\n  'image-metadata-remover': {
+export const toolGuides: Record<string, ToolGuide> = {
+  'image-metadata-remover': {
     intro: 'Remove common embedded image metadata by decoding and re-encoding a JPG, PNG or WebP image in your browser. This can reduce exposure of EXIF camera details, GPS coordinates, timestamps, XMP/IPTC fields and comments when sharing an image.',
     steps: ['Choose a JPG, PNG or WebP image up to 25 MB.', 'Select Remove metadata and wait for the browser to re-encode the image.', 'Review the cleaned preview and output size, then download the new file.'],
     tips: ['The output keeps the same raster format, but JPEG may be recompressed and its file size can change.', 'Animated images and other formats are not supported by this tool.', 'Re-encoding is a practical privacy measure, not a forensic guarantee. Verify sensitive files independently before sharing.'],
