@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowLeft, Copy, Check, RotateCcw, Play, Pause, SkipForward } from 'lucide-react'
+import { ArrowLeft, Copy, RotateCcw, Play, Pause, SkipForward } from 'lucide-react'
 
 type ToolLayoutProps = { title: string; description: string; children: ReactNode }
 export function ToolLayout({ title, description, children }: ToolLayoutProps) {
