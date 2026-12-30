@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowDownToLine, ImageDown, Maximize2, RotateCcw } from 'lucide-react'
+import { ArrowDownToLine, ImageDown, Maximize2 } from 'lucide-react'
 import { ToolLayout } from './ToolPages'
 import { downloadBlob, safeFilename } from './pdfUtils'
 
@@ -72,28 +72,33 @@ export function ImageCompressor({ targetKb }: { targetKb?: number }) {
     if (!file) return
     setBusy(true); setError(''); resetResult()
     try {
-      const canvas = await loadCanvas(file, 5000)
+      const bitmap = await createImageBitmap(file)
+      if (bitmap.width > MAX_DIMENSION || bitmap.height > MAX_DIMENSION) { bitmap.close(); throw new Error('Image dimensions exceed the supported 12,000 pixel limit.') }
+      let scale = Math.min(1, 5000 / Math.max(bitmap.width, bitmap.height))
       let currentQuality = quality / 100
-      let blob = await canvasBlob(canvas, format, currentQuality)
+      let canvas = document.createElement('canvas')
+      let blob: Blob
+      const draw = () => {
+        canvas.width = Math.max(1, Math.round(bitmap.width * scale))
+        canvas.height = Math.max(1, Math.round(bitmap.height * scale))
+        const context = canvas.getContext('2d')
+        if (!context) throw new Error('Canvas processing is unavailable in this browser.')
+        if (format === 'image/jpeg') { context.fillStyle = '#fff'; context.fillRect(0, 0, canvas.width, canvas.height) }
+        context.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
+      }
+      draw()
+      blob = await canvasBlob(canvas, format, format === 'image/png' ? 1 : currentQuality)
       let reachedTarget = !targetKb || blob.size <= targetKb * 1024
       if (targetKb) {
-        for (let attempt = 0; attempt < 18 && blob.size > targetKb * 1024; attempt++) {
-          if (format === 'image/png') {
-            canvas.width = Math.max(1, Math.round(canvas.width * 0.88))
-            canvas.height = Math.max(1, Math.round(canvas.height * 0.88))
-            blob = await canvasBlob(canvas, format, 1)
-          } else {
-            currentQuality = Math.max(0.25, currentQuality - 0.06)
-            if (currentQuality <= 0.25 && blob.size > targetKb * 1024) {
-              canvas.width = Math.max(1, Math.round(canvas.width * 0.85))
-              canvas.height = Math.max(1, Math.round(canvas.height * 0.85))
-              currentQuality = 0.72
-            }
-            blob = await canvasBlob(canvas, format, currentQuality)
-          }
+        for (let attempt = 0; attempt < 24 && blob.size > targetKb * 1024; attempt++) {
+          if (format === 'image/png' || (attempt + 1) % 4 === 0) scale *= 0.86
+          else currentQuality = Math.max(0.25, currentQuality - 0.08)
+          draw()
+          blob = await canvasBlob(canvas, format, format === 'image/png' ? 1 : currentQuality)
         }
         reachedTarget = blob.size <= targetKb * 1024
-      } else blob = await canvasBlob(canvas, format, currentQuality)
+      }
+      bitmap.close()
       const output = { blob, width: canvas.width, height: canvas.height, quality: Math.round(currentQuality * 100), reachedTarget }
       setResult(output)
       const preview = URL.createObjectURL(blob); resultUrl.current = preview; setResultPreview(preview)
