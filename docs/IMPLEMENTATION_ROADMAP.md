@@ -42,10 +42,10 @@ Word/character counter; text case converter; JSON formatter/validator; Base64; U
 Pomodoro; stopwatch; countdown; then local to-do list.
 
 ### 4C Image
-Image resizer; compressor; target-KB compressor; JPG/PNG/WebP conversions after codec tests; cropper.
+**Implemented in the current repository:** image resizer with custom dimensions/aspect-ratio lock; general image compressor; 20KB/50KB/100KB target attempts that report when a target cannot be reached; local JPG/PNG/WebP output selection. Automated image codec and output verification tests remain pending. Next: cropper, dedicated conversion workflows and bulk processing.
 
 ### 4D PDF
-Image to PDF; merge; split; rotate/reorder/extract pages; PDF to JPG after memory/quality validation.
+**Implemented in the current repository:** image to PDF; merge; split/extract selected pages; rotate all pages; PDF first-page thumbnails. PDF page reorder and PDF-to-JPG remain pending. Automated output-content and malformed-file tests remain pending.
 
 Acceptance per tool: happy path; invalid/unsupported input; output type/bytes verified; download works; reset/retry; mobile test; accurate privacy disclosure; no object URL/resource leaks.
 
@@ -96,8 +96,8 @@ Acceptance: live tools pass smoke tests; no broken routes/console errors; sitema
 | M1 | Homepage catalogue + search | Full catalogue visible, mobile ready |
 | M2 | Routes + SEO shell | Prerendered indexable routes |
 | M3 | Text/developer/productivity tools | Tests pass |
-| M4 | Image tools | Output and file handling verified |
-| M5 | PDF tools | Merge/split/image-to-PDF verified |
+| M4 | Image tools | Initial compressor/resizer implemented; output tests pending |
+| M5 | PDF tools | Merge/split/image-to-PDF/rotate implemented; output tests pending |
 | M6 | Advanced workflows | Quality/privacy review |
 | M7 | Hardening/legal/analytics | Security/accessibility/performance gate |
 | M8 | Production launch | Smoke test and Search Console |
