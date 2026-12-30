@@ -5,7 +5,17 @@ export type ToolGuide = {
   faqs: { question: string; answer: string }[]
 }
 
-export const toolGuides: Record<string, ToolGuide> = {
+export const toolGuides: Record<string, ToolGuide> = {\n  'image-metadata-remover': {
+    intro: 'Remove common embedded image metadata by decoding and re-encoding a JPG, PNG or WebP image in your browser. This can reduce exposure of EXIF camera details, GPS coordinates, timestamps, XMP/IPTC fields and comments when sharing an image.',
+    steps: ['Choose a JPG, PNG or WebP image up to 25 MB.', 'Select Remove metadata and wait for the browser to re-encode the image.', 'Review the cleaned preview and output size, then download the new file.'],
+    tips: ['The output keeps the same raster format, but JPEG may be recompressed and its file size can change.', 'Animated images and other formats are not supported by this tool.', 'Re-encoding is a practical privacy measure, not a forensic guarantee. Verify sensitive files independently before sharing.'],
+    faqs: [
+      { question: 'Does it remove GPS location from a photo?', answer: 'Re-encoding through the browser canvas removes common EXIF metadata, including embedded GPS and camera fields, from the output.' },
+      { question: 'Are my photos uploaded?', answer: 'No. Decoding and re-encoding happen locally in your browser.' },
+      { question: 'Does it preserve image quality exactly?', answer: 'PNG is re-encoded losslessly at the pixel level. JPEG may be recompressed, so inspect the output before sharing.' },
+    ],
+  },
+
   'bulk-image-tools': {
     intro: 'Compress or convert up to 20 JPG, PNG and WebP images in one batch. Choose an output format, quality and maximum longest edge, then save each result or download the batch as a ZIP archive. Processing runs locally in your browser.',
     steps: ['Add up to 20 JPG, PNG or WebP images, each no larger than 25 MB.', 'Choose JPG, PNG or WebP output and set quality for lossy formats.', 'Set the maximum longest edge in pixels, then process the batch.', 'Review each output size and download files individually or as one ZIP.'],
