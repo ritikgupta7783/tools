@@ -23,10 +23,12 @@ export function ToolLayout({ title, description, children }: ToolLayoutProps) {
       element.content = value
     }
     setMeta('meta[name="description"]', 'name', 'description', `${description} Use this free KeepToolkit tool in your browser. No sign-up required.`)
-    setMeta('meta[property="og:title"]', 'property', 'og:title', `${title} Online — KeepToolkit`)
-    setMeta('meta[property="og:description"]', 'property', 'og:description', description)
+    setMeta('meta[property="og:title"]', 'property', 'og:title', `${title} Online — Free, Private Tool | KeepToolkit`)
+    setMeta('meta[property="og:description"]', 'property', 'og:description', `${description} Use this free KeepToolkit tool in your browser. No sign-up required.`)
     setMeta('meta[property="og:type"]', 'property', 'og:type', 'website')
     setMeta('meta[name="twitter:card"]', 'name', 'twitter:card', 'summary')
+    setMeta('meta[name="twitter:title"]', 'name', 'twitter:title', `${title} Online — Free, Private Tool | KeepToolkit`)
+    setMeta('meta[name="twitter:description"]', 'name', 'twitter:description', `${description} Use this free KeepToolkit tool in your browser. No sign-up required.`)
     let canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]')
     if (!canonical) { canonical = document.createElement('link'); canonical.rel = 'canonical'; document.head.appendChild(canonical) }
     const canonicalOrigin = canonical.href ? new URL(canonical.href).origin : window.location.origin
@@ -60,8 +62,9 @@ export function ToolLayout({ title, description, children }: ToolLayoutProps) {
     schema.textContent = JSON.stringify(structuredData)
   }, [title, description, location.pathname])
   return <div className="tool-page-shell">
+    <a className="skip-link" href="#main-content">Skip to main content</a>
     <header className="topbar"><Link className="brand" to="/"><span className="brand-mark">k</span><span>keep<span>toolkit</span></span></Link><Link className="back-link" to="/"><ArrowLeft size={15} /> All tools</Link></header>
-    <main className="tool-main"><div className="tool-page-heading"><p className="eyebrow">KEEPTOOLKIT TOOL</p><h1>{title}</h1><p>{description}</p></div>{children}{guide && <article className="tool-guide"><h2>About {title}</h2><p>{guide.intro}</p><h2>How to use {title.toLowerCase()}</h2><ol>{guide.steps.map(step => <li key={step}>{step}</li>)}</ol><h2>Tips for better results</h2><ul>{guide.tips.map(tip => <li key={tip}>{tip}</li>)}</ul><h2>Frequently asked questions</h2><div className="tool-faqs">{guide.faqs.map(faq => <section key={faq.question}><h3>{faq.question}</h3><p>{faq.answer}</p></section>)}</div></article>}</main>
+    <main id="main-content" className="tool-main"><div className="tool-page-heading"><p className="eyebrow">KEEPTOOLKIT TOOL</p><h1>{title}</h1><p>{description}</p></div>{children}{guide && <article className="tool-guide"><h2>About {title}</h2><p>{guide.intro}</p><h2>How to use {title.toLowerCase()}</h2><ol>{guide.steps.map(step => <li key={step}>{step}</li>)}</ol><h2>Tips for better results</h2><ul>{guide.tips.map(tip => <li key={tip}>{tip}</li>)}</ul><h2>Frequently asked questions</h2><div className="tool-faqs">{guide.faqs.map(faq => <section key={faq.question}><h3>{faq.question}</h3><p>{faq.answer}</p></section>)}</div></article>}</main>
     {related.length > 0 && <nav className="related-tools" aria-label="Related tools"><h2>Related tools</h2><div>{related.map(tool => <Link key={tool.slug} to={`/tools/${tool.slug}`}><strong>{tool.name}</strong><span>{tool.description}</span></Link>)}</div><Link className="all-tools-link" to="/">Explore all KeepToolkit tools</Link></nav>}<footer className="tool-page-footer"><Link to="/">KeepToolkit</Link><span>Check each tool's privacy note for its processing details.</span></footer>
   </div>
 }
