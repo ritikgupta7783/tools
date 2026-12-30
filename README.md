@@ -5,7 +5,7 @@ KeepToolkit is a minimalist, privacy-conscious online utility platform. The home
 **Product promise:** Open → Find → Use → Download.
 
 ## Project status
-Foundation implementation started. The repository now contains a React + TypeScript + Vite application shell and searchable tool catalogue. Individual tool processors and production deployment are not yet implemented.
+The dashboard and six working browser-based tools are implemented. PDF merge and split use pdf-lib; PDF first-page previews use PDF.js. Production deployment and hosting fallback configuration remain outstanding.
 
 ## Read first
 1. [Product specification](docs/PRODUCT_SPEC.md) — users, positioning, homepage, full catalogue and MVP.
@@ -32,4 +32,4 @@ Foundation implementation started. The repository now contains a React + TypeScr
 React 19 + TypeScript + Vite, React Router with a prerendering-capable strategy, Tailwind CSS 4, Lucide icons, browser APIs and Web Workers. Start as a static frontend. Add a backend only for a specific approved feature that cannot reasonably run in the browser.
 
 ## Current status
-The KeepToolkit dashboard, client-side routes and first four working tools are implemented: Word Counter, JSON Formatter, Text Case Converter and Pomodoro Timer. Remaining catalogue entries are marked Coming soon or Restricted until implemented and tested. The final domain and trademark clearance remain outstanding.
+The KeepToolkit dashboard, client-side routes and six working tools are implemented: Word Counter, JSON Formatter, Text Case Converter, Pomodoro Timer, Merge PDF and Split PDF. PDF previews render the first page of each uploaded file. Remaining catalogue entries are marked Coming soon or Restricted until implemented and tested. The final domain and trademark clearance remain outstanding.
