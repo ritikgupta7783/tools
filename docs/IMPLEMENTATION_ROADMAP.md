@@ -50,7 +50,7 @@ Pomodoro; stopwatch; countdown; then local to-do list.
 Acceptance per tool: happy path; invalid/unsupported input; output type/bytes verified; download works; reset/retry; mobile test; accurate privacy disclosure; no object URL/resource leaks.
 
 ## Phase 5 — Advanced tools/workflows
-- Build the Document Preparation Workspace: verified application presets, photo/signature/thumb preparation, dimension and KB constraints, preview, validation and ZIP export.
+- **Initial Document Preparation Workspace implemented:** custom photo/signature/thumb/document-image requirements, exact pixel dimensions, JPG/PNG output, max-KB attempts, previews, individual downloads and ZIP export. Verified application presets, crop controls, signature background cleaning, certificates/PDFs and official-source validation remain outstanding.
 - Add passport-photo print sheets (4x6/A4), bulk image processing and ordered image-to-PDF.
 - Evaluate PDF compression; validate passport/signature presets against official sources and show last-verified dates.
 - Prototype OCR/searchable PDF and text extraction; benchmark English and Hindi on representative scanned and digital PDFs before claiming language support.
