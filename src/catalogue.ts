@@ -113,6 +113,7 @@ export const catalogue: ToolCategory[] = [
     name: 'QR & Generators', description: 'Create useful codes and everyday values.', icon: 'QrCode',
     tools: [
       {name: 'QR Code Generator', description: 'Create and download QR codes for website links or plain text.', slug: 'qr-code-generator', aliases: ['make qr', 'qr maker', 'url to qr'], status: 'available'},
+      {name: 'Bulk QR Code Generator', description: 'Create up to 100 QR codes from TXT or CSV and download them together as a ZIP.', slug: 'qr-batch-generator', aliases: ['batch qr generator', 'csv to qr', 'bulk qr codes'], status: 'available'},
       {name: 'Password Generator', description: 'Generate strong random passwords locally using cryptographic randomness.', slug: 'password-generator', aliases: ['random password', 'secure password'], status: 'available'},
       {name:'Color Picker',description:'Choose a color and copy HEX, RGB and HSL values.',slug:'color-picker',aliases:['hex color picker','rgb color picker'],status:'available'},
       {name:'Text to Speech',description:'Read text aloud using voices available on your device.',slug:'text-to-speech',aliases:['tts','online text reader'],status:'available'},
