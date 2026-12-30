@@ -32,4 +32,4 @@ Foundation implementation started. The repository now contains a React + TypeScr
 React 19 + TypeScript + Vite, React Router with a prerendering-capable strategy, Tailwind CSS 4, Lucide icons, browser APIs and Web Workers. Start as a static frontend. Add a backend only for a specific approved feature that cannot reasonably run in the browser.
 
 ## Current status
-The KeepToolkit dashboard and catalogue are implemented as the first application slice. Catalogue entries are visibly marked Coming soon or Restricted until their actual interfaces and processing logic are implemented and tested. The final domain and trademark clearance remain outstanding.
+The KeepToolkit dashboard, client-side routes and first four working tools are implemented: Word Counter, JSON Formatter, Text Case Converter and Pomodoro Timer. Remaining catalogue entries are marked Coming soon or Restricted until implemented and tested. The final domain and trademark clearance remain outstanding.
