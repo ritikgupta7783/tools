@@ -393,3 +393,19 @@ kbd { display: flex; align-items: center; gap: 3px; padding: 4px 6px; border: 1p
 .pdf-compression-result strong { color: #111; font-size: 13px; }
 .pdf-compression-result small { color: #555; line-height: 1.5; }
 .tool-progress { margin: 14px 0; color: #333; font-size: 13px; font-weight: 600; }
+
+
+/* Added utility-tool controls */
+.planner-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid var(--line,#e5e5e5)}
+.planner-row:last-child{border-bottom:0}
+.planner-row label{display:flex;align-items:center;gap:10px;min-width:0}
+.planner-row label span{overflow-wrap:anywhere}
+.planner-row .is-complete{text-decoration:line-through;color:var(--muted,#777)}
+.check-row{display:flex;align-items:center;gap:9px;margin:12px 0;color:var(--text,#222);font-size:14px}
+.check-row input,.planner-row input{accent-color:#171717;width:16px;height:16px}
+.tool-panel video{display:block;width:100%;max-height:420px;margin:16px 0;border-radius:10px;background:#111}
+.tool-panel input[type="color"]{width:100%;height:48px;padding:4px;border:1px solid var(--line,#ddd);border-radius:8px;background:#fff}
+.ocr-progress{margin-top:18px;padding:14px;border:1px solid var(--line,#e5e5e5);border-radius:10px}
+.ocr-progress>div{display:flex;justify-content:space-between;gap:12px;margin-bottom:9px;font-size:13px}
+.ocr-progress progress{width:100%;height:8px;accent-color:#222}
+.ocr-progress small{display:block;margin-top:8px;color:var(--muted,#777);line-height:1.5}
