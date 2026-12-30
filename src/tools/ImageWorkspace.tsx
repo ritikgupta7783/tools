@@ -105,7 +105,6 @@ export function ImageCropper() {
       context.drawImage(bitmap, sx, sy, Math.min(sw, bitmap.width - sx), Math.min(sh, bitmap.height - sy), 0, 0, sw, sh)
       const blob = await encode(canvas, format)
       setResult(blob); setResultUrl(URL.createObjectURL(blob))
-      if (count < copies) setError(`This layout fits ${count} copies on the selected sheet; the requested ${copies} will not all fit.`)
     } catch (err) { setError(err instanceof Error ? err.message : 'Could not crop this image.') }
     finally { bitmap?.close(); setBusy(false) }
   }
@@ -180,6 +179,7 @@ export function PassportPhotoSheet() {
       }
       const blob = await encode(canvas, 'image/jpeg')
       setResult(blob); setResultUrl(URL.createObjectURL(blob))
+      if (count < copies) setError(`This layout fits ${count} copies on the selected sheet; the requested ${copies} will not all fit.`)
     } catch (err) { setError(err instanceof Error ? err.message : 'Could not create the photo sheet.') }
     finally { bitmap?.close(); setBusy(false) }
   }
