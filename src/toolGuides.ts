@@ -576,4 +576,17 @@ export const toolGuides: Record<string, ToolGuide> = {
     tips: ["WebP output support depends on the browser; the tool checks the actual exported MIME type.","Review the output before using it for important work."],
     faqs: [{ question: "Does WebP always look better?", answer: "Results depend on image content and quality settings." }, { question: "Is the image uploaded?", answer: "No, conversion uses the browser canvas." }],
   },
+  'word-to-pdf': {
+    intro: 'Convert a DOCX Word document to PDF locally in your browser. Basic text, headings, lists and many inline images are rendered into a downloadable PDF.',
+    steps: ['Choose a DOCX file up to 20 MB.', 'Select Convert to PDF and wait for the browser conversion to finish.', 'Open the downloaded PDF and check page breaks, images and formatting before sharing.'],
+    tips: ['The converter supports DOCX files, not legacy .doc files.', 'Complex layouts, floating objects, embedded fonts and some page-level formatting may change during conversion.', 'Your document is processed in your browser and is not uploaded.'],
+    faqs: [{ question: 'Can I convert an old .doc file?', answer: 'No. Save it as .docx in Word or another office editor first.' }, { question: 'Will the PDF look exactly like Word?', answer: 'Not always. Basic document content is retained, but complex formatting and page layout can differ.' }, { question: 'Is my document uploaded?', answer: 'No. Conversion happens locally in your browser.' }],
+  },
+  'pdf-to-word': {
+    intro: 'Extract selectable text from a PDF and place it into an editable DOCX Word document. Text is grouped into approximate lines and page breaks are retained.',
+    steps: ['Choose a PDF up to 50 MB and 30 pages.', 'Select Convert to Word.', 'Review the generated DOCX and correct any reading-order or spacing issues.'],
+    tips: ['Only selectable text is extracted; scanned PDFs need PDF OCR first.', 'Columns, tables, images, fonts and exact page layout are not reconstructed.', 'Check names, numbers and special characters against the source PDF.'],
+    faqs: [{ question: 'Does this preserve the original PDF layout?', answer: 'No. It creates editable text with approximate line order and page breaks, not an exact visual replica.' }, { question: 'Can it convert scanned PDFs?', answer: 'Not directly. Run PDF OCR first; this tool requires a selectable text layer.' }, { question: 'Are PDFs uploaded?', answer: 'No. Text extraction and DOCX generation happen locally in your browser.' }],
+  },
+
 }

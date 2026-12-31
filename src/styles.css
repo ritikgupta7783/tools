@@ -444,3 +444,14 @@ kbd { display: flex; align-items: center; gap: 3px; padding: 4px 6px; border: 1p
 
 .pdf-visual-page{border-bottom:1px solid var(--line,#e5e5e5)}
 .pdf-visual-page>img{display:block;width:100%;max-width:900px;max-height:720px;object-fit:contain;margin:0 auto 16px;border:1px solid var(--line,#e5e5e5);border-radius:8px;background:#fff}
+
+
+/* Word/PDF converter feedback and rendering */
+.tool-success{display:flex;align-items:flex-start;gap:8px;margin:14px 0;padding:12px 14px;border:1px solid #b9d8c2;border-radius:8px;background:#f3faf5;color:#245b37;font-size:13px;line-height:1.5}
+.tool-success svg{flex:0 0 auto;margin-top:1px}
+.spin{animation:tool-spin 1s linear infinite}
+@keyframes tool-spin{to{transform:rotate(360deg)}}
+.word-pdf-render{overflow-wrap:anywhere}
+.word-pdf-render img{max-width:100%;height:auto}
+.word-pdf-render table{max-width:100%;border-collapse:collapse}
+.word-pdf-render td,.word-pdf-render th{border:1px solid #d5d9e0;padding:5px}

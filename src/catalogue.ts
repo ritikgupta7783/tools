@@ -22,6 +22,8 @@ export const catalogue: ToolCategory[] = [
     name: 'PDF & Documents', description: 'Prepare, organize and convert documents.', icon: 'FileText',
     tools: [
       {name: 'Document Preparation Workspace', description: 'Prepare application photos, signatures and thumb impressions with exam-cycle presets, custom dimensions and transparent signature background cleaning.', slug: 'document-preparation', aliases: ['photo signature resize', 'application photo', 'document image prep', 'signature background cleaner', 'exam photo resizer', 'thumb impression resize'], status: 'available'},
+      {name: 'Word to PDF', description: 'Convert a Microsoft Word DOCX document into a downloadable PDF in your browser.', slug: 'word-to-pdf', aliases: ['docx to pdf', 'ms word to pdf', 'microsoft word to pdf'], status: 'available'},
+      {name: 'PDF to Word', description: 'Extract selectable PDF text into an editable Microsoft Word DOCX document.', slug: 'pdf-to-word', aliases: ['pdf to docx', 'pdf to doc', 'pdf to ms word'], status: 'available'},
       {name: 'Merge PDF', description: 'Combine multiple PDF files into one document.', slug: 'merge-pdf', aliases: ['join pdf', 'combine pdf'], status: 'available'},
       {name: 'Split PDF', description: 'Extract selected pages into separate PDF files.', slug: 'split-pdf', aliases: ['extract pdf'], status: 'available'},
       {name: 'Compress PDF', description: 'Create a smaller image-based PDF with selectable quality and honest size comparison.', slug: 'compress-pdf', aliases: ['reduce pdf size', 'shrink pdf'], status: 'available'},
