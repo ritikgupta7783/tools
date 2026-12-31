@@ -88,8 +88,13 @@ export function WordToPdf() {
 
 type PdfLineItem = { str: string; transform: number[] }
 
-function groupPageLines(items: PdfLineItem[]) {
-  const sorted = items.filter(item => item.str.trim()).sort((a, b) => b.transform[5] - a.transform[5] || a.transform[4] - b.transform[4])
+function groupPageLines(items: unknown[]) {
+  const textItems = items.filter((item): item is PdfLineItem => {
+    if (!item || typeof item !== 'object') return false
+    const candidate = item as Record<string, unknown>
+    return typeof candidate.str === 'string' && Array.isArray(candidate.transform) && candidate.transform.length > 5
+  })
+  const sorted = textItems.filter(item => item.str.trim()).sort((a, b) => b.transform[5] - a.transform[5] || a.transform[4] - b.transform[4])
   const lines: { y: number; text: string }[] = []
   for (const item of sorted) {
     const y = item.transform[5]
@@ -121,7 +126,7 @@ export function PdfToWord() {
       for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
         const page = await pdf.getPage(pageNumber)
         const content = await page.getTextContent()
-        const lines = groupPageLines(content.items as PdfLineItem[])
+        const lines = groupPageLines(content.items)
         if (lines.length) {
           extractedLines += lines.length
           children.push(new Paragraph({ text: `Page ${pageNumber}`, heading: HeadingLevel.HEADING_2 }))
