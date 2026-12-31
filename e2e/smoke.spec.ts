@@ -18,6 +18,8 @@ test('homepage renders a searchable tool catalogue', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Useful tools. Simply done.' })).toBeVisible()
   await expect(page.getByText('71 available tools')).toBeVisible()
   await expect(page.getByRole('navigation', { name: 'Popular tools' }).getByRole('link', { name: 'Bulk QR generator' })).toHaveAttribute('href', '/tools/qr-batch-generator')
+  await expect(page.getByRole('navigation', { name: 'Popular tools' }).getByRole('link', { name: 'Word to PDF' })).toHaveAttribute('href', '/tools/word-to-pdf')
+  await expect(page.getByRole('navigation', { name: 'Popular tools' }).getByRole('link', { name: 'PDF to Word' })).toHaveAttribute('href', '/tools/pdf-to-word')
   const search = page.getByRole('searchbox', { name: 'Search tools' })
   await search.fill('remove exif')
   await expect(page.getByRole('link', { name: /Image Metadata Remover/ })).toBeVisible()
