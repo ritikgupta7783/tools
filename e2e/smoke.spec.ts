@@ -16,7 +16,7 @@ async function makePdf(label: string) {
 test('homepage renders a searchable tool catalogue', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByRole('heading', { name: 'Useful tools. Simply done.' })).toBeVisible()
-  await expect(page.getByText('69 available tools')).toBeVisible()
+  await expect(page.getByText('71 available tools')).toBeVisible()
   await expect(page.getByRole('navigation', { name: 'Popular tools' }).getByRole('link', { name: 'Bulk QR generator' })).toHaveAttribute('href', '/tools/qr-batch-generator')
   const search = page.getByRole('searchbox', { name: 'Search tools' })
   await search.fill('remove exif')
@@ -517,4 +517,45 @@ test('QR generator validates and creates calendar event QR codes', async ({ page
   await page.getByLabel('Location (optional)').fill('NIT Silchar')
   await page.getByRole('button', { name: 'Generate QR code' }).click()
   await expect(page.getByRole('img', { name: 'Generated QR code' })).toBeVisible()
+})
+
+test('Word to PDF converts a DOCX document into a PDF download', async ({ page }) => {
+  const { Document, Packer, Paragraph } = await import('docx')
+  const source = await Packer.toBuffer(new Document({ sections: [{ children: [new Paragraph('KeepToolkit Word conversion smoke test')] }] }))
+  await page.goto('/tools/word-to-pdf')
+  await expect(page.getByRole('heading', { level: 1, name: 'Word to PDF' })).toBeVisible()
+  await page.locator('input[type="file"]').setInputFiles({
+    name: 'sample.docx',
+    mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    buffer: Buffer.from(source),
+  })
+  const downloadPromise = page.waitForEvent('download', { timeout: 45000 })
+  await page.getByRole('button', { name: 'Convert to PDF' }).click()
+  const download = await downloadPromise
+  expect(download.suggestedFilename()).toBe('sample.pdf')
+  const stream = await download.createReadStream()
+  if (!stream) throw new Error('Browser did not provide the converted PDF stream.')
+  const chunks: Buffer[] = []
+  for await (const chunk of stream) chunks.push(Buffer.from(chunk))
+  expect(Buffer.concat(chunks).subarray(0, 5).toString()).toBe('%PDF-')
+})
+
+test('PDF to Word extracts selectable PDF text into a DOCX download', async ({ page }) => {
+  const source = await makePdf('KeepToolkit PDF conversion smoke test')
+  await page.goto('/tools/pdf-to-word')
+  await expect(page.getByRole('heading', { level: 1, name: 'PDF to Word' })).toBeVisible()
+  await page.locator('input[type="file"]').setInputFiles({
+    name: 'sample.pdf',
+    mimeType: 'application/pdf',
+    buffer: source,
+  })
+  const downloadPromise = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Convert to Word' }).click()
+  const download = await downloadPromise
+  expect(download.suggestedFilename()).toBe('sample.docx')
+  const stream = await download.createReadStream()
+  if (!stream) throw new Error('Browser did not provide the converted DOCX stream.')
+  const chunks: Buffer[] = []
+  for await (const chunk of stream) chunks.push(Buffer.from(chunk))
+  expect(Buffer.concat(chunks).subarray(0, 2).toString()).toBe('PK')
 })
