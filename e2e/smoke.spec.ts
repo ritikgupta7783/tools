@@ -543,8 +543,8 @@ test('Word to PDF converts a DOCX document into a PDF download', async ({ page }
   expect(output.subarray(0, 5).toString()).toBe('%PDF-')
   const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs')
   const converted = await pdfjs.getDocument({ data: new Uint8Array(output), disableWorker: true }).promise
-  const page = await converted.getPage(1)
-  const text = await page.getTextContent()
+  const pdfPage = await converted.getPage(1)
+  const text = await pdfPage.getTextContent()
   const extracted = text.items.map(item => 'str' in item ? item.str : '').join(' ')
   expect(extracted).toContain('KeepToolkit Word conversion smoke test')
   expect(extracted).toContain('Second paragraph must also be present.')
