@@ -3,9 +3,23 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, Route, Routes } from 'react-router'
 import { Search, X, FileText, Image, Type, Code2, Calculator, Clock3, QrCode, Clapperboard, ShieldCheck, Command } from 'lucide-react'
 import { catalogue, type Tool, type ToolCategory } from './catalogue'
-import { JsonFormatter, PomodoroTimer, TextCaseConverter, WordCounter, ToolLayout } from './tools/ToolPages'
-import { Base64Tool, QrCodeGenerator, PasswordGenerator, UrlEncoderDecoder, UuidGenerator } from './tools/UtilityTools'
-import { AgeCalculator, GstCalculator, MeetingTimeCalculator, OfferComparison, PercentageCalculator, SalaryCalculator, UnitConverter } from './tools/CalculatorTools'
+import { ToolLayout } from './tools/ToolPages'
+const JsonFormatter = lazy(() => import('./tools/ToolPages').then(module => ({ default: module.JsonFormatter })))
+const PomodoroTimer = lazy(() => import('./tools/ToolPages').then(module => ({ default: module.PomodoroTimer })))
+const TextCaseConverter = lazy(() => import('./tools/ToolPages').then(module => ({ default: module.TextCaseConverter })))
+const WordCounter = lazy(() => import('./tools/ToolPages').then(module => ({ default: module.WordCounter })))
+const QrCodeGenerator = lazy(() => import('./tools/UtilityTools').then(module => ({ default: module.QrCodeGenerator })))
+const PasswordGenerator = lazy(() => import('./tools/UtilityTools').then(module => ({ default: module.PasswordGenerator })))
+const Base64Tool = lazy(() => import('./tools/UtilityTools').then(module => ({ default: module.Base64Tool })))
+const UrlEncoderDecoder = lazy(() => import('./tools/UtilityTools').then(module => ({ default: module.UrlEncoderDecoder })))
+const UuidGenerator = lazy(() => import('./tools/UtilityTools').then(module => ({ default: module.UuidGenerator })))
+const AgeCalculator = lazy(() => import('./tools/CalculatorTools').then(module => ({ default: module.AgeCalculator })))
+const GstCalculator = lazy(() => import('./tools/CalculatorTools').then(module => ({ default: module.GstCalculator })))
+const MeetingTimeCalculator = lazy(() => import('./tools/CalculatorTools').then(module => ({ default: module.MeetingTimeCalculator })))
+const OfferComparison = lazy(() => import('./tools/CalculatorTools').then(module => ({ default: module.OfferComparison })))
+const PercentageCalculator = lazy(() => import('./tools/CalculatorTools').then(module => ({ default: module.PercentageCalculator })))
+const SalaryCalculator = lazy(() => import('./tools/CalculatorTools').then(module => ({ default: module.SalaryCalculator })))
+const UnitConverter = lazy(() => import('./tools/CalculatorTools').then(module => ({ default: module.UnitConverter })))
 const MergePdf = lazy(() => import('./tools/PdfTools').then(module => ({ default: module.MergePdf })))
 const PdfToJpg = lazy(() => import('./tools/PdfTools').then(module => ({ default: module.PdfToJpg })))
 const ReorderPdf = lazy(() => import('./tools/PdfTools').then(module => ({ default: module.ReorderPdf })))
