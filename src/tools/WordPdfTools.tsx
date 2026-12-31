@@ -49,11 +49,15 @@ export function WordToPdf() {
       container.className = 'word-pdf-render'
       container.innerHTML = result.value
       Object.assign(container.style, {
-        position: 'fixed', left: '-10000px', top: '0', width: '794px', padding: '48px',
+        position: 'fixed', left: '0', top: '0', width: '794px', padding: '48px', zIndex: '2147483647',
         background: '#fff', color: '#172033', fontFamily: 'Arial, sans-serif', fontSize: '14px',
         lineHeight: '1.5', boxSizing: 'border-box',
       })
       document.body.appendChild(container)
+      // html2canvas can capture a blank canvas when its source element is positioned
+      // far outside the viewport. Keep the temporary render surface in the viewport.
+      await document.fonts.ready
+      await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
       const html2pdf = html2pdfModule.default
       const outputName = file.name.replace(/\.docx$/iu, '') || 'converted-document'
       await html2pdf().set({
