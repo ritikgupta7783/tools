@@ -523,7 +523,7 @@ test('QR generator validates and creates calendar event QR codes', async ({ page
 
 test('Word to PDF converts a DOCX document into a PDF download', async ({ page }) => {
   const { Document, Packer, Paragraph } = await import('docx')
-  const source = await Packer.toBuffer(new Document({ sections: [{ children: [new Paragraph('KeepToolkit Word conversion smoke test')] }] }))
+  const source = await Packer.toBuffer(new Document({ sections: [{ children: [new Paragraph('KeepToolkit Word conversion smoke test'), new Paragraph('Second paragraph must also be present.')] }] }))
   await page.goto('/tools/word-to-pdf')
   await expect(page.getByRole('heading', { level: 1, name: 'Word to PDF' })).toBeVisible()
   await page.locator('input[type="file"]').setInputFiles({
@@ -539,7 +539,16 @@ test('Word to PDF converts a DOCX document into a PDF download', async ({ page }
   if (!stream) throw new Error('Browser did not provide the converted PDF stream.')
   const chunks: Buffer[] = []
   for await (const chunk of stream) chunks.push(Buffer.from(chunk))
-  expect(Buffer.concat(chunks).subarray(0, 5).toString()).toBe('%PDF-')
+  const output = Buffer.concat(chunks)
+  expect(output.subarray(0, 5).toString()).toBe('%PDF-')
+  const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs')
+  const converted = await pdfjs.getDocument({ data: new Uint8Array(output), disableWorker: true }).promise
+  const page = await converted.getPage(1)
+  const text = await page.getTextContent()
+  const extracted = text.items.map(item => 'str' in item ? item.str : '').join(' ')
+  expect(extracted).toContain('KeepToolkit Word conversion smoke test')
+  expect(extracted).toContain('Second paragraph must also be present.')
+  await converted.destroy()
 })
 
 test('PDF to Word extracts selectable PDF text into a DOCX download', async ({ page }) => {
